@@ -19,9 +19,9 @@
 | Entrada | `npm run pages` gera arquivos estáticos em `docs` | `docker compose up --build` inicia a interface e a API em um comando |
 | Áudio | Basic Pitch em Web Worker e camadas aproximadas | Mesmo fluxo, com opção de separar instrumentos com Demucs |
 | Cifras, partitura e tablatura | Importação e edição no navegador | Mesmo editor, com digitalização adicional via Audiveris |
-| Professor | Regras musicais locais, com estudo de viabilidade de WebLLM | Regras, Ollama local ou OpenRouter opcional pela API |
+| Professor | Regras locais, WebLLM em avaliação e OpenRouter opcional com chave do usuário | Regras, Ollama local ou OpenRouter opcional pela API |
 | Biblioteca | IndexedDB no dispositivo | IndexedDB na origem local e cache de modelos em volume Docker |
-| Sem conexão | Estudos baixados após implementar a PWA | Processamento local após baixar imagens e modelos. OpenRouter e buscas externas ficam indisponíveis |
+| Sem conexão | Estudos baixados e regras locais após implementar a PWA. OpenRouter exige internet | Processamento local após baixar imagens e modelos. OpenRouter e buscas externas ficam indisponíveis |
 
 A biblioteca de `localhost` é independente da biblioteca de `github.io`. Exportar e importar estudos entre os modos com o mesmo esquema versionado, incluindo arquivo de áudio somente por escolha do usuário.
 
@@ -29,9 +29,9 @@ A biblioteca de `localhost` é independente da biblioteca de `github.io`. Export
 
 - Usar `VITE_RUNTIME=browser|local`. Ausência da variável seleciona `browser`. Valor inválido deve interromper o build com mensagem clara.
 - No comando `npm run pages`, fixar `browser` na configuração Vite para o modo `pages`, inclusive quando o ambiente do desenvolvedor definir `local`. Manter a base `/entrenotas/`. O HTML independente também usa `browser`.
-- O Pages executa todas as funções disponíveis no próprio navegador. Não consultar `localhost`, `/api`, OpenRouter ou serviços de inferência. Carregar scripts, pesos e fontes da própria publicação. Links de referência abrem externamente por ação do usuário.
+- O Pages funciona sem servidor próprio e nunca consulta `localhost` ou `/api`. A única integração de IA externa prevista é o OpenRouter, ativado pelo usuário a cada sessão. Carregar scripts, pesos e fontes da própria publicação. Links de referência abrem externamente por ação do usuário.
 - Preservar `npm run dev` como opção leve para testar o modo navegador. O atalho local completo será `npm run local`, executando Docker Compose com `VITE_RUNTIME=local` configurado no serviço web.
-- **Aceite** — Gerar o Pages com a variável de shell em `local`, desligar o Docker e testar importação, reprodução e teoria. Falhar o teste se houver tentativa de contato com a API, serviço externo ou chave de teste nos artefatos.
+- **Aceite** — Gerar o Pages com a variável de shell em `local`, desligar o Docker e testar importação, reprodução e teoria. Sem ativação explícita, verificar que a SPA só solicita arquivos da própria publicação. Rejeitar builds que contenham a chave de teste ou tentem acessar o servidor local.
 
 ### 2.0B • Servidor local com Docker Compose
 
@@ -44,7 +44,20 @@ A biblioteca de `localhost` é independente da biblioteca de `github.io`. Export
 
 ### Professor musical e OpenRouter
 
-A primeira versão usa regras de teoria musical em ambos os modos. O servidor poderá complementar uma explicação sob demanda. A configuração proposta fica exclusivamente na API local.
+A primeira versão usa regras de teoria musical em ambos os modos. Na versão 6.2, o usuário poderá escolher o OpenRouter nos dois modos. A chave vem de uma fonte diferente em cada modo.
+
+#### GitHub Pages • Chave do próprio usuário
+
+1. Em **Professor → Configurações → OpenRouter**, o usuário informa sua [chave pessoal](https://openrouter.ai/settings/keys) em um campo mascarado. Explicar que os pedidos usam a cota da conta dele. Recomendar uma chave exclusiva e revogável para o EntreNotas.
+2. Guardar a chave apenas na memória da aba. Limpar o campo após a leitura e oferecer **Desconectar** para cancelar pedidos pendentes e descartar a chave. Recarregar ou fechar a página exige digitá-la novamente. Excluir a chave de armazenamento local, IndexedDB, cookies, cache da PWA, URLs, exportações, mensagens de erro e logs.
+3. Mostrar a pergunta e o contexto musical antes de cada envio. Somente ao tocar em **Enviar ao OpenRouter**, chamar diretamente `POST https://openrouter.ai/api/v1/chat/completions` por HTTPS com `Authorization: Bearer <chave>`. Restringir a chamada a esse destino, sem redirecionamentos ou intermediários. Não enviar a chave no texto da conversa.
+4. Informar que a chave fica acessível ao código em execução na aba e que o OpenRouter e o provedor escolhido por ele processam o conteúdo enviado. Evitar scripts externos e exibir texto importado e respostas sem interpretar HTML arbitrário.
+
+**Aceite no Pages** — Com Docker desligado, simular uma chave descartável e interceptar a requisição. Conferir destino, modelo, cabeçalho e corpo. Cancelar a prévia não gera tráfego. Após desconectar ou recarregar, verificar que nenhuma chave foi persistida e que a interface voltou às regras locais.
+
+#### Computador • Chave no servidor
+
+A configuração abaixo pertence exclusivamente à API local.
 
 ```dotenv
 AI_PROVIDER=rules
@@ -54,9 +67,13 @@ OPENROUTER_API_KEY=
 
 - **Regras** — `AI_PROVIDER=rules` como padrão. Explicar graus, intervalos, tensões e movimentos de vozes sem conta.
 - **Ollama** — `AI_PROVIDER=ollama` com perfil `llm`. Executar o modelo no computador do usuário.
-- **OpenRouter** — `AI_PROVIDER=openrouter` com chave pessoal disponível apenas no servidor. O endpoint `POST /api/tutor` aceita apenas o modelo gratuito [openrouter/free](https://openrouter.ai/openrouter/free) nesta etapa. Não habilitar troca automática para modelos pagos. A disponibilidade e os [limites do serviço](https://openrouter.ai/docs/api/reference/limits) podem mudar.
+- **OpenRouter local** — Com `AI_PROVIDER=openrouter`, a SPA chama `POST /api/tutor`. Apenas o FastAPI lê `OPENROUTER_API_KEY` e autentica a solicitação externa. A chave do servidor jamais é devolvida ao navegador.
+
+#### Regras comuns aos dois modos
+
+- **Custo** — Usar apenas o roteador gratuito [openrouter/free](https://openrouter.ai/openrouter/free) nesta etapa. Não habilitar troca automática para modelos pagos. A disponibilidade e os [limites do serviço](https://openrouter.ai/docs/api/reference/limits) podem mudar.
 - **Privacidade** — Indicar que a resposta usa um provedor externo e mostrar o trecho de contexto antes do envio. Enviar apenas a pergunta e dados musicais selecionados, como tonalidade e acordes. Excluir arquivos, gravações, letras, nomes de arquivos e histórico da biblioteca. Não registrar chaves nem conteúdo das perguntas em logs.
-- **Aceite** — Simular chave ausente, erro de autenticação, limite de requisições e tempo esgotado. Em todos os casos, oferecer resposta por regras, sem cobranças ou troca silenciosa de provedor. Conferir que o navegador nunca recebe a chave.
+- **Aceite** — Simular chave ausente, erro de autenticação, limite de requisições e tempo esgotado. Em todos os casos, oferecer resposta por regras, sem cobranças ou troca silenciosa de provedor. Testar também o modo offline e o bloqueio por CORS. No modo local, verificar que a chave do servidor não aparece nas respostas da API.
 
 ## Sequência de entregas
 
@@ -82,7 +99,7 @@ A versão 1.0 está publicada. A 2.0 está em testes na branch polifônica. As d
 | 5.2 • Professor por regras | Explicar o trecho selecionado nos dois modos | Validar as sete perguntas de referência sem rede ou chaves. | R$ 0 |
 | 6.0 • Separação avançada de instrumentos | Mesa de mixagem, volume e solo por pista. Demucs no servidor local e avaliação de WebGPU ou WASM no navegador | Medir tempo e memória com uma gravação própria. Exibir só pistas disponíveis e preservar a opção de áudio original. | R$ 0 |
 | 6.1 • Digitalização | Converter fotos e PDFs em MusicXML com Audiveris local | Revisar compassos e corrigir erros antes de salvar. Abrir o XML exportado também no Pages. | R$ 0 |
-| 6.2 • Professor com IA local | Avaliar modelos no navegador e Ollama no computador. Oferecer OpenRouter opcional via API local | Comparar as explicações com as regras e testar a indisponibilidade dos provedores. | R$ 0* |
+| 6.2 • Professor com IA local e OpenRouter | Avaliar modelos no navegador e Ollama no computador. Permitir chave própria no Pages e chave do servidor no modo local | Comparar as explicações com as regras e testar a indisponibilidade dos provedores. | R$ 0* |
 | 7.0 • PWA instalável e offline | Instalar a SPA e abrir estudos salvos sem rede | Após o primeiro carregamento, testar modo avião, atualização do modelo e limpeza de cache sem apagar estudos. | R$ 0 |
 
 \* O orçamento considera hardware próprio já disponível e exclui energia, internet e compra de equipamentos. Nenhum serviço pago é necessário para executar o plano. A integração automática com o Cifra Club fica fora da estimativa até haver uma opção confirmada.
@@ -114,11 +131,11 @@ Os preços em dólares são referências para comparar alternativas. Conferir os
 | TensorFlow.js | Gratuito | Executar modelos no navegador. |
 | Dexie.js | Gratuito | Organizar a biblioteca em IndexedDB. |
 | Python + FastAPI | Gratuito em hardware próprio | Executar o servidor local. |
-| OpenRouter | Opcional, com limites | Usar apenas modelos gratuitos via servidor local e voltar às regras quando a cota acabar. |
+| OpenRouter | Opcional, com limites | Usar `openrouter/free` nos dois modos e oferecer regras quando a cota acabar. |
 
 ### Funcionalidades sem assinatura
 
-A coluna do Pages indica viabilidade técnica planejada. O estado de cada versão aparece na sequência de entregas. A busca pessoal funciona no próprio dispositivo. Consultas externas ficam no modo local para preservar o isolamento do Pages.
+A coluna do Pages indica viabilidade técnica planejada. O estado de cada versão aparece na sequência de entregas. A busca pessoal funciona no próprio dispositivo. A pesquisa externa de músicas fica no modo local. O professor no Pages pode consultar o OpenRouter com autorização e chave do usuário.
 
 | Funcionalidade | Custo previsto | GitHub Pages |
 |---|---|---|
@@ -142,6 +159,7 @@ A coluna do Pages indica viabilidade técnica planejada. O estado de cada versã
 | Instalar e usar offline como PWA | R$ 0 | Sim, após baixar os recursos |
 | Separar instrumentos com Demucs | R$ 0* | Experimental no navegador. Execução prevista no computador |
 | Estudar com professor baseado em regras | R$ 0 | Sim |
+| Consultar o OpenRouter | R$ 0 na rota gratuita | Sim, com internet, chave pessoal e cota disponível |
 | Estudar com IA local | R$ 0* | Depende de memória e compatibilidade do aparelho |
 
 ### Como evitar despesas
@@ -210,7 +228,7 @@ Antes de cada publicação, revisar dependências diretas e transitivas do lockf
 
 - **GitHub Pages** — Repositório público no GitHub Free e domínio `github.io`. Pelos [limites oficiais](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), o site publicado pode ter até 1 GB. Há limites flexíveis de 100 GB de transferência por mês e 10 builds por hora no fluxo padrão. O deploy expira em 10 minutos. Rever termos antes de qualquer uso comercial.
 - **Orçamento técnico sugerido** — Manter a abertura inicial abaixo de 1 MB transferido, medir no navegador com cache vazio e carregar análise, partitura e tablatura somente quando solicitadas. Registrar o tamanho de cada build e evitar duplicar modelos no histórico Git. Distinguir tamanho em disco de tráfego real.
-- **Privacidade** — Não enviar áudio ou estudos para o repositório. Nenhuma chave secreta em JavaScript ou variáveis Vite públicas. Priorizar recursos nativos e bibliotecas locais. Planos de teste com crédito temporário ficam fora do caminho essencial.
+- **Privacidade** — Não enviar áudio ou estudos para o repositório. Não embutir chaves no código, no build ou em variáveis Vite públicas. No Pages, a chave pessoal só existe em memória durante a sessão. Priorizar recursos nativos e bibliotecas locais. Planos de teste com crédito temporário ficam fora do caminho essencial.
 - **Publicação** — Desenvolver em branch, rodar testes e `npm run pages`, conferir a rota `/entrenotas/` em celular e desktop, revisar antes de integrar à `main` e validar o endereço público. Para navegação interna, usar fragmentos de URL para evitar erro 404 ao recarregar. Restringir o futuro service worker a `/entrenotas/`.
 - **Custo local** — Usar o computador existente, Docker Compose e ferramentas locais. Prever armazenamento, energia e tempo de processamento. O OpenRouter é opcional e depende de internet. A meta de R$ 0 em assinaturas e APIs independe da disponibilidade dele.
 - **Fora do escopo atual** — Hospedagem paga de backend, modelos pagos, sincronização de contas e armazenamento remoto de gravações.
