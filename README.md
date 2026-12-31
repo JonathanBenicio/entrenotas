@@ -18,3 +18,9 @@ Com o servidor de desenvolvimento em execução, rode `npm test` em outro termin
 - A tonalidade de referência é uma estimativa de escala maior. Os nomes das notas usam sustenidos. A análise usa regras de harmonia e as posições sugeridas podem ser parciais. O baixo adapta a formação à sua tessitura.
 - A pauta mostra alturas sem valores rítmicos. A tablatura indica posições para violão. A onda dos exercícios e arquivos MIDI é ilustrativa.
 - O treino precisa de permissão de microfone e contexto seguro. Prefira localhost ou HTTPS. O conteúdo importado fica na memória da aba.
+
+## GitHub Pages
+
+A publicação usa a pasta `docs` da branch `main` no repositório `entrenotas`. O endereço esperado é [JonathanBenicio.github.io/entrenotas/](https://jonathanbenicio.github.io/entrenotas/).
+
+Para atualizar, execute `npm ci` e `npm run pages`. Confira os arquivos gerados em `docs` e inclua as mudanças no commit junto com o código-fonte. O comando gera o site com o prefixo `/entrenotas/` e inclui `.nojekyll`. Na primeira publicação, selecione **Settings → Pages → Deploy from a branch → main → /docs** e salve.
