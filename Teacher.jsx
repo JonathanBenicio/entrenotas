@@ -13,10 +13,16 @@ export function Teacher({ event, previous, tonic, sound, time }) {
   );
   return (
     <details
+      data-tool="teacher"
       className="sync teacher"
       onToggle={(e) => show(e.currentTarget.open)}
     >
       <summary>Professor musical</summary>
+      <p>
+        Escolha uma pergunta e uma nota. Em Dó maior, selecione F♯ para
+        investigar uma nota fora da escala. Compare a explicação local com a
+        resposta da IA opcional.
+      </p>
       {answer && (
         <>
           <p>

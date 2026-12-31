@@ -30,11 +30,15 @@ export function Correction({
     }
   }
   return (
-    <details className="sync">
+    <details data-tool="review" className="sync">
       <summary>
         Revisar evento ·{" "}
         {current.manual ? "Corrigido" : detected ? "Detectado" : "Referência"}
       </summary>
+      <p>
+        Compare o trecho com a estimativa. Se ouvir Ré com sétima, digite =D7,
+        aplique e escute novamente. Restaure o evento para desfazer.
+      </p>
       <p>
         Original em {original.time.toFixed(3)} s ·{" "}
         {original.label ||

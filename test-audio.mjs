@@ -111,6 +111,7 @@ try {
       ),
   );
   assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await p.getByRole("button", { name: "Ferramentas" }).tap();
   await p.locator(".mixer summary").tap();
   const enable = p.getByRole("button", { name: "Ativar mixagem", exact: true });
   const disable = p.getByRole("button", {

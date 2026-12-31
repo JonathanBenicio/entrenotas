@@ -6,6 +6,7 @@ const click = (name) => p.getByRole("button", { name, exact: true }).click();
 p.setDefaultTimeout(20000);
 try {
   await p.goto(process.env.LOCAL || "http://127.0.0.1:4519");
+  await click("Partitura");
   await click("Importar partitura");
   await p.getByText("Digitalizar com Audiveris local").click();
   await p.getByLabel("Digitalizar partitura").setInputFiles(process.env.SCAN);
@@ -25,6 +26,7 @@ try {
   await click("Associar após revisão");
   await p.locator(".sheet svg").first().waitFor();
   await p.goto(process.env.URL || "http://127.0.0.1:4390/entrenotas/");
+  await click("Partitura");
   await click("Importar partitura");
   assert.equal(await p.getByLabel("Digitalizar partitura").count(), 0);
   await p.getByLabel("Selecionar partitura").setInputFiles(await file.path());

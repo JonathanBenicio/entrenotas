@@ -149,8 +149,12 @@ export default function Mixer({ song, layer, changeLayer, volume, pause }) {
     }
   }
   return (
-    <details className="sync mixer">
+    <details data-tool="mixer" className="sync mixer">
       <summary>Mesa de mixagem{on ? " · ativa" : ""}</summary>
+      <p>
+        Ative a mixagem e use Solo em Graves para acompanhar o baixo. Volte ao
+        original para comparar. As camadas podem conter outros instrumentos.
+      </p>
       <p>
         {tracks
           ? "Separação por modelo."

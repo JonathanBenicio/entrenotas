@@ -1,0 +1,683 @@
+body {
+  background: #101115;
+}
+header .bar {
+  height: 72px;
+}
+.libraryBtn {
+  font-size: 14px;
+  color: #cccdd7;
+  font-weight: 550;
+}
+
+.bar nav {
+  gap: 25px;
+}
+main.wrap {
+  gap: 18px;
+  padding-top: 22px;
+}
+.player {
+  padding: 17px 22px;
+}
+.player img {
+  width: 65px;
+  height: 65px;
+}
+.toolbar,
+.views,
+.quick,
+.railTabs,
+.quickLinks,
+.guideActions,
+.kicker,
+.kicker span,
+.meter,
+.chords,
+.noteFlow,
+.bridge {
+  display: flex;
+  align-items: center;
+}
+.toolbar,
+.kicker,
+.chords,
+.noteFlow {
+  justify-content: space-between;
+}
+.toolbar {
+  border-bottom: 1px solid #2e303a;
+  margin-top: -9px;
+  gap: 6px;
+}
+.views,
+.quick {
+  gap: 24px;
+}
+.toolbar button {
+  height: 54px;
+  color: #afb3c2;
+  font-size: 14px;
+  font-weight: 550;
+  position: relative;
+}
+.views .currentView {
+  color: var(--green);
+}
+.currentView:after,
+.chosen:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  width: 100%;
+  background: currentColor;
+}
+.quick {
+  gap: 19px;
+}
+.quick button {
+  font-size: 13px;
+  color: #ced0db;
+}
+.quick .toolBtn {
+  border-radius: 9px;
+  background: #23252e;
+  height: 36px;
+  padding: 0 13px;
+}
+.mobileGuide,
+.closeGuide {
+  display: none;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 366px;
+  gap: 18px;
+  align-items: start;
+}
+.stage,
+.left {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+section,
+.studyRail,
+.quickLinks {
+  border-radius: 16px;
+  border: 1px solid #2a2c36;
+  background: #191a21;
+}
+section {
+  padding: 19px 21px;
+}
+h2 {
+  font-size: 18px;
+}
+.notes {
+  margin-top: 16px;
+  gap: 8px;
+}
+.notes button {
+  height: 72px;
+}
+.scroll {
+  margin: 16px 0 12px;
+}
+.timeline .heading {
+  border: 0;
+}
+.timeline {
+  padding: 16px 21px 19px;
+}
+.sequence {
+  margin-top: 12px;
+  gap: 8px;
+}
+.sequence button {
+  min-width: 67px;
+  padding: 10px 6px;
+  gap: 5px;
+  font-size: 17px;
+}
+.studyRail {
+  overflow: hidden;
+  min-width: 0;
+}
+.railTabs {
+  border-bottom: 1px solid #30313c;
+  padding: 0 19px;
+  gap: 12px;
+}
+.railTabs button {
+  color: #aaaebb;
+  height: 57px;
+  font-weight: 600;
+  position: relative;
+  flex: 1;
+}
+.railTabs .chosen {
+  color: #c2a8ff;
+}
+.guidedLesson {
+  padding: 23px 22px 22px;
+  background: linear-gradient(172deg, #251f3911, #211f2d 15%, #191a2100 62%);
+}
+.kicker {
+  font-weight: 660;
+  color: #bf9dfb;
+  font-size: 11px;
+  letter-spacing: 1.15px;
+}
+.kicker span {
+  gap: 7px;
+}
+.kicker #count {
+  font-size: 12px;
+  color: #b2afc0;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.meter {
+  gap: 5px;
+  margin: 12px 0 24px;
+}
+.meter b {
+  flex: 1;
+  height: 4px;
+  background: #373542;
+  border-radius: 4px;
+}
+.meter .passed {
+  background: #ba9af6;
+}
+.guidedLesson h3 {
+  font-size: 23px;
+  line-height: 1.25;
+}
+.guidedLesson p {
+  margin-top: 10px;
+  color: #c0becd;
+  font-size: 14px;
+  line-height: 1.62;
+}
+.diagram {
+  background: #13141b;
+  border: 1px solid #30313b;
+  border-radius: 14px;
+  padding: 17px;
+  margin: 19px 0 12px;
+}
+.chords {
+  padding-bottom: 15px;
+  border-bottom: 1px solid #2a2b35;
+  color: #9d9fab;
+}
+.chords b {
+  color: white;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chords small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #b1b3c2;
+}
+.noteFlow {
+  gap: 8px;
+  margin-top: 15px;
+}
+.noteFlow b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  background: #1c3935;
+  color: #6eedc1;
+  border-radius: 9px;
+}
+.noteFlow span {
+  color: #c2c4d1;
+  font-size: 12px;
+  font-weight: 550;
+}
+.bridge {
+  flex: 1;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  color: #70cfaf;
+}
+.bridge:before {
+  height: 1px;
+  content: "";
+  background: currentColor;
+  position: absolute;
+  width: 100%;
+  opacity: 0.38;
+  z-index: -1;
+}
+.bridge:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  transform: rotate(45deg);
+  width: 5px;
+  height: 5px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+}
+.bridge em {
+  font-style: normal;
+  font-size: 11px;
+  background: #13141b;
+  padding: 2px 6px;
+}
+.move .bridge,
+.move b {
+  color: #c7acff;
+}
+.move b {
+  background: #312947;
+}
+#hear,
+#next,
+#back {
+  height: 43px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 630;
+}
+#hear {
+  width: 100%;
+  color: #c9b1fa;
+  background: #2a243c;
+  border: 1px solid #45375e;
+}
+.guideActions {
+  margin-top: 21px;
+  gap: 10px;
+}
+#next {
+  flex: 1;
+  background: #bf9afa;
+  color: #1d122e;
+}
+#back {
+  width: 44px;
+  background: #25262f;
+}
+#back:disabled {
+  opacity: 0.42;
+}
+#analysisPane .analysis {
+  border: 0;
+}
+#analysisPane h2 {
+  display: none;
+}
+.quickLinks {
+  justify-content: space-evenly;
+  padding: 16px 0;
+}
+.quickLinks button {
+  color: #d0cfd9;
+  font-size: 14px;
+}
+.quickLinks button svg:first-child {
+  color: var(--green);
+}
+.quickLinks button svg:last-child {
+  color: #9295a3;
+}
+footer {
+  color: #9597a5;
+  text-align: center;
+  font-size: 13px;
+}
+@media (max-width: 1060px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+  .bar nav {
+    gap: 13px;
+  }
+  .notes {
+    gap: 4px;
+  }
+  .notes button {
+    font-size: 14px;
+  }
+  .libraryBtn span {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  header .bar {
+    height: auto;
+  }
+  .bar nav {
+    gap: 3vw;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mobileGuide {
+    display: flex;
+  }
+  .quick .mobileGuide {
+    color: #cfb8ff;
+    background: #302742;
+    padding: 0 11px;
+    height: 36px;
+    border-radius: 8px;
+  }
+  .studyRail {
+    display: none;
+  }
+  body:has(.studyRail[open]) {
+    overflow: hidden;
+  }
+  .studyRail[open] {
+    display: block;
+    position: fixed;
+    bottom: 0;
+    margin: auto auto 0;
+    top: auto;
+    left: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    width: min(100%, 480px);
+    z-index: 60;
+    max-height: 89vh;
+    max-height: 89dvh;
+    overflow: auto;
+    border-radius: 24px 24px 0 0;
+  }
+  .railTabs .closeGuide {
+    display: flex;
+    flex: 0 0 36px;
+  }
+  .railTabs {
+    gap: 8px;
+  }
+  .railTabs button {
+    font-size: 13px;
+  }
+  .railTabs .guideBtn {
+    flex: 1.35;
+  }
+  .views {
+    gap: 16px;
+  }
+  .quick {
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .bar nav {
+    gap: 0;
+    height: 54px;
+  }
+  .bar .row {
+    gap: 12px;
+  }
+  .libraryBtn {
+    width: 26px;
+  }
+  .bar .primary {
+    font-size: 12px;
+  }
+  .wrap {
+    width: 93%;
+  }
+  main.wrap {
+    padding: 13px 0;
+    gap: 12px;
+  }
+  .player {
+    padding: 14px;
+    gap: 10px;
+  }
+  .player img {
+    width: 47px;
+    height: 47px;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 9px;
+    border: 0;
+    margin: 0;
+  }
+  .views,
+  .quick {
+    justify-content: space-between;
+    flex: 1 0 100%;
+    gap: 4px;
+  }
+  .views {
+    border-bottom: 1px solid var(--line);
+    order: 2;
+  }
+  .views button {
+    font-size: 13px;
+    height: 39px;
+    gap: 5px;
+  }
+  .views button svg {
+    display: none;
+  }
+  .quick button,
+  .quick .toolBtn,
+  .quick .mobileGuide {
+    height: 38px;
+    font-size: 12px;
+    gap: 6px;
+    flex: auto;
+    padding: 0 5px;
+  }
+  .quick button {
+    background: #202129;
+    border-radius: 8px;
+  }
+  .stage,
+  .left {
+    gap: 12px;
+  }
+  section,
+  .timeline {
+    padding: 15px;
+  }
+  .notes {
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .notes button {
+    height: 54px;
+    font-size: 15px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .heading:has(.legend) {
+    gap: 10px;
+  }
+  .legend {
+    font-size: 11px;
+  }
+  .quickLinks {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .guidedLesson {
+    padding: 18px 21px 24px;
+  }
+  .guidedLesson h3 {
+    font-size: 21px;
+  }
+  .meter {
+    margin-bottom: 18px;
+  }
+  .noteFlow {
+    margin-top: 12px;
+  }
+  .diagram {
+    margin-top: 14px;
+  }
+  .guideActions {
+    margin-top: 14px;
+  }
+}
+.studyRail {
+  position: static;
+  margin: 0;
+  color: inherit;
+  width: 100%;
+  padding: 0;
+  max-width: 100%;
+  max-height: none;
+}
+.studyRail:not([open]) {
+  display: none;
+}
+.studyRail::backdrop {
+  background: #04050ab0;
+}
+.studyRail .railTabs {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 2;
+}
+.guideActions button:disabled {
+  cursor: default;
+}
+.toolbar [aria-expanded="true"],
+.quickLinks button:hover {
+  color: var(--green);
+}
+.toolPanel:not([hidden]) {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.toolPanel > details,
+.formatTip {
+  margin: 0;
+}
+.formatTip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.formatTip p {
+  flex: 1 1 290px;
+  margin: 0;
+}
+.formatTip button,
+.toolPanel .link {
+  margin: 0;
+}
+.toolPanel summary {
+  scroll-margin-top: 16px;
+}
+.toolPanel .row {
+  flex-wrap: wrap;
+}
+.studyRail .analysis {
+  padding-top: 6px;
+}
+.guidePractice {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.guidePractice button {
+  flex: 1;
+  border: 1px solid var(--green);
+  color: var(--green);
+  border-radius: 9px;
+  min-height: 44px;
+}
+@media (min-width: 981px) {
+  .studyRail {
+    position: sticky;
+    top: 10px;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    overflow: auto;
+  }
+}
+@media (max-width: 520px) {
+  .bar .row {
+    gap: 8px;
+  }
+  .bar > .row > .icon {
+    display: none;
+  }
+  .bar .primary {
+    padding: 10px 9px;
+  }
+  .quickLinks button {
+    min-height: 36px;
+  }
+}
+@media (max-width: 365px) {
+  .bar .primary svg,
+  .quick .toolBtn svg:last-child {
+    display: none;
+  }
+  .bar .brand {
+    font-size: 18px;
+  }
+  .quick button,
+  .quick .toolBtn,
+  .quick .mobileGuide {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .railTabs {
+    padding: 0 8px;
+  }
+  .guidedLesson {
+    padding: 15px;
+  }
+  .diagram {
+    padding: 11px;
+  }
+}
+
+@media (min-height: 700px) {
+  html {
+    scroll-padding-top: 126px;
+  }
+  .meta button {
+    max-height: 3em;
+    overflow: auto;
+  }
+  .player {
+    position: sticky;
+    top: 4px;
+    z-index: 4;
+    box-shadow: 0 3px 12px #10111599;
+    background-color: var(--panel);
+  }
+}
+@media (min-width: 981px) and (min-height: 700px) {
+  .studyRail {
+    top: 118px;
+    max-height: calc(100dvh - 130px);
+  }
+}
+@media (max-width: 760px) and (min-height: 700px) {
+  html {
+    scroll-padding-top: 206px;
+  }
+}

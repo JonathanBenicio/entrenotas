@@ -10,11 +10,12 @@ p.setDefaultTimeout(6000);
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 try {
   await p.goto(process.env.URL || "http://localhost:5173");
+  await click("Cifra");
   await click("Editar cifra");
   const chords = ["C", "Dm", "Em", "F", "G", "Am", "G", "C"];
   await p.getByLabel("Texto da cifra").fill(chords.join(" "));
   await click("Aplicar ao estudo");
-  await p.getByText("Sincronizar cifra").click();
+  await p.getByText("Sincronizar cifra",{exact:true}).click();
   const slider = p.locator(".wave input");
   const seek = (t) => slider.fill(String(t));
   const verify = async (i) => {
@@ -43,7 +44,7 @@ try {
   await click("+50 ms");
   await seek(14);
   await verify(6);
-  await p.getByText("Repetir trecho A–B").click();
+  await p.getByText("Repetir A–B").click();
   await seek(4);
   await click("Marcar A");
   await seek(5);

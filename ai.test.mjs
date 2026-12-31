@@ -11,7 +11,7 @@ p.on("pageerror", (e) => errors.push(e.message));
 p.setDefaultTimeout(8500);
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 const setup = async () => {
-  await p.locator(".teacher summary").click();
+  await p.getByRole("button", {name:"Professor musical",exact:true}).click();
   await p.locator(".ai summary").click();
   await p.getByLabel("Provedor").selectOption("openrouter");
 };

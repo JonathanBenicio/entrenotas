@@ -77,11 +77,11 @@ try {
   await p.reload();
   await click("Minha biblioteca");
   await p.locator(".library .item").last().click();
-  await p.locator(".teacher summary").click();
+  await p.getByRole("button", {name:"Professor musical",exact:true}).click();
   await p.locator(".answer").waitFor();
   if (process.env.MP) {
     await p.locator('input[accept*=".mp3"]').setInputFiles(process.env.MP);
-    await p.locator(".mixer summary").waitFor({ timeout: 180000 });
+    await p.locator(".mixer summary").waitFor({ state: "attached", timeout: 180000 });
   }
   await p.context().setOffline(false);
   update = true;

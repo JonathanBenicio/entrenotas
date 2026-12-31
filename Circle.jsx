@@ -11,8 +11,12 @@ export function Circle({ tonic, event, previous, sound }) {
     (n) => !scale.includes((n - key + 12) % 12),
   );
   return (
-    <details className="sync">
+    <details data-tool="circle" className="sync">
       <summary>Círculo das quintas</summary>
+      <p>
+        Explore Sol maior e compare com Dó maior. A mudança de Fá para Fá
+        sustenido explica a diferença entre as duas escalas.
+      </p>
       <div className="harmonic">
         <div className="fifths">
           {circle.map((n, i) => {

@@ -62,6 +62,10 @@ export function Sync({ sync, song, time, seek, reset }) {
   return (
     <details className="sync">
       <summary>Sincronizar cifra</summary>
+      <p>
+        Selecione o primeiro acorde, posicione o player na entrada dele e use
+        Marcar agora. Repita a cada mudança.
+      </p>
       <Alignment
         key={JSON.stringify([song.chart.text, song.chart.shift])}
         song={song}
@@ -128,8 +132,12 @@ export function Range({ song, time, seek }) {
     update((i) => i + 1);
   }
   return (
-    <details className="sync">
+    <details className="sync" open>
       <summary>Repetir trecho A–B</summary>
+      <p>
+        Marque A no início da troca e B ao final. Experimente de 0 a 5 segundos
+        em Horizonte e pressione Reproduzir.
+      </p>
       <div className="chartOptions">
         <button onClick={() => set({ a: time })}>
           Marcar A {a?.toFixed(2)}

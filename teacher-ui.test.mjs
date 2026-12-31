@@ -12,7 +12,7 @@ try {
   await p.goto(process.env.URL || "http://localhost:5173");
   await p.context().setOffline(true);
   await p.locator(".wave input").fill("3");
-  await p.locator(".teacher summary").click();
+  await p.getByRole("button", {name:"Professor musical",exact:true}).click();
   const select = p.locator(".teacher select").first();
   for (let i = 0; i < 7; i++) {
     await select.selectOption(String(i));

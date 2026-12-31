@@ -12,6 +12,13 @@ Com Node.js 22 ou superior, execute `npm ci` e `npm run dev`. Abra o endereço l
 
 O player inicia pausado em um exemplo de Dó maior. Use o título para escolher um dos três estudos ou importe um arquivo. Clique em uma nota para ouvi-la isolada. Use a barra de espaço com o foco fora dos controles para retomar o estudo.
 
+## Área de estudo da versão 7.1
+
+- Alterne entre **Notas**, **Cifra**, **Partitura** e **Tablatura**. As três últimas abas dão acesso ao editor de cifras e à importação de MusicXML e Guitar Pro.
+- Abra **Guia de estudo** na lateral ou **Guia** no celular. Use **Ouvir a troca** para comparar C e Am. Avance para **Ver no braço** e pratique os dois acordes no último passo. **Voltar ao estudo** recupera o evento na posição pausada. A aba **Análise** explica o evento selecionado.
+- **Repetir A–B** marca um trecho. Em **Ferramentas**, revise eventos com a música pausada ou ajuste a mixagem de um áudio analisado. Os atalhos abaixo da sequência levam ao círculo das quintas, ao CAGED e ao professor.
+- Com o Vite em execução, rode `node study.test.mjs` ou `ENGINE=webkit node study.test.mjs` para conferir o guia e o layout.
+
 ## Importar e analisar áudio
 
 Escolha **Importar música** e selecione um arquivo do dispositivo. Mantenha a página aberta durante a análise. O botão de cancelar interrompe o worker. Para liberar as gravações da sessão, abra o seletor pelo título do player e use o botão de remover.

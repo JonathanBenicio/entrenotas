@@ -10,6 +10,7 @@ p.setDefaultTimeout(6000);
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 try {
   await p.goto(process.env.URL || "http://localhost:5173");
+  await click("Ferramentas");
   const panel = p.locator("details").filter({ hasText: "Revisar evento" });
   const open = async () => {
     if (!(await panel.evaluate((el) => el.open)))
@@ -27,6 +28,7 @@ try {
   await p.reload();
   await click("Minha biblioteca");
   await p.locator(".library .item").last().click();
+  await click("Ferramentas");
   await panel.getByText(/Corrigido/).waitFor();
   assert.equal(await p.locator(".chord strong").textContent(), "D7");
   await open();

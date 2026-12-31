@@ -4,9 +4,9 @@
 
 **Objetivo** — Abrir uma gravação no celular, importar uma cifra ou partitura, corrigir o que o detector errou e retomar o estudo no dia seguinte. Manter o custo recorrente de infraestrutura em **R$ 0** com o repositório público, o endereço gratuito do Pages e processamento local.
 
-## Situação na branch version/7.0
+## Situação na branch version/7.1
 
-A [branch cumulativa](https://github.com/JonathanBenicio/entrenotas/tree/version/7.0) reúne as implementações de 2.0 a 7.0 a partir de `e8f311e`. A publicação do Pages continua na `main`. Cada linha da tabela de entregas aponta para a issue com a descrição e o relatório de testes. Os resultados com MP3 medem funcionamento e cobertura, sem referência musical anotada para avaliar exatidão.
+A [branch cumulativa](https://github.com/JonathanBenicio/entrenotas/tree/version/7.1) reúne as implementações de 2.0 a 7.1 a partir de `e8f311e`. A publicação do Pages continua na `main`. Cada linha da tabela de entregas aponta para a issue com a descrição e o relatório de testes. Os resultados com MP3 medem funcionamento e cobertura, sem referência musical anotada para avaliar exatidão.
 
 - **Validação física pendente** — A [issue #1](https://github.com/JonathanBenicio/entrenotas/issues/1) exige Android e iPhone reais. Chromium e WebKit com perfis móveis não suprem esse critério. O roteiro está em [Validação em aparelhos](VALIDACAO-MOVEL.md).
 - **Navegador** — Análise, biblioteca, referências, sincronização, revisões, teoria, mapa CAGED, professor por regras e cache offline. A separação neural requer importar pistas ou usar o servidor. WebLLM requer WebGPU e pesos na mesma origem.
@@ -104,6 +104,8 @@ A versão 1.0 é a base histórica. As versões seguintes têm branches própria
 | [6.1](https://github.com/JonathanBenicio/entrenotas/issues/17) • Digitalização | Converter fotos e PDFs em MusicXML com Audiveris local | Revisar compassos e corrigir erros antes de salvar. Abrir o XML exportado também no Pages. | R$ 0 |
 | [6.2](https://github.com/JonathanBenicio/entrenotas/issues/18) • Professor com IA local e OpenRouter | Avaliar modelos no navegador e Ollama no computador. Permitir chave própria no Pages e chave do servidor no modo local | Comparar as explicações com as regras e testar a indisponibilidade dos provedores. | R$ 0* |
 | [7.0](https://github.com/JonathanBenicio/entrenotas/issues/19) • PWA instalável e offline | Instalar a SPA e abrir estudos salvos sem rede | Após o primeiro carregamento, testar modo avião, atualização do modelo e limpeza de cache sem apagar estudos. | R$ 0 |
+| [7.1](https://github.com/JonathanBenicio/entrenotas/issues/20) • Área de estudo e guias | Player, abas Notas, Cifra, Partitura e Tablatura, ferramentas agrupadas, sequência e atalhos de teoria. | Alternar análise e guia lateral ou inferior no celular. Ouvir, visualizar e praticar C → Am sem perder a posição da música. | R$ 0 |
+| [7.2](https://github.com/JonathanBenicio/entrenotas/issues/21) • Galeria de exemplos prontos (planejada) | Oferecer um exemplo por funcionalidade, inclusive áudio, MIDI, cifra, MusicXML/MXL, Guitar Pro, digitalização, mixagem, análise e professor. | Abrir ou baixar arquivos didáticos, seguir exercícios com resultado esperado, reiniciar e voltar ao estudo. Incluir demonstrações sem chave para integrações opcionais. | R$ 0 |
 
 \* O orçamento considera hardware próprio já disponível e exclui energia, internet e compra de equipamentos. Nenhum serviço pago é necessário para executar o plano. A integração automática com o Cifra Club fica fora da estimativa até haver uma opção confirmada.
 

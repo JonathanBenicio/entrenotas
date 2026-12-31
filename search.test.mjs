@@ -7,7 +7,7 @@ const p = await b.newPage();
 p.setDefaultTimeout(8000);
 try {
   await p.goto(process.env.URL || "http://localhost:5173");
-  await p.getByText("Minha biblioteca").click();
+  await p.getByRole("button",{name:"Minha biblioteca"}).click();
   await p.getByLabel("Título do estudo").fill("Estudo especial");
   await p.getByLabel("Artista",{exact:true}).fill("Autor");
   await p.getByText("Salvar estudo").click();

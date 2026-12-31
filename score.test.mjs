@@ -33,6 +33,7 @@ const upload = async (name, buffer) => {
 };
 try {
   await p.goto(process.env.URL || "http://localhost:5173");
+  await click("Partitura");
   await upload("big.mxl", mxl("a".repeat(9 * 1024 * 1024)));
   await p.getByRole("alert").waitFor();
   await click("Fechar");

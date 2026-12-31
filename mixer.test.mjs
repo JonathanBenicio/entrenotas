@@ -7,6 +7,8 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(process.env.URL || "http://localhost:5173");
   await p.locator('input[accept*=".mp3"]').setInputFiles(process.env.MP);
+  await p.locator(".trackSettings").waitFor({timeout:180000});
+  await p.getByRole("button",{name:"Ferramentas"}).click();
   await p.locator(".mixer summary").click({ timeout: 120000 });
   await p
     .getByLabel("Pistas ZIP")

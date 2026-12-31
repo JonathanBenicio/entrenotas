@@ -8,6 +8,7 @@ p.setDefaultTimeout(8000);
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 try {
   await p.goto(process.env.URL || "http://localhost:5173");
+  await click("Tablatura");
   for (const n of [3, 4, 5]) {
     await click("Guitar Pro");
     await p

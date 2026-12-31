@@ -10,6 +10,7 @@ p.setDefaultTimeout(6000);
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 try {
   await p.goto(process.env.URL || "http://localhost:5173");
+  await click("Cifra");
   await click("Editar cifra");
   const content =
     "{title: Estudo de teste}\n{artist: EntreNotas}\n{key: D}\nD/F#\n[Am7]texto\n{extra: teste}";

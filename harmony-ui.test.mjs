@@ -10,7 +10,7 @@ p.setDefaultTimeout(6000);
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 try {
   await p.goto(process.env.URL || "http://localhost:5173");
-  await p.getByText("Círculo das quintas", { exact: true }).click();
+  await click("Círculo das quintas");
   assert.equal(await p.locator(".fifths button").count(), 12);
   await click("Explorar G maior");
   await p

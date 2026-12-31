@@ -13,7 +13,7 @@ try {
       return route.fulfill({ json: { answer: "Exemplo da API" } });
     });
     await page.goto(process.env.LOCAL || "http://127.0.0.1:4519");
-    await page.locator(".teacher summary").click();
+    await page.getByRole("button",{name:"Professor musical",exact:true}).click();
     await page.locator(".ai summary").click();
     await page.getByLabel("Provedor").selectOption(provider);
     assert.equal(await page.getByLabel("Chave OpenRouter").count(), 0);
