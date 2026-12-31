@@ -6,7 +6,7 @@
 
 ## Situação na branch version/7.2
 
-A [branch cumulativa](https://github.com/JonathanBenicio/entrenotas/tree/version/7.2) reúne as implementações de 2.0 a 7.2 a partir de `e8f311e`. A publicação do Pages continua na `main`. Cada linha da tabela de entregas aponta para a issue com a descrição e o relatório de testes. Os resultados com MP3 medem funcionamento e cobertura, sem referência musical anotada para avaliar exatidão.
+A [branch cumulativa](https://github.com/JonathanBenicio/entrenotas/tree/version/7.2) reúne as implementações de 2.0 a 7.2 a partir de `e8f311e`. A publicação do Pages continua na `main`. A tabela de entregas indica as issues de cada versão. As concluídas incluem o relatório de testes. Os resultados com MP3 medem funcionamento e cobertura, sem referência musical anotada para avaliar exatidão.
 
 - **Validação física pendente** — A [issue #1](https://github.com/JonathanBenicio/entrenotas/issues/1) exige Android e iPhone reais. Chromium e WebKit com perfis móveis não suprem esse critério. O roteiro está em [Validação em aparelhos](VALIDACAO-MOVEL.md).
 - **Navegador** — Análise, biblioteca, referências, sincronização, revisões, teoria, mapa CAGED, professor por regras e cache offline. A separação neural requer importar pistas ou usar o servidor. WebLLM requer WebGPU e pesos na mesma origem.
@@ -87,6 +87,29 @@ Acesse **Exemplos** para abrir um estudo temporário ou baixar o material. O exe
 
 O professor solicita até 1.536 tokens ao OpenRouter com raciocínio desativado. Para respostas vazias ou interrompidas pelo limite, repete o mesmo pedido uma vez dentro do prazo total de 50 s. A prévia avisa que pode haver duas consultas. A interface exibe modelo, duração e Markdown limitado a texto formatado. Sem HTML ativo, imagens ou links clicáveis. Erros de acesso, cota, modelo e tempo mantêm a explicação por regras disponível.
 
+### 7.3 • Análise na tela principal, ferramentas e tríades (planejada)
+
+A próxima versão parte da `version/7.2`. A prioridade é conseguir ver o que está soando e experimentar uma mudança no acorde sem perder a posição na música.
+
+1. **[Análise na tela principal](https://github.com/JonathanBenicio/entrenotas/issues/22)** — No computador, mostrar a análise na lateral desde o início. No celular, exibir um resumo logo abaixo das 12 notas. Ao tocar em Mi, mostrar seu nome e sua relação com o acorde ou o tom. O guia continua disponível em uma ação separada.
+2. **[Ferramentas em cards](https://github.com/JonathanBenicio/entrenotas/issues/23)** — Dar a cada ferramenta um título, uma frase de uso, uma ação clara e um exemplo. Abrir os controles em largura completa. No celular, usar uma coluna. Preservar o estado da ferramenta ao recolher.
+3. **[Explorador de tríades](https://github.com/JonathanBenicio/entrenotas/issues/24)** — Reaproveitar a interação do círculo das quintas. No novo círculo, ordenar as notas por semitom para visualizar as distâncias. Ligar fundamental, terça e quinta. Comparar tríades maiores, menores, diminutas e aumentadas, ouvi-las juntas ou nota a nota e conferir as posições no piano e no violão.
+
+**Exercício guiado** — Abrir Dó maior na galeria. Ouvir Dó, Mi e Sol. Mover Mi para Mi♭ e ouvir Dó menor. O guia explica como a terça mudou de quatro para três semitons, mantendo a fundamental e a quinta. Permitir repetir e voltar à música.
+
+**Validação** — Conferir as 48 combinações de fundamental e qualidade. Testar a interface em 320, 390, 768 e 1366 px, com teclado, toque, zoom e foco visível. Repetir os testes de reprodução, análise e mixagem com os dois MP3 de referência. Manter o fluxo disponível no Pages, offline com o cache pronto e no modo local, sem exigir IA.
+
+#### Apoio dos plugins do chat
+
+| Recurso | Uso sugerido na 7.3 |
+|---|---|
+| Product Design | Revisar a hierarquia da análise, a legibilidade e os alvos de toque nos fluxos de celular e computador. |
+| Brilliant Design | Comparar propostas visuais dos cards e do diagrama de tríades antes de programar a interação. |
+| Context7 | Consultar a documentação de React e das bibliotecas musicais ao implementar a seleção de notas e a grafia dos intervalos. |
+| GitHub | Acompanhar as três issues e registrar os testes de cada entrega. |
+
+Esses recursos apoiam o desenvolvimento. A SPA continua independente dos plugins. Usar Playwright para testar as interações e manter a validação em aparelhos físicos na [issue #1](https://github.com/JonathanBenicio/entrenotas/issues/1).
+
 ## Sequência de entregas
 
 A versão 1.0 é a base histórica. As versões seguintes têm branches próprias e acumulam as alterações da etapa anterior.
@@ -115,6 +138,7 @@ A versão 1.0 é a base histórica. As versões seguintes têm branches própria
 | [7.0](https://github.com/JonathanBenicio/entrenotas/issues/19) • PWA instalável e offline | Instalar a SPA e abrir estudos salvos sem rede | Após o primeiro carregamento, testar modo avião, atualização do modelo e limpeza de cache sem apagar estudos. | R$ 0 |
 | [7.1](https://github.com/JonathanBenicio/entrenotas/issues/20) • Área de estudo e guias | Player, abas Notas, Cifra, Partitura e Tablatura, ferramentas agrupadas, sequência e atalhos de teoria. | Alternar análise e guia lateral ou inferior no celular. Ouvir, visualizar e praticar C → Am sem perder a posição da música. | R$ 0 |
 | [7.2](https://github.com/JonathanBenicio/entrenotas/issues/21) • Exemplos e OpenRouter | Galeria de estudos com arquivos para download, escolha de modelos gratuitos, Markdown, duração, tratamento de falhas e chave alternativa no servidor. | Reiniciar exemplos e retomar o estudo. Conferir prévia, resposta completa, nova tentativa limitada, cancelamento e regras locais nos dois modos. | R$ 0* |
+| 7.3 • Planejada | [Análise visível](https://github.com/JonathanBenicio/entrenotas/issues/22), [cards de ferramentas](https://github.com/JonathanBenicio/entrenotas/issues/23) e [tríades interativas](https://github.com/JonathanBenicio/entrenotas/issues/24) | Selecionar uma nota, abrir uma ferramenta e transformar Dó maior em Dó menor pelo guia. Retomar o estudo na posição anterior. | R$ 0 |
 
 \* O orçamento considera hardware próprio já disponível e exclui energia, internet e compra de equipamentos. Nenhum serviço pago é necessário para executar o plano. A integração automática com o Cifra Club fica fora da estimativa até haver uma opção confirmada.
 
