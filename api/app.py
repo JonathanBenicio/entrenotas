@@ -9,6 +9,8 @@ from urllib.request import urlopen
 import json
 
 app = FastAPI(docs_url=None, redoc_url=None)
+from identify import router as identification
+app.include_router(identification)
 engine = os.getenv("ENGINE")
 
 @app.get("/api/health")

@@ -69,3 +69,7 @@ Em **Editar cifra**, cole texto com acordes em linhas próprias ou entre colchet
 
 Abra **Guitar Pro** para ler GP3, GP4 e GP5 de até 5 MB com alphaTab. Escolha uma pista de cordas e navegue entre compassos. A leitura por coluna preserva a afinação da pista e as casas. O braço do player mostra uma posição equivalente na afinação padrão. A reprodução é de alturas, sem ornamentação ou banco de sons. O estudo salvo inclui os dados de tablatura.
 Para testar, use PyGuitarPro 0.11 em uma pasta temporária, execute `tests/make-gp.py` a partir dela e rode `GPDIR=/pasta/temporaria node gp.test.mjs` no projeto.
+
+## Pesquisa
+
+No Pages, pesquise na biblioteca ou edite o título e artista manualmente. No modo local, o MusicBrainz recebe o título após confirmação. Para AcoustID, configure `ACOUSTID_KEY` no ambiente do Compose. Confirme o envio à API local (até 32 MB). O FFmpeg com Chromaprint calcula a impressão dos primeiros 120 segundos e a consulta externa envia essa impressão e a duração. A busca é opcional. Escolha um resultado e salve o estudo. Para testes isolados, use `python -m unittest test_identify` em `api/` com httpx instalado e a variável `MP` apontando para um arquivo local.

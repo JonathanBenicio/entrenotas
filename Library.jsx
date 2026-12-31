@@ -1,3 +1,4 @@
+import Search from "./Search.jsx";
 import { validateTabs } from "./GuitarPro.jsx";
 import { validateSheet } from "./Sheet.jsx";
 import { readChart } from "./charts.js";
@@ -89,6 +90,7 @@ export function decode(data) {
     offset: Number.isFinite(data.offset) ? data.offset : 0,
     chart: readChart(data.chart),
     title: title.slice(0, 250),
+    artist: typeof data.artist === "string" ? data.artist.slice(0, 250) : "",
     duration,
     key,
     position,
@@ -132,6 +134,9 @@ export default function Library({
     [error, report] = useState(""),
     [keep, setKeep] = useState(!!song.storedAudio),
     [space, setSpace] = useState(null);
+  const [title, setTitle] = useState(song.title),
+    [artist, setArtist] = useState(song.artist || ""),
+    [query, filter] = useState("");
   const [marks, setMarks] = useState(song.marks || []);
   const input = useRef(),
     attach = useRef();
@@ -151,7 +156,11 @@ export default function Library({
       .then(({ quota, usage }) => setSpace(quota - usage))
       .catch(() => {});
   }, []);
-  const data = () => record(song, time, marks);
+  const data = () => ({
+    ...record(song, time, marks),
+    title: title.trim() || song.title,
+    artist,
+  });
   async function save() {
     const sid = song.id || id();
     try {
@@ -164,7 +173,13 @@ export default function Library({
         if (media) await db.media.put(media);
         else await db.media.delete(sid);
       });
-      Object.assign(song, { id: sid, marks, storedAudio: !!media });
+      Object.assign(song, {
+        title: data().title,
+        artist,
+        id: sid,
+        marks,
+        storedAudio: !!media,
+      });
       await refresh();
       report("Estudo salvo neste navegador.");
     } catch {
@@ -229,7 +244,24 @@ export default function Library({
   }
   return (
     <div className="library">
-      <h3>{song.title}</h3>
+      <input
+        className="studyInput"
+        maxLength={250}
+        aria-label="Título do estudo"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <input
+        className="studyInput"
+        maxLength={250}
+        placeholder="Artista"
+        aria-label="Artista"
+        value={artist}
+        onChange={(e) => setArtist(e.target.value)}
+      />
+      {__LOCAL__ && (
+        <Search {...{ song, title, setTitle, artist, setArtist }} />
+      )}
       <p>
         Posição atual · {time.toFixed(1)} s{" "}
         {space !== null && " · " + Math.floor(space / 1048576) + " MB livres"}
@@ -302,16 +334,29 @@ export default function Library({
       {error && <div role="status">{error}</div>}
       <h3>Estudos salvos</h3>
       {!items.length && <small>Nenhum estudo salvo neste navegador.</small>}
-      {items.map((r) => (
-        <div className="row" key={r.id}>
-          <button className="item" onClick={() => restore(r)}>
-            {r.title} · {r.position.toFixed(1)} s
-          </button>
-          <button aria-label={"Excluir " + r.title} onClick={() => erase(r)}>
-            Excluir
-          </button>
-        </div>
-      ))}
+      <input
+        className="studyInput"
+        type="search"
+        placeholder="Filtrar por título ou artista"
+        value={query}
+        onChange={(e) => filter(e.target.value)}
+      />
+      {items
+        .filter((r) =>
+          (r.title + " " + (r.artist || ""))
+            .toLowerCase()
+            .includes(query.toLowerCase()),
+        )
+        .map((r) => (
+          <div className="row" key={r.id}>
+            <button className="item" onClick={() => restore(r)}>
+              {r.title} {r.artist} · {r.position.toFixed(1)} s
+            </button>
+            <button aria-label={"Excluir " + r.title} onClick={() => erase(r)}>
+              Excluir
+            </button>
+          </div>
+        ))}
     </div>
   );
 }

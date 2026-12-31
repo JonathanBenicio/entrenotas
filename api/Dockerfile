@@ -1,4 +1,5 @@
 FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && apt-get clean
 WORKDIR /app
 COPY requirements.txt .
 RUN --mount=type=secret,id=ca,target=/run/secrets/ca \
