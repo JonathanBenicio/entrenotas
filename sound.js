@@ -4,7 +4,7 @@ import { estimateKey } from "./music";
 let ctx, master;
 export function init(vol) {
   if (!ctx) {
-    ctx = new AudioContext();
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain();
     master.connect(ctx.destination);
   }
@@ -120,8 +120,11 @@ export async function readFile(file) {
     });
     for (let i = 0; i + 4096 <= data.length; i += Math.round(rate * 0.08)) {
       const note = detect(detector, data.subarray(i, i + 4096), rate);
-      if (!events.length || events.at(-1).notes[0] !== (note ?? undefined)) {
-        if (events.length) events.at(-1).end = i / rate;
+      if (
+        !events.length ||
+        events[events.length - 1].notes[0] !== (note ?? undefined)
+      ) {
+        if (events.length) events[events.length - 1].end = i / rate;
         events.push({
           time: i / rate,
           end: duration,

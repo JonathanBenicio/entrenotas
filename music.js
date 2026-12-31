@@ -31,18 +31,16 @@ export function triad(root, quality) {
 }
 export function exercise(title, pattern, bpm) {
   const step = 240 / bpm;
-  const events = pattern
-    .split(" ")
-    .map((s, i) => ({
-      ...triad(names.indexOf(s[0]), s.slice(1)),
-      time: i * step,
-      end: (i + 1) * step,
-    }));
+  const events = pattern.split(" ").map((s, i) => ({
+    ...triad(names.indexOf(s[0]), s.slice(1)),
+    time: i * step,
+    end: (i + 1) * step,
+  }));
   return {
     title,
     bpm,
     events,
-    duration: events.at(-1).end,
+    duration: events[events.length - 1].end,
     key: 0,
     meter: "4/4",
   };
@@ -163,4 +161,16 @@ export function fingering(notes, tune) {
     if (i >= 0) frets[i] = n - tune[i];
   }
   return frets;
+}
+
+// Eventos estão em ordem cronológica. Localiza o último já iniciado.
+export function eventIndex(events, time) {
+  let lo = 0,
+    hi = events.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (events[mid].time <= time) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo - 1;
 }

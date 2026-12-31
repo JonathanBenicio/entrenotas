@@ -41,6 +41,7 @@ import {
   tuning,
   triad,
   studies,
+  eventIndex,
   describe,
   fingering,
 } from "./music";
@@ -147,10 +148,7 @@ function App() {
     [heard, hear] = state(null),
     [msg, message] = state("");
   const { events, duration, key, audio } = song;
-  const idx = Math.max(
-    0,
-    events.findLastIndex((e) => e.time <= time),
-  );
+  const idx = Math.max(0, eventIndex(events, time));
   const current = events[idx],
     event = picked || current;
   const info = describe(event.notes, key, event.label);
@@ -256,7 +254,7 @@ function App() {
           audio.play();
         }
       }
-      const i = events.findLastIndex((e) => e.time <= t);
+      const i = eventIndex(events, t);
       if (!audio && i >= 0 && last.current !== i) {
         last.current = i;
         sound(events[i].notes, (events[i].end - t) / parseFloat(speed));

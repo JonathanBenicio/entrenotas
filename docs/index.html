@@ -6,10 +6,37 @@
     <meta name="theme-color" content="#101114" />
     <link rel="icon" href="/entrenotas/cover.svg" />
     <title>EntreNotas • Estúdio musical</title>
-    <script type="module" crossorigin src="/entrenotas/assets/index-Bml7oyLA.js"></script>
+    <script type="module" crossorigin src="/entrenotas/assets/index-CJx26Jn9.js"></script>
     <link rel="stylesheet" crossorigin href="/entrenotas/assets/index-qvhm-J1U.css">
   </head>
   <body style="margin: 0; background: #101114">
     <div id="root"></div>
+    <div
+      id="startup"
+      style="
+        padding: 3rem 1.5rem;
+        text-align: center;
+        color: white;
+        font: 16px system-ui;
+      "
+    >
+      <strong>EntreNotas</strong>
+      <p id="status">Carregando o estúdio…</p>
+      <a style="color: #61edc0" href="./">Recarregar página</a>
+      <noscript>Ative o JavaScript para abrir o estúdio.</noscript>
+    </div>
+    <script>
+      const root = document.getElementById("root");
+      const startup = document.getElementById("startup");
+      function checkStartup() {
+        startup.hidden = !!root.firstElementChild;
+        if (!startup.hidden) {
+          document.getElementById("status").textContent =
+            "O estúdio não abriu. Confira a conexão ou tente em um navegador atualizado.";
+        }
+      }
+      new MutationObserver(checkStartup).observe(root, { childList: true });
+      setTimeout(checkStartup, 12000);
+    </script>
   </body>
 </html>
