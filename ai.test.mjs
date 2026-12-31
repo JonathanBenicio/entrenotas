@@ -76,6 +76,17 @@ try {
     assert.ok(await p.locator(".answer").isVisible());
   }
   assert.equal(calls, 5);
+  status = 200;
+  await p.locator(".wave input").fill("3");
+  await p.getByLabel("Pergunta").selectOption("3");
+  await click("Preparar prévia");
+  await click("Enviar ao OpenRouter");
+  await p
+    .locator(".ai [role=status]")
+    .filter({
+      hasText: "Regra do trecho selecionado · Notas em comum · C · E.",
+    })
+    .waitFor();
   await p.evaluate(() => {
     const native = window.fetch;
     window.fetch = (url, options) =>

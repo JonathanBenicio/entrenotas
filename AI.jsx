@@ -1,3 +1,5 @@
+import { checkCommon } from "./tutor-check";
+import { questions } from "./teacher";
 import React, { useState, useRef, useEffect } from "react";
 import { pitchNames, pcs } from "./relations";
 import { names } from "./music";
@@ -29,6 +31,12 @@ export function AI({ question, answer, tonic, note, event, previous }) {
       engine.current?.unload();
     };
   }, []);
+  const expected =
+    question === questions[3] && previous.length && event.notes.length
+      ? pcs(previous)
+          .filter((n) => pcs(event.notes).includes(n))
+          .map((n) => names[n])
+      : null;
   const context = [
     "Explique em português para nível " +
       level +
@@ -45,7 +53,12 @@ export function AI({ question, answer, tonic, note, event, previous }) {
       pitchNames(pcs(previous)) +
       ".",
     "Regra local: " + answer.text,
-  ].join("\n");
+    expected
+      ? "Comece copiando exatamente a primeira frase da regra, inclusive cifras e pontuação. Depois explique o movimento em uma frase."
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
   const label =
     provider === "openrouter"
       ? "OpenRouter"
@@ -74,7 +87,7 @@ export function AI({ question, answer, tonic, note, event, previous }) {
     wait(true);
     reply("");
     try {
-      const messages = [{ role: "user", content: preview }];
+      const messages = [{ role: "user", content: preview.context }];
       let text;
       if (provider === "browser") {
         if (!navigator.gpu) throw Error();
@@ -126,7 +139,7 @@ export function AI({ question, answer, tonic, note, event, previous }) {
           },
           body: JSON.stringify(
             __LOCAL__
-              ? { provider, context: preview }
+              ? { provider, context: preview.context }
               : { model: "openrouter/free", messages, max_tokens: 300 },
           ),
         });
@@ -141,7 +154,13 @@ export function AI({ question, answer, tonic, note, event, previous }) {
         (key.current && text.includes(key.current))
       )
         throw Error();
-      if (request.current === c) reply(text.slice(0, 4000));
+      if (request.current === c)
+        reply(
+          checkCommon(text, preview.expected)
+            ? text.slice(0, 4000)
+            : "As notas da resposta não foram confirmadas. Regra do trecho selecionado · " +
+                preview.rule,
+        );
     } catch {
       if (request.current === c) reply(fallback);
     } finally {
@@ -232,7 +251,7 @@ export function AI({ question, answer, tonic, note, event, previous }) {
               busy || (!__LOCAL__ && provider === "openrouter" && !connected)
             }
             onClick={() => {
-              show(context);
+              show({ context, expected, rule: answer.text });
               reply("");
             }}
           >
@@ -252,7 +271,7 @@ export function AI({ question, answer, tonic, note, event, previous }) {
         <>
           <p>Trecho selecionado ao preparar a prévia</p>
           <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-            {preview}
+            {preview.context}
           </pre>
           <div className="chartOptions">
             <button disabled={busy} onClick={send}>
@@ -273,7 +292,15 @@ export function AI({ question, answer, tonic, note, event, previous }) {
             </button>
           </div>
           {busy && <p>Preparando resposta…</p>}
-          {result && <p role="status">{result}</p>}
+          {result && (
+            <>
+              <small>
+                Confira a interpretação da IA com a regra da prévia. O modelo
+                pode cometer erros.
+              </small>
+              <p role="status">{result}</p>
+            </>
+          )}
         </>
       )}
     </details>

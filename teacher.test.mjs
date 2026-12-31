@@ -22,3 +22,12 @@ test("Sete respostas locais com demonstração e tratamento de pausas", () => {
     assert.match(lesson({ notes: [] }, [], 0, 0, i).text, /pausa/);
   });
 });
+import { checkCommon } from "./tutor-check.js";
+test("Descarta explicação que omite notas comuns da prévia", () => {
+  assert.equal(checkCommon("Dó é maior que Lá.", ["C", "E"]), false);
+  assert.equal(
+    checkCommon("Notas em comum · C · E. Mantenha essas notas.", ["C", "E"]),
+    true,
+  );
+  assert.equal(checkCommon("Notas em comum · C · G.", ["C", "E"]), false);
+});
