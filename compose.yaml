@@ -1,0 +1,35 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5173}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+  api:
+    build: ./api
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+  audio:
+    profiles: [audio]
+    build: ./api
+    environment: { ENGINE: audio }
+    volumes: ["audio-models:/models"]
+  omr:
+    profiles: [omr]
+    build: ./api
+    environment: { ENGINE: omr }
+    volumes: ["omr-models:/models"]
+  llm:
+    profiles: [llm]
+    image: ollama/ollama:latest
+    volumes: ["ollama-models:/root/.ollama"]
+volumes:
+  audio-models:
+  omr-models:
+  ollama-models:

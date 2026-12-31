@@ -9,7 +9,8 @@
     "build": "vite build",
     "packhtml": "vite build --mode standalone && node pack.mjs",
     "pages": "vite build --mode pages --base=/entrenotas/ --outDir docs && node -e \"require('fs').writeFileSync('docs/.nojekyll','')\"",
-    "test:audio": "node test-audio.mjs"
+    "test:audio": "node test-audio.mjs",
+    "local": "docker compose up --build"
   },
   "keywords": [],
   "author": "",

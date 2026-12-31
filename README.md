@@ -41,3 +41,12 @@ Para atualizar, execute `npm ci` e `npm run pages`. Confira os arquivos gerados 
 ## Modos de execução
 
 O padrão de `npm run dev` é `browser`. Com `VITE_RUNTIME=local npm run dev`, a SPA acompanha as capacidades do servidor pelo proxy de mesma origem em `/api`. A variável privada `API_TARGET` do Vite permite trocar o destino padrão `http://127.0.0.1:8000`. O player continua disponível quando a API cai. Os comandos `npm run pages` e `npm run packhtml` sempre selecionam o navegador. Execute `node runtime.test.mjs` para conferir o isolamento ou `TEST_LOCAL=1 node runtime.test.mjs` no modo local para simular queda e recuperação da API.
+
+## Docker Compose
+
+Use `npm run local` (ou `docker compose up --build`) e acesse http://127.0.0.1:5173. Apenas o nginx escuta na interface local. Ele encaminha `/api` para o FastAPI na rede do Compose. Configure outra porta em `.env` com `WEB_PORT` se necessário. Para encerrar, execute `docker compose down`.
+
+- A instalação básica usa CPU e não exige chaves. `GET /api/health` e `GET /api/capabilities` mostram a saúde e os recursos disponíveis.
+- Para testar a fila, envie `{"kind":"note-histogram","notes":[60,64,67]}` com POST para `/api/jobs`. Use GET ou DELETE em `/api/jobs/{id}` para consultar ou cancelar. Até duas tarefas executam em paralelo, oito podem estar ativas e ficam em memória os últimos 64 registros. Nenhum áudio é enviado automaticamente. Rode `docker compose exec api python -m unittest test_jobs`.
+- Os perfis `audio` e `omr` reservam serviços e volumes para os adaptadores Demucs e Audiveris das versões 6.0 e 6.1. Permanecem indisponíveis até carregar os respectivos modelos. O perfil `llm` usa Ollama e só sinaliza disponibilidade com modelo instalado. O professor integra esses modelos na 6.2.
+- Para iniciar um perfil, use por exemplo `docker compose --profile llm up --build`. Consulte o tamanho das imagens e do modelo escolhido antes de baixar. Ollama e modelos podem ocupar vários GB e exigir memória adicional. Nenhum peso é baixado automaticamente pelo EntreNotas local.
