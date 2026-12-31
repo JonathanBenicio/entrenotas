@@ -1,3 +1,4 @@
+import { Chart, ChartEditor } from "./Chart.jsx";
 import { BookOpen } from "lucide-react";
 import Library from "./Library.jsx";
 import { RuntimeStatus } from "./RuntimeStatus.jsx";
@@ -420,6 +421,10 @@ function App() {
       <main className="wrap">
         {__LOCAL__ && <RuntimeStatus />}
         <div className="studyTools">
+          <button onClick={() => open("Editor de cifras")}>
+            <Music2 size={16} />
+            Editar cifra
+          </button>
           <button onClick={() => open("Minha biblioteca")}>
             <BookOpen size={16} />
             Minha biblioteca
@@ -556,6 +561,7 @@ function App() {
             </small>
           </section>
         )}
+        {song.chart && <Chart song={song} preview={preview} />}
         <div className="layout">
           <div className="left">
             <section>
@@ -829,6 +835,9 @@ function App() {
               <h2>{modal}</h2>
               <Icon icon={X} title="Fechar" action={() => open("")} />
             </div>
+            {modal === "Editor de cifras" && (
+              <ChartEditor song={song} close={() => open("")} />
+            )}
             {modal === "Analisando arquivo…" && progress && (
               <div aria-live="polite">
                 <p>

@@ -56,3 +56,7 @@ Use `npm run local` (ou `docker compose up --build`) e acesse http://127.0.0.1:5
 Use **Minha biblioteca** para marcar pontos e salvar a análise e a posição atuais neste navegador. A gravação e as camadas só são guardadas quando a caixa de áudio estiver selecionada. Um estudo sem áudio reproduz as notas com o sintetizador. Associe novamente o arquivo original, com a mesma duração, para ouvir a gravação. O backup JSON guarda as marcações e os eventos sem áudio. Os dados são separados por origem e podem ser removidos ao limpar o navegador.
 
 Com o site rodando, teste com `node library.test.mjs` e `MP="/caminho/do/arquivo.mp3" node library-audio.mjs`. Para selecionar outra URL, use a variável `URL`.
+
+## Cifras
+
+Em **Editar cifra**, cole texto com acordes em linhas próprias ou entre colchetes. Importe TXT ou ChordPro em UTF-8 com até 100 kB. O leitor reconhece título, artista e tom e mantém diretivas desconhecidas no texto. Um link HTTPS é apenas referência. Aplique a edição, toque em um acorde para ouvi-lo e salve o estudo na biblioteca. Valide o fluxo com `node chart-browser.mjs`.

@@ -1028,3 +1028,45 @@ progress {
 .library [role="status"] {
   color: var(--green);
 }
+.library textarea,
+.library input[type="url"],
+.studyInput {
+  padding: 12px;
+  background: #111218;
+  color: inherit;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+}
+.library textarea {
+  font-family: monospace;
+  resize: vertical;
+}
+.chartLines {
+  font: 15px/2 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 45vh;
+  overflow: auto;
+}
+.chartLines > div {
+  min-height: 1.4em;
+}
+.chartLines button,
+.chartPreview {
+  color: var(--green);
+  font-weight: bold;
+}
+.chartLines button {
+  background: #213d36;
+  padding: 0 6px;
+  margin: 2px;
+  border-radius: 5px;
+}
+.chart .heading {
+  flex-wrap: wrap;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}

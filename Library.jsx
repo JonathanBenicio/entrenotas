@@ -1,3 +1,4 @@
+import { readChart } from "./charts.js";
 import React, { useState, useEffect, useRef } from "react";
 import Dexie from "dexie";
 import { chordTrack } from "./harmony";
@@ -10,6 +11,7 @@ function record(song, time, marks) {
   const { title, events, duration, key, bpm, meter, wave } = song;
   return {
     version: 1,
+    chart: song.chart,
     title,
     events,
     duration,
@@ -76,6 +78,7 @@ export function decode(data) {
   });
   return {
     id: id(),
+    chart: readChart(data.chart),
     title: title.slice(0, 250),
     duration,
     key,
