@@ -12,7 +12,15 @@ Com Node.js 22 ou superior, execute `npm ci` e `npm run dev`. Abra o endereço l
 
 O player inicia pausado em um exemplo de Dó maior. Use o título para escolher um dos três estudos ou importe um arquivo. Clique em uma nota para ouvi-la isolada. Use a barra de espaço com o foco fora dos controles para retomar o estudo.
 
-## Exemplos da versão 7.2
+## Área de estudo da versão 7.3
+
+A análise aparece na lateral do computador ou abaixo das 12 notas no celular. Em Horizonte, toque em Mi para ver a terça de Dó maior. Use **Ver explicação completa** para consultar a escala. O guia é independente.
+
+Em **Ferramentas**, escolha um card e use **Voltar às ferramentas** para recolher os controles. No **Explorador de tríades**, escolha uma fundamental no círculo cromático, alterne entre as quatro qualidades e compare o acorde com o arpejo. Use **Seguir estudo** para acompanhar o player novamente.
+
+Para praticar, abra **Exemplos → Praticar → Dó maior e menor**. Selecione Mi e depois Mi♭. O exemplo inclui um MIDI com os dois acordes. **Voltar ao estudo** recupera a posição pausada.
+
+## Galeria de exemplos
 
 Abra **Exemplos** junto ao player. Em **Importar**, toque em Guitar Pro para ver duas posições no violão ou na seta de download para guardar o GP5. Compare com o MusicXML e o MIDI. Em **Praticar**, experimente revisar uma nota alterada ou isolar os graves do WAV. Em **Organizar**, aprenda a salvar o estudo e filtrar a biblioteca.
 
@@ -21,8 +29,8 @@ O botão **Reiniciar** reconstrói o exemplo. **Retomar estudo** recupera a posi
 ## Área de estudo
 
 - Alterne entre **Notas**, **Cifra**, **Partitura** e **Tablatura**. As três últimas abas dão acesso ao editor de cifras e à importação de MusicXML e Guitar Pro.
-- Abra **Guia de estudo** na lateral ou **Guia** no celular. Use **Ouvir a troca** para comparar C e Am. Avance para **Ver no braço** e pratique os dois acordes no último passo. **Voltar ao estudo** recupera o evento na posição pausada. A aba **Análise** explica o evento selecionado.
-- **Repetir A–B** marca um trecho. Em **Ferramentas**, revise eventos com a música pausada ou ajuste a mixagem de um áudio analisado. Os atalhos abaixo da sequência levam ao círculo das quintas, ao CAGED e ao professor.
+- Abra **Guia de estudo** na lateral ou **Guia** no celular. Use **Ouvir a troca** para comparar C e Am. Avance para **Ver no braço** e pratique os dois acordes no último passo. **Voltar ao estudo** recupera o evento na posição pausada.
+- **Repetir A–B** marca um trecho. Em **Ferramentas**, revise eventos com a música pausada ou ajuste a mixagem de um áudio analisado. Os atalhos abaixo da sequência levam ao círculo das quintas, ao explorador de tríades, ao CAGED e ao professor.
 - Com o Vite em execução, rode `node study.test.mjs` ou `ENGINE=webkit node study.test.mjs` para conferir o guia e o layout.
 
 ## Importar e analisar áudio
@@ -49,9 +57,9 @@ Os testes unitários rodam com `node --test audio.test.mjs`. Para validar a aná
 
 ## GitHub Pages
 
-A publicação usa a pasta `docs` da branch `main` no repositório `entrenotas`. O endereço esperado é [JonathanBenicio.github.io/entrenotas/](https://jonathanbenicio.github.io/entrenotas/).
+A publicação usa a pasta `docs` da branch selecionada em **Settings → Pages** no repositório `entrenotas`. O endereço esperado é [JonathanBenicio.github.io/entrenotas/](https://jonathanbenicio.github.io/entrenotas/).
 
-Para atualizar, execute `npm ci` e `npm run pages`. Confira os arquivos gerados em `docs` e inclua as mudanças no commit junto com o código-fonte. O comando gera o site com o prefixo `/entrenotas/` e inclui `.nojekyll`. Na primeira publicação, selecione **Settings → Pages → Deploy from a branch → main → /docs** e salve.
+Para atualizar, execute `npm ci` e `npm run pages`. Confira os arquivos gerados em `docs` e inclua as mudanças no commit junto com o código-fonte. O comando gera o site com o prefixo `/entrenotas/` e inclui `.nojekyll`. Para publicar uma versão, selecione a branch correspondente em **Settings → Pages → Deploy from a branch** e escolha **/docs**.
 
 ## Modos de execução
 

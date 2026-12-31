@@ -1,3 +1,4 @@
+import { Tool } from "./Tool";
 import { AI } from "./AI";
 import React, { useState } from "react";
 import { lesson, questions } from "./teacher";
@@ -19,12 +20,11 @@ export function Teacher({
     [open, event, previous, tonic, note, q],
   );
   return (
-    <details
-      data-tool="teacher"
-      className="sync teacher"
+    <Tool
+      id="teacher"
+      className="teacher"
       onToggle={(e) => show(e.currentTarget.open)}
     >
-      <summary>Professor musical</summary>
       <p>
         Escolha uma pergunta e uma nota. Em Dó maior, selecione F♯ para
         investigar uma nota fora da escala. Compare a explicação local com a
@@ -88,6 +88,6 @@ export function Teacher({
           </div>
         </>
       )}
-    </details>
+    </Tool>
   );
 }

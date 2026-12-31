@@ -1,3 +1,4 @@
+import { Tool } from "./Tool";
 import React, { useState } from "react";
 import { names, tuning } from "./music";
 import {
@@ -34,8 +35,7 @@ export function Frets({ tonic, sound }) {
     [root, target],
   );
   return (
-    <details data-tool="map" className="sync">
-      <summary>Mapa do violão · CAGED</summary>
+    <Tool id="map">
       <p>
         Escolha a forma E em Dó maior. Procure o Dó na 6ª corda, casa 8. Alterne
         para intervalos e encontre as outras fundamentais.
@@ -147,6 +147,6 @@ export function Frets({ tonic, sound }) {
           grave à aguda. × indica corda muda.
         </small>
       )}
-    </details>
+    </Tool>
   );
 }

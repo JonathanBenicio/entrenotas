@@ -4,9 +4,9 @@
 
 **Objetivo** — Abrir uma gravação no celular, importar uma cifra ou partitura, corrigir o que o detector errou e retomar o estudo no dia seguinte. Manter o custo recorrente de infraestrutura em **R$ 0** com o repositório público, o endereço gratuito do Pages e processamento local.
 
-## Situação na branch version/7.2
+## Situação na branch version/7.3
 
-A [branch cumulativa](https://github.com/JonathanBenicio/entrenotas/tree/version/7.2) reúne as implementações de 2.0 a 7.2 a partir de `e8f311e`. A publicação do Pages continua na `main`. A tabela de entregas indica as issues de cada versão. As concluídas incluem o relatório de testes. Os resultados com MP3 medem funcionamento e cobertura, sem referência musical anotada para avaliar exatidão.
+A [branch cumulativa](https://github.com/JonathanBenicio/entrenotas/tree/version/7.3) reúne as implementações de 2.0 a 7.3 a partir de `e8f311e`. O Pages usa a pasta `docs` da branch selecionada para publicação. A tabela de entregas indica as issues de cada versão. As concluídas incluem o relatório de testes. Os resultados com MP3 medem funcionamento e cobertura, sem referência musical anotada para avaliar exatidão.
 
 - **Validação física pendente** — A [issue #1](https://github.com/JonathanBenicio/entrenotas/issues/1) exige Android e iPhone reais. Chromium e WebKit com perfis móveis não suprem esse critério. O roteiro está em [Validação em aparelhos](VALIDACAO-MOVEL.md).
 - **Navegador** — Análise, biblioteca, referências, sincronização, revisões, teoria, mapa CAGED, professor por regras e cache offline. A separação neural requer importar pistas ou usar o servidor. WebLLM requer WebGPU e pesos na mesma origem.
@@ -87,9 +87,9 @@ Acesse **Exemplos** para abrir um estudo temporário ou baixar o material. O exe
 
 O professor solicita até 1.536 tokens ao OpenRouter com raciocínio desativado. Para respostas vazias ou interrompidas pelo limite, repete o mesmo pedido uma vez dentro do prazo total de 50 s. A prévia avisa que pode haver duas consultas. A interface exibe modelo, duração e Markdown limitado a texto formatado. Sem HTML ativo, imagens ou links clicáveis. Erros de acesso, cota, modelo e tempo mantêm a explicação por regras disponível.
 
-### 7.3 • Análise na tela principal, ferramentas e tríades (planejada)
+### 7.3 • Análise na tela principal, ferramentas e tríades (implementada)
 
-A próxima versão parte da `version/7.2`. A prioridade é conseguir ver o que está soando e experimentar uma mudança no acorde sem perder a posição na música.
+A implementação da 7.3 parte de `400c864` na `version/7.2`. A prioridade é conseguir ver o que está soando e experimentar uma mudança no acorde sem perder a posição na música.
 
 1. **[Análise na tela principal](https://github.com/JonathanBenicio/entrenotas/issues/22)** — No computador, mostrar a análise na lateral desde o início. No celular, exibir um resumo logo abaixo das 12 notas. Ao tocar em Mi, mostrar seu nome e sua relação com o acorde ou o tom. O guia continua disponível em uma ação separada.
 2. **[Ferramentas em cards](https://github.com/JonathanBenicio/entrenotas/issues/23)** — Dar a cada ferramenta um título, uma frase de uso, uma ação clara e um exemplo. Abrir os controles em largura completa. No celular, usar uma coluna. Preservar o estado da ferramenta ao recolher.
@@ -98,6 +98,8 @@ A próxima versão parte da `version/7.2`. A prioridade é conseguir ver o que e
 **Exercício guiado** — Abrir Dó maior na galeria. Ouvir Dó, Mi e Sol. Mover Mi para Mi♭ e ouvir Dó menor. O guia explica como a terça mudou de quatro para três semitons, mantendo a fundamental e a quinta. Permitir repetir e voltar à música.
 
 **Validação** — Conferir as 48 combinações de fundamental e qualidade. Testar a interface em 320, 390, 768 e 1366 px, com teclado, toque, zoom e foco visível. Repetir os testes de reprodução, análise e mixagem com os dois MP3 de referência. Manter o fluxo disponível no Pages, offline com o cache pronto e no modo local, sem exigir IA.
+
+**Testes da 7.3** — `npm test` cobre as 48 tríades, inversões, análise, guia e atalhos. `node gallery.test.mjs` confere os exemplos e a persistência de solo e volume ao recolher a mesa. Na rota `/entrenotas/`, o guia e os atalhos passaram no Chromium. O teste de PWA confirmou o uso offline e a atualização do cache preservando a biblioteca. Dois MP3 sintéticos de 15 e 20 segundos passaram em análise, reprodução por camada, solo, volume e retorno ao original. A validação com os dois MP3 de referência e em aparelhos físicos continua pendente.
 
 #### Apoio dos plugins do chat
 
@@ -138,7 +140,7 @@ A versão 1.0 é a base histórica. As versões seguintes têm branches própria
 | [7.0](https://github.com/JonathanBenicio/entrenotas/issues/19) • PWA instalável e offline | Instalar a SPA e abrir estudos salvos sem rede | Após o primeiro carregamento, testar modo avião, atualização do modelo e limpeza de cache sem apagar estudos. | R$ 0 |
 | [7.1](https://github.com/JonathanBenicio/entrenotas/issues/20) • Área de estudo e guias | Player, abas Notas, Cifra, Partitura e Tablatura, ferramentas agrupadas, sequência e atalhos de teoria. | Alternar análise e guia lateral ou inferior no celular. Ouvir, visualizar e praticar C → Am sem perder a posição da música. | R$ 0 |
 | [7.2](https://github.com/JonathanBenicio/entrenotas/issues/21) • Exemplos e OpenRouter | Galeria de estudos com arquivos para download, escolha de modelos gratuitos, Markdown, duração, tratamento de falhas e chave alternativa no servidor. | Reiniciar exemplos e retomar o estudo. Conferir prévia, resposta completa, nova tentativa limitada, cancelamento e regras locais nos dois modos. | R$ 0* |
-| 7.3 • Planejada | [Análise visível](https://github.com/JonathanBenicio/entrenotas/issues/22), [cards de ferramentas](https://github.com/JonathanBenicio/entrenotas/issues/23) e [tríades interativas](https://github.com/JonathanBenicio/entrenotas/issues/24) | Selecionar uma nota, abrir uma ferramenta e transformar Dó maior em Dó menor pelo guia. Retomar o estudo na posição anterior. | R$ 0 |
+| 7.3 • Implementada | [Análise visível](https://github.com/JonathanBenicio/entrenotas/issues/22), [cards de ferramentas](https://github.com/JonathanBenicio/entrenotas/issues/23) e [tríades interativas](https://github.com/JonathanBenicio/entrenotas/issues/24) | Selecionar uma nota, abrir uma ferramenta e transformar Dó maior em Dó menor pelo guia. Retomar o estudo na posição anterior. | R$ 0 |
 
 \* O orçamento considera hardware próprio já disponível e exclui energia, internet e compra de equipamentos. Nenhum serviço pago é necessário para executar o plano. A integração automática com o Cifra Club fica fora da estimativa até haver uma opção confirmada.
 
@@ -267,6 +269,6 @@ Antes de cada publicação, revisar dependências diretas e transitivas do lockf
 - **GitHub Pages** — Repositório público no GitHub Free e domínio `github.io`. Pelos [limites oficiais](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), o site publicado pode ter até 1 GB. Há limites flexíveis de 100 GB de transferência por mês e 10 builds por hora no fluxo padrão. O deploy expira em 10 minutos. Rever termos antes de qualquer uso comercial.
 - **Orçamento técnico sugerido** — Manter a abertura inicial abaixo de 1 MB transferido, medir no navegador com cache vazio e carregar análise, partitura e tablatura somente quando solicitadas. Registrar o tamanho de cada build e evitar duplicar modelos no histórico Git. Distinguir tamanho em disco de tráfego real.
 - **Privacidade** — Não enviar áudio ou estudos para o repositório. Não embutir chaves no código, no build ou em variáveis Vite públicas. No Pages, a chave pessoal só existe em memória durante a sessão. Priorizar recursos nativos e bibliotecas locais. Planos de teste com crédito temporário ficam fora do caminho essencial.
-- **Publicação** — Desenvolver em branch, rodar testes e `npm run pages`, conferir a rota `/entrenotas/` em celular e desktop, revisar antes de integrar à `main` e validar o endereço público. Para navegação interna, usar fragmentos de URL para evitar erro 404 ao recarregar. Restringir o futuro service worker a `/entrenotas/`.
+- **Publicação** — Desenvolver em branch, rodar testes e `npm run pages`, conferir a rota `/entrenotas/` em celular e desktop, revisar antes de selecionar a branch no Pages e validar o endereço público. Para navegação interna, usar fragmentos de URL para evitar erro 404 ao recarregar. Restringir o futuro service worker a `/entrenotas/`.
 - **Custo local** — Usar o computador existente, Docker Compose e ferramentas locais. Prever armazenamento, energia e tempo de processamento. O OpenRouter é opcional e depende de internet. A meta de R$ 0 em assinaturas e APIs independe da disponibilidade dele.
 - **Fora do escopo atual** — Hospedagem paga de backend, modelos pagos, sincronização de contas e armazenamento remoto de gravações.

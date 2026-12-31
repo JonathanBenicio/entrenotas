@@ -1,3 +1,4 @@
+import { Tool } from "./Tool";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 const labels = {
   vocals: "Voz",
@@ -149,8 +150,7 @@ export default function Mixer({ song, layer, changeLayer, volume, pause }) {
     }
   }
   return (
-    <details data-tool="mixer" className="sync mixer">
-      <summary>Mesa de mixagem{on ? " · ativa" : ""}</summary>
+    <Tool id="mixer" className="mixer" state={on ? "Ativa" : null}>
       <p>
         Ative a mixagem e use Solo em Graves para acompanhar o baixo. Volte ao
         original para comparar. As camadas podem conter outros instrumentos.
@@ -257,6 +257,6 @@ export default function Mixer({ song, layer, changeLayer, volume, pause }) {
           </div>
         );
       })}
-    </details>
+    </Tool>
   );
 }

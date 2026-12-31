@@ -1,3 +1,4 @@
+import { Tool } from "./Tool";
 import React, { useState } from "react";
 import { names, scale, triad, describe } from "./music";
 import { circle, degree, movement, pitchNames, pcs } from "./relations";
@@ -11,14 +12,13 @@ export function Circle({ tonic, event, previous, sound }) {
     (n) => !scale.includes((n - key + 12) % 12),
   );
   return (
-    <details data-tool="circle" className="sync">
-      <summary>Círculo das quintas</summary>
+    <Tool id="circle">
       <p>
         Explore Sol maior e compare com Dó maior. A mudança de Fá para Fá
         sustenido explica a diferença entre as duas escalas.
       </p>
       <div className="harmonic">
-        <div className="fifths">
+        <div className="noteCircle fifths">
           {circle.map((n, i) => {
             const angle = (i * Math.PI) / 6;
             return (
@@ -88,6 +88,6 @@ export function Circle({ tonic, event, previous, sound }) {
           )}
         </div>
       </div>
-    </details>
+    </Tool>
   );
 }

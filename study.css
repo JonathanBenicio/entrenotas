@@ -159,9 +159,7 @@ h2 {
   position: relative;
   flex: 1;
 }
-.railTabs .chosen {
-  color: #c2a8ff;
-}
+
 .guidedLesson {
   padding: 23px 22px 22px;
   background: linear-gradient(172deg, #251f3911, #211f2d 15%, #191a2100 62%);
@@ -316,12 +314,7 @@ h2 {
 #back:disabled {
   opacity: 0.42;
 }
-#analysisPane .analysis {
-  border: 0;
-}
-#analysisPane h2 {
-  display: none;
-}
+
 .quickLinks {
   justify-content: space-evenly;
   padding: 16px 0;
@@ -409,9 +402,7 @@ footer {
   .railTabs button {
     font-size: 13px;
   }
-  .railTabs .guideBtn {
-    flex: 1.35;
-  }
+
   .views {
     gap: 16px;
   }
@@ -591,9 +582,7 @@ footer {
 .toolPanel .row {
   flex-wrap: wrap;
 }
-.studyRail .analysis {
-  padding-top: 6px;
-}
+
 .guidePractice {
   display: flex;
   gap: 10px;
@@ -605,15 +594,6 @@ footer {
   color: var(--green);
   border-radius: 9px;
   min-height: 44px;
-}
-@media (min-width: 981px) {
-  .studyRail {
-    position: sticky;
-    top: 10px;
-    max-height: calc(100vh - 20px);
-    max-height: calc(100dvh - 20px);
-    overflow: auto;
-  }
 }
 @media (max-width: 520px) {
   .bar .row {
@@ -668,12 +648,6 @@ footer {
     z-index: 4;
     box-shadow: 0 3px 12px #10111599;
     background-color: var(--panel);
-  }
-}
-@media (min-width: 981px) and (min-height: 700px) {
-  .studyRail {
-    top: 118px;
-    max-height: calc(100dvh - 130px);
   }
 }
 @media (max-width: 760px) and (min-height: 700px) {
@@ -795,6 +769,381 @@ footer {
     flex: 1;
   }
   .galleryNav {
+    gap: 4px;
+  }
+}
+
+/* A análise continua no fluxo de estudo enquanto o guia está fechado. */
+.analysis {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.analysis .chord {
+  gap: 10px;
+  margin: 16px 0;
+}
+.analysis .chord div {
+  flex: 1 1 105px;
+}
+.analysis .chord .icon {
+  width: 44px;
+  height: 44px;
+}
+.analysisStatus {
+  display: block;
+  color: #eee3ff;
+}
+.analysis .link,
+.desktopGuide,
+.quickLinks button {
+  min-height: 44px;
+}
+.desktopGuide {
+  color: #d0bcff;
+  font-weight: 600;
+}
+.railTabs .closeGuide {
+  display: flex;
+  flex: 0 0 44px;
+  margin-left: auto;
+}
+body:has(.studyRail[open]) {
+  overflow: hidden;
+}
+@media (min-width: 981px) {
+  .studyRail[open] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: 440px;
+    max-height: 90vh;
+    max-height: 90dvh;
+    overflow: auto;
+  }
+}
+@media (max-width: 980px) {
+  .workspace .stage,
+  .workspace .left {
+    display: contents;
+  }
+  .workspace .left section:first-child,
+  .exampleBanner {
+    order: -2;
+  }
+  .workspace .analysis {
+    order: -1;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .analysis .heading,
+  .analysisDetails {
+    display: none;
+  }
+  .analysis .chord {
+    flex: 1 1 240px;
+    margin: 0;
+    padding: 8px 12px;
+    min-height: 72px;
+  }
+  .analysis .chord strong {
+    font-size: 26px;
+    max-width: 38%;
+  }
+  .analysis .chord h3 {
+    font-size: 16px;
+  }
+  .analysis .link {
+    margin: 0;
+  }
+  .quickLinks {
+    flex-wrap: wrap;
+  }
+}
+
+.toolPanel:not([hidden]) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.toolPanel > .row {
+  grid-column: 1/-1;
+  order: -2;
+}
+.toolPanel .link {
+  min-height: 44px;
+}
+.toolCard {
+  border-radius: 16px;
+  border: 1px solid #343744;
+  background: var(--panel);
+  text-align: left;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.toolPanel .toolCard > summary,
+button.toolCard {
+  list-style: none;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 18px;
+  height: 100%;
+  color: #f4f5f8;
+}
+.toolCard > summary::-webkit-details-marker {
+  display: none;
+}
+.toolCard:has(> summary:hover),
+button.toolCard:hover {
+  border-color: #66d7b6;
+}
+.toolName,
+.toolAction,
+.toolBack {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+}
+.toolName {
+  font-size: 18px;
+}
+.toolName svg {
+  color: var(--green);
+  flex-shrink: 0;
+}
+.toolTip,
+.toolCard > summary small {
+  color: #c1c4d0;
+}
+.toolAction {
+  margin-top: auto;
+  color: var(--green);
+  padding-top: 8px;
+}
+.toolBack,
+.toolCard[open] .toolAction,
+.toolCard[open] .toolTip {
+  display: none;
+}
+.toolCard[open] .toolBack {
+  display: flex;
+  color: var(--green);
+  margin-left: auto;
+}
+.toolPanel .toolCard[open] {
+  grid-column: 1/-1;
+  order: -1;
+  padding: 0 20px 20px;
+}
+.toolPanel .toolCard[open] > summary {
+  height: auto;
+  padding: 16px 0;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.toolPanel :is(button, summary):focus-visible,
+.workspace button:focus-visible,
+.quickLinks button:focus-visible {
+  outline: 3px solid #c7acff;
+  outline-offset: 2px;
+}
+.toolPanel :is(.chartOptions button, .triadActions button, .degreeList button) {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (max-width: 1050px) {
+  .toolPanel:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 670px) {
+  .toolPanel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toolPanel .toolCard[open] {
+    padding: 0 12px 14px;
+  }
+}
+.triadLayout {
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+}
+.chromatic svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.chromatic polygon {
+  fill: #61edc016;
+  stroke: var(--green);
+  stroke-width: 0.8;
+}
+.chromatic button {
+  width: 16%;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 14px;
+  background: #252630;
+}
+.chromatic button[data-degree="1"],
+.chromatic button[data-degree="2"] {
+  background: #392f50;
+  border-color: #b99aff;
+  color: #e1ceff;
+}
+.chromatic div {
+  font-size: 14px;
+  width: 46%;
+  text-shadow:
+    0 0 5px #101115,
+    0 0 10px #101115;
+  pointer-events: none;
+}
+.chromatic strong {
+  font-size: 25px;
+}
+.practiceBox {
+  padding: 16px;
+  background: #2c2540;
+  border-radius: 14px;
+  line-height: 1.55;
+}
+.triadActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.triadActions button,
+.degreeList button {
+  padding: 8px 13px;
+  border: 1px solid #464958;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.triadActions button[aria-pressed="true"] {
+  background: var(--green);
+  color: #111b19;
+  font-weight: 650;
+}
+.triadActions button:disabled {
+  cursor: default;
+}
+.degreeList {
+  display: grid;
+  gap: 6px;
+}
+.degreeList button {
+  display: grid;
+  grid-template-columns: 52px 1fr 24px 20px;
+  text-align: left;
+  background: #23252e;
+}
+.degreeList b,
+.stringPosition b {
+  color: var(--green);
+}
+.degreeList small {
+  grid-column: 2/-1;
+  color: #cebbff;
+}
+.positions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.positions h3 {
+  margin-bottom: 12px;
+}
+.keyMap {
+  display: flex;
+  height: 105px;
+  max-width: 460px;
+}
+.keyMap span {
+  flex: 1;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 8px;
+  border: 1px solid #191a20;
+  border-radius: 0 0 6px 6px;
+  background: #dddfe7;
+  font-size: 13px;
+  font-weight: 700;
+  color: #141519;
+}
+.keyMap .accidental {
+  height: 60%;
+  background: #101115;
+  flex: 0 0 9%;
+  margin: 0 -4.5%;
+  z-index: 1;
+}
+.keyMap .marked {
+  background: var(--green);
+}
+.keyMap .marked.accidental {
+  background: #c4a8ff;
+}
+.stringPosition {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.miniString {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: linear-gradient(#29232a 48%, #989393 49% 51%, #29232a 52%);
+}
+.miniString span {
+  border-right: 2px solid #87828a;
+  display: grid;
+  place-items: center;
+  height: 36px;
+}
+.miniString b {
+  display: grid;
+  place-items: center;
+  background: #61edc0;
+  color: #10241f;
+  border-radius: 20px;
+  min-width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+@media (max-width: 800px) {
+  .triadLayout,
+  .positions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chromatic {
+    max-width: 320px;
+    margin: auto;
+  }
+  .triadInfo .triadActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .triadInfo .triadActions button {
+    padding: 6px;
     gap: 4px;
   }
 }

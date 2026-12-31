@@ -81,6 +81,12 @@ const groups = [
         "mixer",
       ],
       [
+        "Dó maior e menor",
+        "mid",
+        "Ouça Dó, Mi e Sol. Qual nota precisa descer um semitom para formar Dó menor?",
+        "triads",
+      ],
+      [
         "Círculo das quintas",
         "mid",
         "Escolha Sol maior no círculo e encontre sua relativa menor, Mi menor.",
@@ -135,12 +141,15 @@ const groups = [
     ],
   ],
 ];
+export function toolExample(id) {
+  return groups[1][1].find((item) => item[3] === id);
+}
 export function formatExample(format) {
   const ext = { Cifra: "cho", Partitura: "musicxml", Tablatura: "gp5" }[format];
   return groups[0][1].find((item) => item[1] === ext);
 }
-function download(ext) {
-  const file = material(ext),
+function download([, ext, , tool]) {
+  const file = material(ext, tool),
     url = URL.createObjectURL(file),
     a = document.createElement("a");
   a.href = url;
@@ -176,7 +185,7 @@ export function Gallery({ start }) {
             <button
               aria-label={"Baixar " + item[0]}
               title={"Baixar ." + item[1]}
-              onClick={() => download(item[1])}
+              onClick={() => download(item)}
             >
               <Download size={17} />
             </button>
@@ -217,7 +226,7 @@ export function SampleBar({ item, start, exit, open }) {
           <RotateCcw size={15} />
           Reiniciar
         </button>
-        <button onClick={() => download(item[1])}>
+        <button onClick={() => download(item)}>
           <Download size={15} />
           Baixar .{item[1]}
         </button>
@@ -230,7 +239,7 @@ export function SampleBar({ item, start, exit, open }) {
   );
 }
 export async function sampleSong([title, ext, , tool], signal, progress) {
-  const file = material(ext);
+  const file = material(ext, tool);
   const song = ["wav", "mid"].includes(ext)
     ? await readFile(file, signal, progress)
     : exercise(title, "C Am", 120);

@@ -1,4 +1,12 @@
-import { Gallery, SampleBar, sampleSong, formatExample } from "./Gallery";
+import { Tool, ToolExamples, ActionCard } from "./Tool";
+import { Triads } from "./Triads.jsx";
+import {
+  toolExample,
+  Gallery,
+  SampleBar,
+  sampleSong,
+  formatExample,
+} from "./Gallery";
 import { Offline } from "./Offline.jsx";
 import Mixer from "./Mixer.jsx";
 import { Teacher } from "./Teacher.jsx";
@@ -220,7 +228,7 @@ function App() {
       repeat(false);
       const tool = item[3];
       if (tool === "range") setRange(true);
-      setTools(["teacher", "map", "circle", "mixer", "review"].includes(tool));
+      setTools(!!tool && !!toolExample(tool));
       window.scrollTo(0, 0);
     } catch {
       if (!controller.signal.aborted) {
@@ -314,7 +322,8 @@ function App() {
   const sync = useSync(song, time);
   const requestedTime = useRef(null);
   const current = events[idx],
-    event = picked || (current.manual ? current : sync.event || current);
+    backing = current.manual ? current : sync.event || current,
+    event = picked || backing;
   const previous =
     sync.event && !picked && !current.manual
       ? sync.index > 0
@@ -326,6 +335,43 @@ function App() {
     [event, key],
   );
   const { sorted, d, symbol, title, why, role } = info;
+  const single = sorted.length === 1;
+  const reference =
+    single && picked && backing.notes.length > 1
+      ? describe(backing.notes, key, backing.label)
+      : null;
+  const fromChord =
+    reference?.sorted.length === 3 &&
+    !reference.symbol.includes(" ") &&
+    reference.sorted.includes(info.root);
+  const interval = single
+    ? intervals[(info.root - (fromChord ? reference.root : key) + 12) % 12]
+    : "";
+  const relation = single
+    ? interval +
+      (fromChord ? " de " + reference.symbol : " a partir de " + sol[key])
+    : "";
+  const estimated = analysis && !picked && !event.manual && !sync.event;
+  const eventTitle =
+    estimated && !sorted.length
+      ? chords
+        ? "Sem acorde definido"
+        : "Sem nota detectada"
+      : title;
+  const status =
+    event.manual === true
+      ? "Correção manual"
+      : estimated
+        ? sorted.length
+          ? "Estimativa"
+          : "Detecção inconclusiva"
+        : "";
+  const explanation =
+    single && fromChord
+      ? relation + ". " + why
+      : estimated && !sorted.length
+        ? "O detector não encontrou alturas suficientes. Pode haver som neste trecho."
+        : why;
   const tune = instrument === "Baixo" ? [43, 38, 33, 28] : tuning;
   const fretted =
     instrument === "Baixo"
@@ -745,58 +791,78 @@ function App() {
             <button className="link" onClick={() => open("Minha biblioteca")}>
               Pesquisar música
             </button>
-            {!song.layers && (
-              <small>Importe um áudio para acessar a mesa de mixagem.</small>
-            )}
-            {running && <small>Pause para revisar o evento atual.</small>}
           </div>
-          {song.audio && song.layers && (
-            <Mixer
-              key={song.audio.src}
-              song={song}
-              layer={layer}
-              changeLayer={changeLayer}
-              volume={vol}
-              pause={pause}
+          <ToolExamples.Provider value={(id) => startSample(toolExample(id))}>
+            {song.audio && song.layers ? (
+              <Mixer
+                key={song.audio.src}
+                song={song}
+                layer={layer}
+                changeLayer={changeLayer}
+                volume={vol}
+                pause={pause}
+              />
+            ) : (
+              <Tool id="mixer" />
+            )}
+            {running ? (
+              <ActionCard
+                id="review"
+                action="Pausar e revisar"
+                run={() => {
+                  pause();
+                  reveal("review");
+                }}
+              />
+            ) : (
+              <Correction
+                key={[song.title, view, idx, current.manual, current.time].join(
+                  ":",
+                )}
+                current={current}
+                source={source}
+                changes={changes}
+                index={idx}
+                detected={!!analysis}
+                apply={(next, t) => {
+                  corrected(source, next, duration);
+                  setSong({
+                    ...song,
+                    corrections: { ...song.corrections, [view]: next },
+                  });
+                  seek(t);
+                }}
+              />
+            )}
+            <Teacher
+              initialQuestion={sample?.item[3] === "teacher" ? 3 : 0}
+              key={song.title + "-lesson"}
+              tonic={key}
+              event={event}
+              previous={previous}
+              time={time}
+              sound={sound}
             />
-          )}
-          {!running && (
-            <Correction
-              key={[song.title, view, idx, current.manual, current.time].join(
-                ":",
-              )}
-              current={current}
-              source={source}
-              changes={changes}
-              index={idx}
-              detected={!!analysis}
-              apply={(next, t) => {
-                corrected(source, next, duration);
-                setSong({
-                  ...song,
-                  corrections: { ...song.corrections, [view]: next },
-                });
-                seek(t);
+            <Circle
+              key={song.title}
+              tonic={key}
+              event={event}
+              previous={previous}
+              sound={sound}
+            />
+            <Triads
+              key={song.title + "-triads"}
+              event={event}
+              guided={sample?.item[3] === "triads"}
+              resume={resumeStudy}
+              hear={(notes, spread) => {
+                pause();
+                init(vol);
+                play(notes, 1.35, spread);
               }}
             />
-          )}
-          <Teacher
-            initialQuestion={sample?.item[3] === "teacher" ? 3 : 0}
-            key={song.title + "-lesson"}
-            tonic={key}
-            event={event}
-            previous={previous}
-            time={time}
-            sound={sound}
-          />
-          <Circle
-            key={song.title}
-            tonic={key}
-            event={event}
-            previous={previous}
-            sound={sound}
-          />
-          <Frets key={song.title + key} tonic={key} sound={sound} />
+            <Frets key={song.title + key} tonic={key} sound={sound} />
+          </ToolExamples.Provider>
         </div>
         {analysis && (
           <section className="trackSettings">
@@ -863,7 +929,7 @@ function App() {
         <div className="workspace">
           <div className="stage">
             {example && (
-              <div className="row">
+              <div className="row exampleBanner">
                 Exemplo C → Am
                 <button className="link" onClick={finishExample}>
                   Voltar ao estudo
@@ -1061,36 +1127,33 @@ function App() {
               )}
             </section>
           </div>
-          <StudyRail
-            shown={guide}
-            close={() => setGuide(false)}
-            playExample={playExample}
-            reset={finishExample}
-          >
-            <section className="analysis">
+          <section className="analysis">
+            <div className="heading">
               <h2>
                 <Lightbulb />
-                Análise harmônica
+                Análise
               </h2>
-              <div className="chord">
-                <strong>{symbol || "–"}</strong>
-                <div>
-                  <h3>
-                    {analysis && !picked && !sorted.length
-                      ? chords
-                        ? "Sem acorde definido"
-                        : "Sem nota detectada"
-                      : title}
-                  </h3>
-                  <small>
-                    {d >= 0 && sorted.length ? degrees[d] + " grau · " : ""}
-                    {sorted.length
-                      ? role
-                      : analysis
-                        ? "Estimativa indisponível"
-                        : "Silêncio"}
-                  </small>
-                </div>
+              <button className="desktopGuide" onClick={() => setGuide(true)}>
+                <BookOpen size={17} />
+                Guia de estudo
+              </button>
+            </div>
+            <div className="chord">
+              <strong>{symbol || "–"}</strong>
+              <div>
+                <h3>{eventTitle}</h3>
+                <small>
+                  {status && <span className="analysisStatus">{status}</span>}
+                  {single
+                    ? relation
+                    : sorted.length
+                      ? [d >= 0 && degrees[d] + " grau", role]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : !estimated && "Silêncio"}
+                </small>
+              </div>
+              {sorted.length > 0 && (
                 <Icon
                   icon={Volume2}
                   title="Ouvir notas"
@@ -1099,38 +1162,41 @@ function App() {
                     sound(event.notes);
                   }}
                 />
-              </div>
-              <h4>
-                {sorted.length === 1 ? "Nota selecionada" : "Notas do acorde"}
-              </h4>
+              )}
+            </div>
+            <div className="analysisDetails">
+              {sorted.length > 1 && <h4>Notas do acorde</h4>}
               <div className="parts">
-                {sorted.map((n) => (
-                  <button key={n} onClick={() => sound([60 + n])}>
-                    <b>{names[n]}</b>
-                    <span>{sol[n]}</span>
-                    <small>{intervals[(n - info.root + 12) % 12]}</small>
-                  </button>
-                ))}
+                {!single &&
+                  sorted.map((n) => (
+                    <button key={n} onClick={() => sound([60 + n])}>
+                      <b>{names[n]}</b>
+                      <span>{sol[n]}</span>
+                      <small>{intervals[(n - info.root + 12) % 12]}</small>
+                    </button>
+                  ))}
               </div>
               <hr />
               <h3>Por que funciona?</h3>
-              <p>
-                {analysis && !picked && !sorted.length
-                  ? "O detector não identificou alturas suficientes neste trecho. Isso também pode acontecer com áudio em reprodução."
-                  : why}
-              </p>
-              <button
-                className="link"
-                onClick={() => {
-                  setGuide(false);
-                  open("Entenda a harmonia");
-                }}
-              >
-                Ver explicação completa <ChevronRight size={16} />
-              </button>
-            </section>
-          </StudyRail>
+              <p>{explanation}</p>
+            </div>
+            <button
+              className="link"
+              onClick={() => {
+                setGuide(false);
+                open("Entenda a harmonia");
+              }}
+            >
+              Ver explicação completa <ChevronRight size={16} />
+            </button>
+          </section>
         </div>
+        <StudyRail
+          shown={guide}
+          close={() => setGuide(false)}
+          playExample={playExample}
+          reset={finishExample}
+        />
         <Shortcuts reveal={reveal} />
         {song.imported && (
           <p>
@@ -1259,18 +1325,18 @@ function App() {
             )}
             {modal === "Entenda a harmonia" && (
               <>
-                <h3>
-                  {analysis && !picked && !sorted.length
-                    ? chords
-                      ? "Sem acorde definido"
-                      : "Sem nota detectada"
-                    : title}
-                </h3>
-                <p>
-                  {analysis && !picked && !sorted.length
-                    ? "O detector não identificou alturas suficientes neste trecho. Isso também pode acontecer com áudio em reprodução."
-                    : why}
-                </p>
+                <h3>{eventTitle}</h3>
+                <p>{explanation}</p>
+                {sorted.length > 1 && (
+                  <p>
+                    {sorted
+                      .map(
+                        (n) =>
+                          sol[n] + " · " + intervals[(n - info.root + 12) % 12],
+                      )
+                      .join(" / ")}
+                  </p>
+                )}
                 <h4>Escala de {sol[key]} maior</h4>
                 <p>{scale.map((n) => sol[(n + key) % 12]).join(" · ")}</p>
                 <p>

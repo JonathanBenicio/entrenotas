@@ -9,7 +9,7 @@ import {
   SlidersHorizontal,
   ChevronDown,
   BookOpen,
-  Lightbulb,
+  Triangle,
   X,
   Footprints,
   ArrowRight,
@@ -122,6 +122,7 @@ export function Shortcuts({ reveal }) {
     <div className="quickLinks">
       {[
         ["Círculo das quintas", CircleDotDashed, "circle"],
+        ["Explorador de tríades", Triangle, "triads"],
         ["Mapa CAGED", Grid2X2, "map"],
         ["Professor musical", MessagesSquare, "teacher"],
       ].map(([name, Icon, id]) => (
@@ -152,39 +153,24 @@ const steps = [
     "Ouvir de novo",
   ],
 ];
-export function StudyRail({ children, shown, close, playExample, reset }) {
-  const [guide, setGuide] = useState(true),
-    [step, move] = useState(0);
+export function StudyRail({ shown, close, playExample, reset }) {
+  const [step, move] = useState(0);
   const panel = useRef(null);
   const [title, explanation, action] = steps[step];
   useEffect(() => {
-    const narrow = matchMedia("(max-width:980px)"),
-      el = panel.current;
-    function adapt() {
-      if (!el.showModal) {
-        el.toggleAttribute("open", !narrow.matches || shown);
-        return;
-      }
-      el.close();
-      if (!narrow.matches) el.setAttribute("open", "");
-      else if (shown) el.showModal();
-    }
-    adapt();
-    if (!narrow.addEventListener) {
-      narrow.addListener(adapt);
-      return () => narrow.removeListener(adapt);
-    }
-    narrow.addEventListener("change", adapt);
-    return () => narrow.removeEventListener("change", adapt);
+    const el = panel.current;
+    if (!el.showModal) el.toggleAttribute("open", shown);
+    else if (shown) el.showModal();
+    else el.close();
   }, [shown]);
   useEffect(() => {
     panel.current.scrollTop = 0;
-  }, [guide, step, shown]);
+  }, [step, shown]);
   return (
     <dialog
       ref={panel}
       className="studyRail"
-      aria-label="Estudo musical"
+      aria-label="Guia de estudo"
       onCancel={close}
       onClick={(e) => {
         if (
@@ -195,22 +181,9 @@ export function StudyRail({ children, shown, close, playExample, reset }) {
       }}
     >
       <div className="railTabs">
-        <button
-          className={!guide ? "chosen" : ""}
-          aria-pressed={!guide}
-          onClick={() => setGuide(false)}
-        >
-          <Lightbulb size={17} />
-          Análise
-        </button>
-        <button
-          className={"guideBtn " + (guide ? "chosen" : "")}
-          aria-pressed={guide}
-          onClick={() => setGuide(true)}
-        >
-          <BookOpen size={17} />
-          Guia de estudo
-        </button>
+        <h2>
+          <BookOpen size={17} /> Guia de estudo
+        </h2>
         <button
           className="closeGuide"
           aria-label="Fechar painel"
@@ -219,7 +192,7 @@ export function StudyRail({ children, shown, close, playExample, reset }) {
           <X size={17} />
         </button>
       </div>
-      <div hidden={!guide} className="guidedLesson">
+      <div className="guidedLesson">
         <div className="kicker">
           <span>
             <Footprints size={15} /> EXERCÍCIO GUIADO
@@ -300,9 +273,6 @@ export function StudyRail({ children, shown, close, playExample, reset }) {
             <ArrowRight size={17} />
           </button>
         </div>
-      </div>
-      <div id="analysisPane" hidden={guide}>
-        {children}
       </div>
     </dialog>
   );

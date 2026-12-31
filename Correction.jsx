@@ -1,3 +1,4 @@
+import { Tool } from "./Tool";
 import React, { useState } from "react";
 import { Note } from "tonal";
 import { hypotheses } from "./corrections";
@@ -30,11 +31,12 @@ export function Correction({
     }
   }
   return (
-    <details data-tool="review" className="sync">
-      <summary>
-        Revisar evento ·{" "}
-        {current.manual ? "Corrigido" : detected ? "Detectado" : "Referência"}
-      </summary>
+    <Tool
+      id="review"
+      state={
+        current.manual ? "Corrigido" : detected ? "Detectado" : "Referência"
+      }
+    >
       <p>
         Compare o trecho com a estimativa. Se ouvir Ré com sétima, digite =D7,
         aplique e escute novamente. Restaure o evento para desfazer.
@@ -87,6 +89,6 @@ export function Correction({
         Pause para editar. Salve o estudo na biblioteca para manter as correções
         desta visualização.
       </small>
-    </details>
+    </Tool>
   );
 }

@@ -1,4 +1,6 @@
 import { chromium, webkit } from "playwright";
+import midi from "@tonejs/midi";
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const b =
   process.env.ENGINE === "webkit"
@@ -44,6 +46,7 @@ try {
     ["Praticar", "Círculo das quintas", ".fifths"],
     ["Praticar", "Instrumentos", ".neck"],
     ["Praticar", "Professor musical", ".teacher .answer"],
+    ["Praticar", "Dó maior e menor", ".practiceBox"],
     ["Praticar", "Mixagem", ".mixer[open]"],
     ["Organizar", "Identificação musical", ".trackSettings"],
     ["Organizar", "Estudo offline", ".notes"],
@@ -57,6 +60,30 @@ try {
     await p.locator(selector).first().waitFor();
     if (name === "Arquivo MIDI")
       assert.equal(await p.locator(".notes .active").count(), 3);
+    if (name === "Dó maior e menor") {
+      const [download] = await Promise.all([
+        p.waitForEvent("download"),
+        click("Baixar .mid"),
+      ]);
+      const file = new midi.Midi(await readFile(await download.path()));
+      assert.deepEqual(
+        file.tracks[0].notes.map((n) => n.midi),
+        [60, 64, 67, 60, 63, 67],
+      );
+    }
+    if (name === "Mixagem") {
+      await click("Ativar mixagem");
+      await click("Solo Graves");
+      await p.getByLabel("Volume de Graves").fill("35");
+      const toggle = p.locator(".mixer > summary");
+      await toggle.click();
+      await toggle.click();
+      assert.equal(await p.getByLabel("Volume de Graves").inputValue(), "35");
+      assert.equal(
+        await p.getByLabel("Solo Graves").getAttribute("aria-pressed"),
+        "true",
+      );
+    }
     await width();
     console.log(name, "OK");
   }

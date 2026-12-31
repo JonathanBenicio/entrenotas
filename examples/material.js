@@ -7,11 +7,11 @@ const chords = [
   [60, 64, 67],
   [57, 60, 64],
 ];
-function midi() {
+function midi(notesByChord = chords) {
   const m = new Midi();
   m.header.setTempo(120);
   const track = m.addTrack();
-  chords.forEach((notes, i) =>
+  notesByChord.forEach((notes, i) =>
     notes.forEach((n) => track.addNote({ midi: n, time: i * 2, duration: 2 })),
   );
   return m.toArray();
@@ -79,7 +79,11 @@ const files = {
   gp5: () =>
     Uint8Array.from(atob(guitar.split(",")[1]), (c) => c.charCodeAt(0)),
 };
-export function material(ext) {
+export function material(ext, tool) {
+  if (tool === "triads")
+    return new File([midi([chords[0], [60, 63, 67]])], "Do maior e menor.mid", {
+      type: "audio/midi",
+    });
   return new File([files[ext]()], "Duas formas." + ext, {
     type: ext === "wav" ? "audio/wav" : "application/octet-stream",
   });

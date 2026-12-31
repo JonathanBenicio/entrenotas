@@ -1151,14 +1151,14 @@ progress {
 .sync input:not([type=checkbox]),.sync select { max-width:100%; padding: .45rem; background:var(--bg); color: inherit; border:1px solid var(--line); border-radius:6px; }
 .sync p { line-height:1.55; overflow-wrap:anywhere; }
 .harmonic {display:grid;grid-template-columns: minmax(280px,360px) 1fr; align-items:center;gap:24px;padding:16px 0}
-.fifths {position:relative; width:100%; aspect-ratio:1; background:radial-gradient(circle,transparent 56%,var(--line) 57% 59%,transparent 60%);}
-.fifths button,.fifths div {position:absolute;transform:translate(-50%,-50%);text-align:center}
-.fifths div {left:50%;top:50%;width:52%;line-height:1.7;}
-.fifths button {flex-direction:column; gap:1px; width:17%; aspect-ratio:1; border-radius:50%; background:var(--panel); border:1px solid var(--line); font-weight:700}
-.fifths button[aria-pressed=true]{background:var(--green);color:#101114}
-.fifths button[aria-current=true]{outline:2px solid var(--purple)}
-.fifths small{color:inherit;opacity:.8}
-@media(max-width:740px){.harmonic{grid-template-columns:1fr}.fifths{max-width:320px;margin:auto}}
+.noteCircle {position:relative; width:100%; aspect-ratio:1; background:radial-gradient(circle,transparent 56%,var(--line) 57% 59%,transparent 60%);}
+.noteCircle button,.noteCircle div {position:absolute;transform:translate(-50%,-50%);text-align:center}
+.noteCircle div {left:50%;top:50%;width:52%;line-height:1.7;}
+.noteCircle button {flex-direction:column; gap:1px; width:17%; aspect-ratio:1; border-radius:50%; background:var(--panel); border:1px solid var(--line); font-weight:700}
+.noteCircle button[aria-pressed=true]{background:var(--green);color:#101114}
+.noteCircle button[aria-current=true]{outline:2px solid var(--purple)}
+.noteCircle small{color:inherit;opacity:.8}
+@media(max-width:740px){.harmonic{grid-template-columns:1fr}.noteCircle{max-width:320px;margin:auto}}
 .fretScroll { max-width:100%;overflow-x:auto; margin-bottom:1rem; }
 .fretGrid {display:grid;grid-template-columns:repeat(16,minmax(46px,1fr));gap:4px;text-align:center;padding:4px}
 .fretGrid button {height:42px;background:var(--panel);border-radius:6px;color:var(--muted)}
