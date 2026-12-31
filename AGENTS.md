@@ -10,7 +10,7 @@ Reconheça a intenção pelo pedido em linguagem natural e selecione o modelo em
 
 A seleção abaixo orienta sessões do Codex neste repositório. Ao identificar um gatilho, use a capacidade pertinente disponível dentro do escopo autorizado. Consulte a habilidade correspondente antes de usar o plugin. Evite chamadas redundantes. Se uma integração estiver ausente, escolha a alternativa local e registre o impacto. Não declare uma operação concluída sem confirmação.
 
-- **Planejamento e manutenção** — Consulte Linear para a fila EntreNotas e GitHub para issues, branches e PRs relacionados. Quando solicitado o registro, procure duplicatas antes de criar ou atualizar. Use o template EntreNotas de Descoberta, Entrega ou Defeito. Os formulários do GitHub acolhem relatos externos. Vincule o relato a uma tarefa existente em vez de copiar a fila. Mantenha ideias sem execução no Backlog.
+- **Planejamento e manutenção** — Consulte Linear para a fila EntreNotas e GitHub para issues, branches e PRs relacionados. Quando solicitado o registro, procure duplicatas antes de criar ou atualizar. Use o template EntreNotas de Descoberta, Entrega ou Defeito. Os formulários do GitHub acolhem relatos externos. Vincule o relato a uma tarefa existente em vez de copiar a fila. Guarde ideias em avaliação no Notion. A entrada no Linear exige aprovação explícita do trabalho.
 - **Dados, acesso ou custo** — Use Supabase em modo de leitura para identificar projeto e esquema. Confira as orientações de Postgres, RLS e visibilidade na API. Para alternativas de banco, avalie Neon apenas diante de uma limitação concreta ou pedido de comparação. Não duplique os dados.
 - **Ambiente, erros e validação** — Use Cloud Environment e terminal para reproduzir o problema. Use Browser para jornadas interativas e Video Understanding para gravações fornecidas para esse fim. Execute os testes pertinentes. Se a tarefa incluir trabalho remoto, use Codex Tasks. Use Goals para metas persistentes solicitadas e multiagente somente com autorização específica para delegar.
 - **Exploração visual** — Além das regras abaixo, use Visualize para mapas e comparações interativas. Se for necessário testar um protótipo funcional isolado, use Lovable com dados fictícios e saldo gratuito confirmado. Prefira uma única ferramenta de prototipação por etapa.
@@ -20,6 +20,14 @@ A seleção abaixo orienta sessões do Codex neste repositório. Ao identificar 
 - **Recorrência e acesso** — Use Automações para revisões agendadas, pesquisando as existentes antes de cadastrar. Use Plugin Management para lacunas de integração ou permissões. Integrações de uso pessoal sem relação com o desenvolvimento ficam fora do fluxo.
 
 Respeite a autorização dada no pedido. Não contrate planos, consuma créditos pagos, publique, altere permissões, envie mensagens, envie arquivos pessoais ou execute migrações sem autorização correspondente. Para saldo desconhecido, use alternativa local antes de iniciar geração potencialmente cobrada. Nunca exponha segredos. Em tarefas públicas, mantenha dados privados de painéis e links internos fora do conteúdo.
+
+## Continuidade automática do EntreNotas
+
+- Ao retomar o projeto, consulte o contexto do EntreNotas no ai-memory quando disponível e confira o estado nas fontes originais. Use o [fluxo de conhecimento](fluxo-desenvolvimento.md#conhecimento-e-continuidade) e o [modelo de registro](modelos.md#registro-de-conhecimento).
+- Durante conversas relevantes no repositório, registre automaticamente no Notion do Jonathan novas hipóteses, pesquisas, feedbacks, alternativas, justificativas e decisões. Faça isso antes da resposta final, sem exigir menção ao plugin. Respeite pedidos para manter um assunto fora dos registros.
+- Confirme a conexão Jonathan e a página raiz EntreNotas com a base interna “Ideias, discussões, pesquisas e decisões”. Verifique o projeto pelos links do repositório. Restrinja toda escrita a essa base e às páginas do EntreNotas. Se o destino for ambíguo, suspenda a escrita e indique a pendência.
+- Pesquise chave, assunto, sinônimos e vínculos antes de criar. Atualize o mesmo registro com o que mudou, preserve o histórico e confira a gravação. Registre somente sínteses seguras, sem transcrições integrais, anexos privados, gravações, credenciais ou dados pessoais.
+- Use Linear para execução aprovada e GitHub para código, issues técnicas, PRs e CI/CD. Mantenha planos e documentação técnica em Markdown versionado. Ao concluir, atualize o contexto do EntreNotas no ai-memory se disponível e autorizado. Informe qualquer falha de persistência.
 
 ## Seleção automática de plugins
 

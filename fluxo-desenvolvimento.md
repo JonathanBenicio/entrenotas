@@ -2,9 +2,19 @@
 
 Escopo da análise — integrações e habilidades disponíveis nesta sessão. A presença de uma ferramenta não confirma login, assinatura, créditos disponíveis ou acesso ao projeto. Os links abaixo mostram ofertas públicas. Conferir a conta antes de consumir recursos. A meta é manter o custo recorrente em R$ 0.
 
+## Conhecimento e continuidade
+
+O Codex aplica este fluxo ao trabalhar com as instruções do EntreNotas e as conexões disponíveis. A seleção ocorre pela intenção da conversa. A revisão semanal de cotas tem finalidade própria.
+
+1. **Retomar.** Consultar ai-memory no contexto do repositório e localizar no Notion do Jonathan a página raiz EntreNotas. Confirmar o link para JonathanBenicio/entrenotas, a base interna e o esquema. Manter identificadores e links privados fora do Git público.
+2. **Pesquisar.** Consultar a base por chave estável, título, variantes de termos e URLs de origem. Examinar as páginas de resultados. Para um assunto recorrente, conservar a chave existente, como `entrenotas/aba`. Para assunto novo, usar `entrenotas/<tema>` e conferir a ausência de equivalente antes de criar.
+3. **Registrar.** Consolidar mudanças relevantes em um registro por assunto com o [modelo de conhecimento](modelos.md#registro-de-conhecimento). Atualizar a página temática quando surgir um assunto novo. Acrescentar uma entrada datada ao histórico quando mudar a decisão, mantendo as razões anteriores. Omitir mensagens rotineiras e informações sensíveis.
+4. **Decidir.** Usar Ideia, Em discussão ou Em pesquisa durante descoberta. Aprovada exige manifestação explícita com escopo e fonte. Aprovar uma pesquisa autoriza apenas a pesquisa. Registrar Adiada ou Descartada quando houver decisão correspondente. Para trabalho aprovado, conferir o projeto EntreNotas no Linear e reutilizar a tarefa antes de criar uma nova dentro do pedido. Planejada, Em desenvolvimento e Entregue exigem evidência de planejamento, execução ou entrega.
+5. **Verificar.** Conferir após salvar a chave, o estado, os vínculos e o histórico. Após falha incerta, consultar novamente antes de repetir. Usar Linear como referência de prioridade e andamento, GitHub para evidências técnicas e Markdown para planos. Resumir no ai-memory a decisão vigente, referências e pendência seguinte. Em caso de indisponibilidade, informar a lacuna e retomar pelas fontes verificáveis na sessão seguinte.
+
 ## Uma tarefa do início à publicação
 
-1. **Planejar no [roadmap v2](roadmap-v2.md).** Escolher uma entrega pequena com resultado observável. Manter uma tarefa em desenvolvimento por vez. Usar Linear para a fila de trabalho e GitHub para código, revisão e histórico. Se trabalhar sozinho e preferir menos manutenção, usar GitHub Issues e Projects no lugar do Linear. Evitar cadastrar a mesma tarefa nos dois.
+1. **Planejar no [roadmap v2](roadmap-v2.md).** Escolher uma entrega pequena com resultado observável. Manter uma tarefa em desenvolvimento por vez. Usar Linear para a fila de trabalho e GitHub para código, revisão e histórico. Vincular a discussão de origem no Notion à tarefa aprovada. Conferir duplicatas antes de criar trabalho.
 2. **Detalhar a tarefa.** Registrar problema, resultado esperado, critérios de aceite, privacidade e o que fica para depois. Usar os estados Fila → Pronta → Em desenvolvimento → Revisão → Concluída. Levar o identificador da tarefa para a branch e o PR.
 3. **Investigar antes de gerar.** Conferir o código e a versão no package-lock.json. Consultar Context7 para dúvidas pontuais e confirmar permissões de mídia na documentação oficial. Para mudanças de interface, seguir [AGENTS.md](AGENTS.md) no ambiente local. Usar dados fictícios nos protótipos.
 4. **Implementar em uma branch curta.** Trabalhar com Codex no repositório existente. Pedir uma mudança por vez. Evitar gerar outra aplicação para importar de volta. Revisar o diff, dependências, segredos e tráfego de rede.
@@ -35,7 +45,8 @@ Escopo da análise — integrações e habilidades disponíveis nesta sessão. A
 | Codex Tasks, Cloud Environment, Browser | Implementação, ambiente isolado e reprodução de falhas | Rodar testes locais primeiro. Abrir tarefa remota quando houver trabalho independente. |
 | Context7 | Documentação de bibliotecas por versão | Perguntas específicas após consultar tipos e exemplos locais. |
 | Product Design, Brilliant Design, Lovable | Auditar a jornada, prototipar uma interação e testar uma alternativa se houver dúvida | Reutilizar o protótipo aprovado. Reservar Lovable para hipóteses que exijam demonstração funcional. |
-| Visualize, ChatGPT Space e Pages, Notion | Mapas, decisões e pesquisa colaborativa | Manter decisões técnicas no Git. Escolher apenas um espaço para notas de pesquisa. |
+| Notion e ai-memory | Conhecimento do produto e continuidade dos agentes, respectivamente | Atualizar por assunto e guardar apenas o contexto necessário. |
+| Visualize, ChatGPT Space e Pages | Mapas e material de apoio | Referenciar a fonte no Notion e evitar cópias. |
 | Supabase | Auth, PostgreSQL e políticas RLS. Storage e Realtime em etapas posteriores | Enviar eventos compactos sob demanda. Não salvar amostras nem transmitir cada nota ao banco. |
 | Neon | Alternativa de PostgreSQL para um experimento isolado | Evitar sincronizar dois bancos ou duplicar credenciais e migrações. |
 | GitHub Pages, Netlify, Vercel, Sites | Pages para produção. Netlify para prévias de PR se necessário. Vercel como alternativa e Sites para demonstrações independentes | Evitar builds em vários provedores a cada push. Verificar elegibilidade do plano antes de publicar. |

@@ -13,6 +13,17 @@ Escreva o objetivo em linguagem natural. O Codex usa [AGENTS.md](AGENTS.md) para
 | “Confira o consumo gratuito” | Cotas | Uso mensurado, lacunas e medidas de economia |
 | “Prepare a apresentação da versão” | Divulgação | Roteiro e materiais para revisão |
 
+## Registro de conhecimento
+
+Usar automaticamente durante descoberta, revisão, pesquisa ou decisão relevante. Um mesmo assunto pode evoluir de ideia a decisão no mesmo registro.
+
+- **Identidade** — Chave estável, assunto, categoria e tipo (Ideia, Discussão, Pesquisa ou Decisão).
+- **Contexto** — Origem, data de referência, pergunta, benefício esperado, alternativas e evidências. Conservar as datas automáticas de criação e atualização.
+- **Avaliação** — Impacto, esforço, riscos e dependências, potencial comercial. Identificar estimativas e deixar dados desconhecidos em aberto.
+- **Histórico** — Estado, mudança datada, motivo, escopo aprovado quando houver, questões em aberto e condição de revisão.
+- **Referências** — Fontes consultadas, links de Linear e GitHub quando existentes. Incluir vínculos adicionais no corpo. Guardar apenas sínteses sem dados privados.
+- **Retomada no ai-memory** — Projeto, contexto vigente, ponto de retomada e referências verificadas. Consultar a entrada existente antes de atualizar.
+
 ## Descoberta
 
 - Pergunta, público e situação de uso.
