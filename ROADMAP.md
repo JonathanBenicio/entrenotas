@@ -1,5 +1,7 @@
 # EntreNotas • Roadmap para GitHub Pages e servidor local
 
+[Planejamento futuro de dados, Mixpanel e Firebase](roadmap-dados.md)
+
 **Objetivo** — Abrir uma gravação no celular, importar uma cifra ou partitura, corrigir o que o detector errou e retomar o estudo no dia seguinte. Manter o custo recorrente de infraestrutura em **R$ 0** com o repositório público, o endereço gratuito do Pages e processamento local.
 
 **Próxima entrega recomendada** — Estabilizar a versão polifônica, implementar os dois modos de execução e salvar a análise no dispositivo. As versões abaixo indicam ordem proposta, sem datas prometidas.
