@@ -14,6 +14,7 @@ function record(song, time, marks) {
   const { title, events, duration, key, bpm, meter, wave } = song;
   return {
     version: 1,
+    range: song.range,
     tabs: song.tabs,
     sheet: song.sheet,
     offset: song.offset,
@@ -85,6 +86,12 @@ export function decode(data) {
   });
   return {
     id: id(),
+    range:
+      validTime(data.range?.a, duration) &&
+      validTime(data.range?.b, duration) &&
+      data.range.b >= data.range.a + 0.25
+        ? { a: data.range.a, b: data.range.b }
+        : undefined,
     tabs: validateTabs(data.tabs),
     sheet: data.sheet || undefined,
     offset: Number.isFinite(data.offset) ? data.offset : 0,

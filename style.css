@@ -1130,3 +1130,20 @@ progress {
   );
   width: 100%;
 }
+.sync summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 550;
+  font-size: 13px;
+}
+.sync {
+  margin: 4px 0 10px;
+}
+.chartLines [aria-current="true"] {
+  background: var(--green);
+  color: #11261b;
+}
+.chartOptions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

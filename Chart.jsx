@@ -1,3 +1,4 @@
+import { Sync } from "./Sync.jsx";
 import { transpose, voicings } from "./charts";
 import React, { useState, useMemo, useRef } from "react";
 import { parseChart, readChart, chordNotes } from "./charts";
@@ -25,6 +26,10 @@ export function ChartEditor({ song, close }) {
   function save() {
     const chart = readChart({ ...song.chart, text, link, original });
     if (!chart) return report("Use um endereço HTTPS válido.");
+    if (song.chart?.text !== text) {
+      chart.times = [];
+      chart.follow = false;
+    }
     song.chart = text || link ? chart : undefined;
     close();
   }
@@ -77,7 +82,7 @@ export function ChartEditor({ song, close }) {
     </div>
   );
 }
-export function Chart({ song, preview }) {
+export function Chart({ song, preview, sync, time, seek }) {
   const chart = song.chart;
   const [prefs, change] = useState({ shift: chart.shift, capo: chart.capo });
   const [active, setActive] = useState(null);
@@ -171,6 +176,13 @@ export function Chart({ song, preview }) {
             : "Sem digitação completa nesta região."}
         </div>
       )}
+      <Sync
+        sync={sync}
+        song={song}
+        time={time}
+        seek={seek}
+        reset={() => preview(null)}
+      />
       <div className="chartLines">
         {lines.map((line, i) => (
           <div key={i}>
@@ -178,7 +190,11 @@ export function Chart({ song, preview }) {
               typeof t === "string" ? (
                 t
               ) : (
-                <button key={j} onClick={() => select(t.name)}>
+                <button
+                  aria-current={sync.index === t.index}
+                  key={j}
+                  onClick={() => select(t.name)}
+                >
                   {transpose(t.name, shift - capo)}
                 </button>
               ),

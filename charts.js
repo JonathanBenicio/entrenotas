@@ -12,6 +12,12 @@ export function readChart(value) {
   }
   return {
     text: value.text,
+    follow: value.follow === true,
+    times: Array.isArray(value.times)
+      ? value.times
+          .slice(0, 25000)
+          .map((t) => (Number.isFinite(t) && t >= 0 ? t : null))
+      : [],
     shift:
       Number.isInteger(value.shift) && Math.abs(value.shift) <= 11
         ? value.shift

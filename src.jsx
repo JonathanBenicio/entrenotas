@@ -1,3 +1,4 @@
+import { useSync, Range } from "./Sync.jsx";
 import { GuitarPro, TabPicker } from "./GuitarPro.jsx";
 import { Sheet, SheetPicker } from "./Sheet.jsx";
 import { Chart, ChartEditor } from "./Chart.jsx";
@@ -169,8 +170,10 @@ function App() {
     setLayer(value);
   }
   const idx = Math.max(0, eventIndex(events, time));
+  const sync = useSync(song, time);
+  const requestedTime = useRef(null);
   const current = events[idx],
-    event = picked || current;
+    event = picked || sync.event || current;
   const info = React.useMemo(
     () => describe(event.notes, key, event.label),
     [event, key],
@@ -203,6 +206,7 @@ function App() {
     play(notes, len);
   }
   function pause() {
+    requestedTime.current = null;
     run(false);
     audio?.pause();
     stopSound();
@@ -210,6 +214,7 @@ function App() {
     last.current = -1;
   }
   function seek(t) {
+    if (running) requestedTime.current = t;
     pick(null);
     last.current = -1;
     stopSound();
@@ -267,6 +272,19 @@ function App() {
         ? audio.currentTime
         : t + ((now - then) * parseFloat(speed)) / 1000;
       then = now;
+      if (requestedTime.current != null) {
+        t = requestedTime.current;
+        requestedTime.current = null;
+      }
+      if (song.range?.b != null && (t >= song.range.b || audio?.ended)) {
+        t = song.range.a;
+        last.current = -1;
+        stopSound();
+        if (audio) {
+          audio.currentTime = t;
+          if (audio.paused) audio.play();
+        }
+      }
       if (t >= duration || audio?.ended) {
         t = 0;
         last.current = -1;
@@ -533,6 +551,7 @@ function App() {
             />
           </div>
         </section>
+        <Range song={song} time={time} seek={seek} />
         {analysis && (
           <section className="trackSettings">
             {song.layers ? (
@@ -584,6 +603,9 @@ function App() {
         )}
         {song.chart && (
           <Chart
+            sync={sync}
+            time={time}
+            seek={seek}
             key={song.title + song.chart.text}
             song={song}
             preview={(v) => (v ? preview(v) : pick(null))}

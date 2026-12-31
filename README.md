@@ -73,3 +73,9 @@ Para testar, use PyGuitarPro 0.11 em uma pasta temporária, execute `tests/make-
 ## Pesquisa
 
 No Pages, pesquise na biblioteca ou edite o título e artista manualmente. No modo local, o MusicBrainz recebe o título após confirmação. Para AcoustID, configure `ACOUSTID_KEY` no ambiente do Compose. Confirme o envio à API local (até 32 MB). O FFmpeg com Chromaprint calcula a impressão dos primeiros 120 segundos e a consulta externa envia essa impressão e a duração. A busca é opcional. Escolha um resultado e salve o estudo. Para testes isolados, use `python -m unittest test_identify` em `api/` com httpx instalado e a variável `MP` apontando para um arquivo local.
+
+### Sincronização manual
+
+Aplique a cifra ao estudo e abra **Sincronizar cifra**. Durante a reprodução, toque em **Marcar agora** a cada mudança de acorde. Para corrigir um ponto, selecione a ocorrência e use os botões de 50 ms. **Usar cifra no instrumento** acompanha os acordes marcados. Alterar o texto da cifra limpa as marcações.
+
+Para ensaiar, marque A e depois B com pelo menos 0,25 s de intervalo. Escolha a velocidade no player. Salve o estudo na biblioteca para recuperar as marcações e o trecho. Com a SPA em execução, rode `URL=http://localhost:5173 node sync.test.mjs` para testar esse fluxo.
