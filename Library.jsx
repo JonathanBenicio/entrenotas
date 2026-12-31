@@ -1,3 +1,4 @@
+import { corrected } from "./corrections";
 import Search from "./Search.jsx";
 import { validateTabs } from "./GuitarPro.jsx";
 import { validateSheet } from "./Sheet.jsx";
@@ -15,6 +16,7 @@ function record(song, time, marks) {
   return {
     version: 1,
     range: song.range,
+    corrections: song.corrections,
     tabs: song.tabs,
     sheet: song.sheet,
     offset: song.offset,
@@ -84,7 +86,11 @@ export function decode(data) {
           : undefined,
     };
   });
+  const chords = poly ? chordTrack(clean, duration) : [];
+  corrected(clean, data.corrections?.Notas, duration);
+  corrected(chords, data.corrections?.Acordes, duration);
   return {
+    corrections: data.corrections,
     id: id(),
     range:
       validTime(data.range?.a, duration) &&
@@ -113,9 +119,7 @@ export function decode(data) {
       wave.every((n) => validTime(n, 2))
         ? wave
         : undefined,
-    analysis: poly
-      ? { events: clean, chords: chordTrack(clean, duration), parts: [] }
-      : null,
+    analysis: poly ? { events: clean, chords, parts: [] } : null,
   };
 }
 function download(data) {

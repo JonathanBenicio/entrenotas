@@ -1,3 +1,5 @@
+import { Correction } from "./Correction.jsx";
+import { corrected } from "./corrections";
 import { useSync, Range } from "./Sync.jsx";
 import { GuitarPro, TabPicker } from "./GuitarPro.jsx";
 import { Sheet, SheetPicker } from "./Sheet.jsx";
@@ -160,7 +162,12 @@ function App() {
   const job = useRef(null);
   const { duration, key, analysis } = song;
   const chords = analysis && view === "Acordes";
-  const events = chords ? analysis.chords : song.events;
+  const source = chords ? analysis.chords : song.events;
+  const changes = song.corrections?.[view];
+  const events = React.useMemo(
+    () => corrected(source, changes, duration),
+    [source, changes, duration],
+  );
   const audio = song.layers?.[layer] || song.audio;
   function changeLayer(value) {
     const next = song.layers[value];
@@ -173,7 +180,7 @@ function App() {
   const sync = useSync(song, time);
   const requestedTime = useRef(null);
   const current = events[idx],
-    event = picked || sync.event || current;
+    event = picked || (current.manual ? current : sync.event || current);
   const info = React.useMemo(
     () => describe(event.notes, key, event.label),
     [event, key],
@@ -585,6 +592,26 @@ function App() {
               A camada de áudio altera apenas o que você ouve.
             </small>
           </section>
+        )}
+        {!running && (
+          <Correction
+            key={[song.title, view, idx, current.manual, current.time].join(
+              ":",
+            )}
+            current={current}
+            source={source}
+            changes={changes}
+            index={idx}
+            detected={!!analysis}
+            apply={(next, t) => {
+              corrected(source, next, duration);
+              setSong({
+                ...song,
+                corrections: { ...song.corrections, [view]: next },
+              });
+              seek(t);
+            }}
+          />
         )}
         {song.tabs && (
           <GuitarPro

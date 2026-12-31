@@ -1147,3 +1147,6 @@ progress {
   opacity: 0.45;
   cursor: default;
 }
+.sync .chartOptions label { max-width: 100%; flex-wrap: wrap; }
+.sync input:not([type=checkbox]),.sync select { max-width:100%; padding: .45rem; background:var(--bg); color: inherit; border:1px solid var(--line); border-radius:6px; }
+.sync p { line-height:1.55; overflow-wrap:anywhere; }
