@@ -1,0 +1,21 @@
+name: Sugerir uma melhoria
+description: Descreva uma dificuldade ou uma ideia de estudo
+title: "[Ideia] "
+body:
+  - type: markdown
+    attributes:
+      value: "Confira se a sugestão já existe. Evite dados pessoais e material de terceiros."
+  - type: textarea
+    id: necessidade
+    attributes:
+      label: O que você quer conseguir fazer?
+      description: Conte em que momento da prática surge a dificuldade.
+    validations:
+      required: true
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Como saberíamos que funcionou?
+      placeholder: "Consigo retomar o trecho no celular com as marcações que fiz no computador."
+    validations:
+      required: true

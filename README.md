@@ -1,7 +1,6 @@
 # EntreNotas
 
-[Roadmap de evolução no GitHub Pages e no servidor local](ROADMAP.md)
-[Roadmap de dados e serviços opcionais](roadmap-dados.md)
+[Próximas entregas](roadmap-v2.md) · [Histórico até 7.3](ROADMAP.md) · [Dados e serviços opcionais](roadmap-dados.md) · [Fluxo de desenvolvimento](fluxo-desenvolvimento.md) · [Modelos de trabalho](modelos.md)
 
 
 SPA em português para explorar notas, acordes e posições de instrumentos. React, Vite, Web Audio, Tonal, Pitchy e @tonejs/midi. O modo Pages processa arquivos no navegador. O modo local oferece serviços opcionais.

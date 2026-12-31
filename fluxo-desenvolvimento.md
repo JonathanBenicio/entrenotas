@@ -1,0 +1,72 @@
+# EntreNotas — Desenvolvimento com planos gratuitos
+
+Escopo da análise — integrações e habilidades disponíveis nesta sessão. A presença de uma ferramenta não confirma login, assinatura, créditos disponíveis ou acesso ao projeto. Os links abaixo mostram ofertas públicas. Conferir a conta antes de consumir recursos. A meta é manter o custo recorrente em R$ 0.
+
+## Uma tarefa do início à publicação
+
+1. **Planejar no [roadmap v2](roadmap-v2.md).** Escolher uma entrega pequena com resultado observável. Manter uma tarefa em desenvolvimento por vez. Usar Linear para a fila de trabalho e GitHub para código, revisão e histórico. Se trabalhar sozinho e preferir menos manutenção, usar GitHub Issues e Projects no lugar do Linear. Evitar cadastrar a mesma tarefa nos dois.
+2. **Detalhar a tarefa.** Registrar problema, resultado esperado, critérios de aceite, privacidade e o que fica para depois. Usar os estados Fila → Pronta → Em desenvolvimento → Revisão → Concluída. Levar o identificador da tarefa para a branch e o PR.
+3. **Investigar antes de gerar.** Conferir o código e a versão no package-lock.json. Consultar Context7 para dúvidas pontuais e confirmar permissões de mídia na documentação oficial. Para mudanças de interface, seguir [AGENTS.md](AGENTS.md) no ambiente local. Usar dados fictícios nos protótipos.
+4. **Implementar em uma branch curta.** Trabalhar com Codex no repositório existente. Pedir uma mudança por vez. Evitar gerar outra aplicação para importar de volta. Revisar o diff, dependências, segredos e tráfego de rede.
+5. **Testar localmente** com Node.js 22 ou superior. Em uma instalação limpa, executar npm ci. Iniciar o Vite e deixar o terminal aberto.
+
+   ```sh
+   npm run dev -- --strictPort
+   ```
+
+   Em outro terminal, na mesma pasta, executar os testes e o build. Para mudanças de interface, incluir o teste móvel.
+
+   ```sh
+   npm test
+   node mobile.mjs
+   npm run build
+   ```
+
+   Os testes de navegador usam localhost na porta 5173 e Chromium. Configurar CHROME se o executável estiver em outro caminho. O teste móvel emula um aparelho. Validar microfone, permissões e captura em dispositivos reais. Para os dois MP3 privados, seguir o [plano de testes locais](plano-testes.md).
+6. **Revisar e entregar.** Incluir no PR o que mudou, como reproduzir, resultados, limites e como reverter. Para mudanças visuais, anexar evidências sem dados pessoais. Após autorização de publicação, gerar a distribuição com `npm run pages`, revisar `docs/` e conferir o site em `/entrenotas/`. Fechar a tarefa após validar.
+7. **Validar PRs automaticamente.** O [workflow](.github/workflows/validacao.yml) valida PRs que alterem algo além de Markdown e docs/. Também permite disparo manual após inclusão na branch padrão. Cancela execuções superadas, usa permissões de leitura e não publica. O GitHub precisa receber o arquivo e permitir Actions para o fluxo executar.
+
+## Onde usar cada integração
+
+| Ferramentas disponíveis | Uso recomendado | Como economizar |
+| --- | --- | --- |
+| GitHub, Linear | Repositório, PRs e fila de tarefas | Uma fila única. Usar subtarefas simples como checklist. |
+| Codex Tasks, Cloud Environment, Browser | Implementação, ambiente isolado e reprodução de falhas | Rodar testes locais primeiro. Abrir tarefa remota quando houver trabalho independente. |
+| Context7 | Documentação de bibliotecas por versão | Perguntas específicas após consultar tipos e exemplos locais. |
+| Product Design, Brilliant Design, Lovable | Auditar a jornada, prototipar uma interação e testar uma alternativa se houver dúvida | Reutilizar o protótipo aprovado. Reservar Lovable para hipóteses que exijam demonstração funcional. |
+| Visualize, ChatGPT Space e Pages, Notion | Mapas, decisões e pesquisa colaborativa | Manter decisões técnicas no Git. Escolher apenas um espaço para notas de pesquisa. |
+| Supabase | Auth, PostgreSQL e políticas RLS. Storage e Realtime em etapas posteriores | Enviar eventos compactos sob demanda. Não salvar amostras nem transmitir cada nota ao banco. |
+| Neon | Alternativa de PostgreSQL para um experimento isolado | Evitar sincronizar dois bancos ou duplicar credenciais e migrações. |
+| GitHub Pages, Netlify, Vercel, Sites | Pages para produção. Netlify para prévias de PR se necessário. Vercel como alternativa e Sites para demonstrações independentes | Evitar builds em vários provedores a cada push. Verificar elegibilidade do plano antes de publicar. |
+| Railway, Render | Avaliar somente se surgir uma API que precise ficar acessível remotamente | Manter Basic Pitch no navegador e Demucs no computador. Não depender de créditos de teste para produção. |
+| Sound, vídeo, Creative Production, Open Design/OpenMotion, geração de imagens | Material original de demonstração, análise de vídeos de bugs e peças de lançamento | Usar arquivos sintéticos locais para testes repetidos. Evitar enviar gravações pessoais. |
+| Google Drive, Docs, Sheets e Slides, ferramentas de PDF, documentos, planilhas e apresentações | Matriz de compatibilidade, relatórios e apresentação de versões | Começar com Markdown. Exportar só quando houver destinatário. |
+| Automações, Codex Goals, multiagente | Acompanhar metas e revisões periódicas. Delegar tarefas independentes quando solicitado | Revisão semanal às segundas, 9h de Brasília, nas Automações do responsável. |
+| Gmail, Google Calendar e Contacts | Entrevistas, agenda e retorno de testadores | Manter comunicação fora da automação de deploy. |
+| Plugin Management, Document Control | Conferir integrações, permissões e sessões de documentos | Conceder acesso apenas aos projetos e arquivos necessários. |
+| Hevy, Pets, controles familiares e apoio em crise | Sem função necessária no desenvolvimento do EntreNotas | Manter fora do fluxo e sem acesso aos dados musicais. |
+
+## Orçamento e critérios de troca
+
+| Plano público | Referência de capacidade | Decisão |
+| --- | --- | --- |
+| [GitHub Free](https://github.com/pricing) | Issues, Projects e 2.000 minutos mensais de CI/CD incluídos conforme elegibilidade. [Runners padrão em repositórios públicos](https://docs.github.com/en/billing/concepts/product-billing/github-actions) têm uso gratuito. | Preferir Linux padrão. Conferir visibilidade e faturamento antes de ativar CI. |
+| [Linear Free](https://linear.app/pricing) | 2 equipes e 250 issues | Um projeto EntreNotas na equipe existente. Se o limite atrapalhar, migrar a fila para GitHub Projects. |
+| [Supabase Free](https://supabase.com/pricing) | 2 projetos ativos, 500 MB de banco por projeto, 1 GB de arquivos, 5 GB de saída e 5 GB de saída em cache. Pausa após uma semana de inatividade. | Desenvolvimento local e um projeto remoto. Manter análise visitante disponível em caso de pausa. |
+| [Lovable Free](https://lovable.dev/pricing) e [Netlify Free](https://www.netlify.com/pricing/) | Há ofertas gratuitas. Créditos e consumo dependem da conta e do recurso. | Consultar saldo antes de gerar protótipos ou ativar prévias automáticas. |
+| [Neon](https://neon.com/pricing), [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Railway](https://railway.com/pricing) e [Render](https://render.com/pricing) | Condições próprias de uso, suspensão, teste e cobrança | Avaliar apenas diante de uma necessidade concreta. Verificar restrições comerciais e persistência antes de migrar. |
+
+Para os demais plugins, não foi confirmada uma franquia gratuita individual. Acesso pelo ChatGPT pode consumir limites do plano ou créditos do fornecedor. Revisar semanalmente uso, renovações e recargas automáticas. Investigar qualquer cota que alcance 70% antes de ampliar o uso.
+
+**Exemplo de capacidade** — Se um estudo ocupar 250 kB, 1.000 estudos ocuparão cerca de 250 MB antes de índices e revisões. Já dez gravações de 100 MB consumiriam aproximadamente 1 GB. Medir dez estudos reais autorizados antes de dimensionar. Listar metadados e baixar a análise apenas ao abrir.
+
+## Primeiro ciclo sugerido — Ouvir aba
+
+| Ordem | Tarefa | Evidência para concluir |
+| --- | --- | --- |
+| 1 | Reproduzir o fluxo atual de importação e registrar uma referência | Testes e build com resultados registrados antes da mudança. |
+| 2 | Capturar uma aba própria com áudio autorizado, sem salvar nem analisar | Cancelar, selecionar aba sem áudio e parar pelos dois controles. Todas as faixas encerradas e nenhum envio de mídia. |
+| 3 | Processar janelas incrementais localmente | Registrar navegador, sistema, atraso mediano, p95, perdas e memória após dez minutos. |
+| 4 | Reabrir o estudo em outro dispositivo com Supabase | Correção preservada, áudio ausente da nuvem e acesso de outra conta bloqueado por RLS. |
+
+O suporte a Spotify ou YouTube depende das permissões da plataforma e do conteúdo. O teste de captura usa uma aba controlada pela equipe. O navegador de teste em check.mjs usa dispositivos e permissões simulados, portanto o teste manual de consentimento é indispensável.

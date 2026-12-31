@@ -1,6 +1,8 @@
 # EntreNotas • Roadmap para GitHub Pages e servidor local
 
-[Planejamento futuro de dados, Mixpanel e Firebase](roadmap-dados.md)
+[Próximas entregas após a 7.3](roadmap-v2.md) · [Dados e serviços opcionais](roadmap-dados.md)
+
+Este documento registra o histórico até a 7.3. As prioridades futuras e a decisão sobre a biblioteca seguem o roadmap v2.
 
 **Objetivo** — Abrir uma gravação no celular, importar uma cifra ou partitura, corrigir o que o detector errou e retomar o estudo no dia seguinte. Manter o custo recorrente de infraestrutura em **R$ 0** com o repositório público, o endereço gratuito do Pages e processamento local.
 

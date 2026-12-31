@@ -1,0 +1,45 @@
+name: Validação do EntreNotas
+
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validar-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Preparar o Chromium do Playwright
+        run: |
+          npx --no-install playwright install --with-deps --no-shell chromium
+          echo "CHROME=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Testar áudio, navegador e celular emulado
+        run: |
+          ./node_modules/.bin/vite --strictPort > "$RUNNER_TEMP/vite.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 -fs http://localhost:5173/ -o /dev/null || {
+            cat "$RUNNER_TEMP/vite.log"
+            exit 1
+          }
+          npm test
+          node mobile.mjs
+      - run: npm run build

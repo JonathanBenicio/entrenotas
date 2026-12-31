@@ -1,6 +1,6 @@
 # EntreNotas • Roadmap de dados
 
-Proposta futura, independente das versões musicais. Nenhum serviço de telemetria está habilitado por este plano. A biblioteca continua local e funciona sem conta. A primeira decisão é verificar se métricas locais já respondem às perguntas do projeto.
+O [roadmap v2](roadmap-v2.md) define a biblioteca e suas prioridades. Na 7.3, os estudos ficam no navegador. A próxima biblioteca usará Supabase, começará vazia e dispensará migração do IndexedDB. A análise local continuará disponível sem conta. Entrar ou salvar um estudo não autoriza telemetria. As etapas abaixo tratam apenas do diagnóstico opcional. A primeira decisão é verificar se métricas locais já respondem às perguntas do projeto.
 
 ## Perguntas e métricas
 
@@ -20,18 +20,18 @@ Começar com taxas de sucesso e cancelamento por formato e tempo de análise por
 2. **Consentimento e contrato de eventos.** Definir tipos, versão do esquema e lista fechada de campos. Começar com coleta externa desligada. Separar consentimento de uso, diagnóstico e sincronização de conteúdo. Permitir revogação e exclusão. Respeitar a recusa em todos os modos. Documentar base legal, operadores, retenção e transferências internacionais conforme a LGPD.
 3. **Experimento com um serviço.** Escolher um provedor por vez, com ambientes separados e flag de build. Só carregar SDK após aceite. Desligar autocaptura, gravação de sessão, publicidade e captura automática de URLs. Testar custos, bloqueadores, deduplicação e falhas. Não enfileirar envios enquanto offline por padrão.
 4. **Painéis e revisão.** Comparar sucesso de importação e latência antes e depois de uma versão. Propor retenção bruta de até 30 dias se o provedor suportar, com exclusão verificável. Estabelecer cotas e desligamento antes de exceder a franquia gratuita. Reavaliar se vale manter a coleta.
-5. **Conta e sincronização opcionais.** Avaliar backups privados entre aparelhos somente após pedido separado. Exigir autorização explícita por conteúdo, isolamento por usuário, controle de conflitos, exportação e exclusão. Manter áudio fora da sincronização por padrão.
+**Biblioteca em paralelo** — A sincronização do P0 independe das etapas de diagnóstico. Exigir ação explícita para salvar, isolamento por usuário, controle de conflitos e exclusão. Manter áudio fora da sincronização por padrão.
 
-## Serviços a avaliar
+## Serviços e decisões
 
 | Opção | Para quê | Verificação antes de adotar |
 |---|---|---|
 | [Mixpanel](https://docs.mixpanel.com/) | Funis entre importação, análise e estudo, retenção | Limites de eventos, identificação pseudônima, exclusão, região de dados |
 | [Firebase Analytics](https://firebase.google.com/docs/analytics) e [Performance Monitoring](https://firebase.google.com/docs/perf-mon) | Uso da SPA e desempenho web | Integração com GA4, campos automáticos, consentimento e custos |
-| [Firebase Auth](https://firebase.google.com/docs/auth), Firestore e Storage | Conta e sincronização opcional | Regras por proprietário no Emulator Suite, App Check, custos de leituras e de armazenamento, exigência de faturamento |
+| [Firebase Auth](https://firebase.google.com/docs/auth), Firestore e Storage | Alternativa de conta descartada para o P0 | Regras por proprietário no Emulator Suite, App Check, custos de leituras e de armazenamento, exigência de faturamento |
 | [PostHog](https://posthog.com/docs) ou [Umami](https://umami.is/docs) | Comparar análise de produto e métricas simples | Hospedagem própria, manutenção, recursos gratuitos e possibilidade de desligar captura automática |
 | [Sentry](https://docs.sentry.io/platforms/javascript/) | Diagnóstico de erros no navegador | Remover contexto pessoal, URLs, corpo de requisições e rastros antes de transmitir |
-| [Supabase](https://supabase.com/docs) | Alternativa para conta e banco de dados | Políticas por linha, custos, portabilidade e limites de inatividade |
+| [Supabase](https://supabase.com/docs) | Escolhido para conta e biblioteca no P0 | Políticas por linha, custos, portabilidade e limites de inatividade |
 
 ## Limites e testes obrigatórios
 
