@@ -17,6 +17,30 @@ p.on("console", (m) => {
     console.log(m.text().slice(0, 200));
 });
 try {
+  await p.addInitScript(() => {
+    window.Worker = class extends Worker {
+      constructor(...args) {
+        super(...args);
+        this.addEventListener("message", ({ data }) => {
+          if (!data.events) return;
+          let previous = 0,
+            detected = 0,
+            poly = 0;
+          for (const event of data.events) {
+            if (
+              Math.abs(event.time - previous) > 0.001 ||
+              event.end < event.time
+            )
+              throw new Error("Linha do tempo inválida");
+            previous = event.end;
+            if (event.notes.length) detected += event.end - event.time;
+            if (event.notes.length > 1) poly += event.end - event.time;
+          }
+          window.stats = { seconds: previous, detected, poly };
+        });
+      }
+    };
+  });
   await p.goto(process.env.URL || "http://localhost:5173", {
     waitUntil: "networkidle",
   });
@@ -25,6 +49,7 @@ try {
   };
   await upload();
   await p.getByText("Cancelar análise").click();
+  const start = Date.now();
   await upload();
   await p
     .locator(
@@ -35,7 +60,16 @@ try {
     await p.locator(".trackSettings").isVisible(),
     "Análise polifônica indisponível",
   );
-  console.log("Análise concluída");
+  const stats = await p.evaluate(() => window.stats);
+  assert(stats.detected > 0 && stats.poly > 0);
+  assert(
+    Math.abs(
+      stats.seconds -
+        Number(await p.locator(".wave input").getAttribute("max")),
+    ) < 0.01,
+  );
+  console.log(JSON.stringify({ ...stats, analysisMs: Date.now() - start }));
+
   const position = () => p.locator(".wave input").inputValue().then(Number);
   await p.locator(".wave").tap();
   await p.locator(".play").tap();
