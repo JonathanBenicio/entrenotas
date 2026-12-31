@@ -1,6 +1,6 @@
 # Plano de testes — Importação de áudio local
 
-**Estado** — Planejado. As duas amostras privadas estão fora do repositório. O GitHub Actions executa a suíte existente sem usar esses arquivos. O planejamento não autoriza o envio de áudio para serviços externos.
+**Estado** — Próxima rodada de regressão planejada. O [relatório da 7.3](ROADMAP.md) já registra cancelamento, reimportação, análise e reprodução das duas referências em Chromium com perfil Pixel 5. Os campos pendentes abaixo são da próxima rodada. A emulação não cobre a [validação física](VALIDACAO-MOVEL.md). As duas amostras privadas estão fora do repositório. O GitHub Actions executa a suíte existente sem usar esses arquivos. O planejamento não autoriza o envio de áudio para serviços externos.
 
 ## Matriz de execução futura
 
@@ -19,7 +19,7 @@ Repetir os casos básicos em ambas as amostras. Usar cópias locais autorizadas 
 3. **Reprodução** — Verificar pausa, retomada, busca, alternância entre notas e acordes e avanço do relógio nas camadas disponíveis. Conferir rolagem e controles em tela pequena.
 4. **Isolamento** — Ao trocar de faixa, conferir que notas e posição correspondem à seleção atual. Remover o estudo da sessão e confirmar que o arquivo original permanece intacto.
 5. **Privacidade** — Verificar tráfego durante importação e análise. Nenhum áudio deve sair do dispositivo. Guardar apenas resultados sanitizados.
-6. **Após a implementação da biblioteca** — Em ambiente autorizado, salvar apenas os eventos corrigidos, reabrir com a mesma conta e conferir isolamento entre contas. Este caso permanece bloqueado até a entrega de persistência e RLS.
+6. **Após a implementação da biblioteca** — Em ambiente autorizado, confirmar biblioteca vazia na primeira entrada e salvar apenas os eventos corrigidos, reabrir com a mesma conta e conferir isolamento entre contas. Este caso permanece bloqueado até a entrega de persistência e RLS.
 
 ## Registro de evidências
 

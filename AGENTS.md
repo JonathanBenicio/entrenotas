@@ -4,7 +4,7 @@ Responda em português do Brasil. Consulte README.md e ROADMAP.md para entender 
 
 ## Como interpretar cada pedido
 
-Consulte também [roadmap-v2.md](roadmap-v2.md) para as prioridades atuais e [fluxo-desenvolvimento.md](fluxo-desenvolvimento.md) para o processo. Para decisões atualizadas, o v2 prevalece sobre o plano original. O Supabase é a biblioteca prevista. A experiência visitante continua local.
+Consulte também [roadmap-v2.md](roadmap-v2.md) para as prioridades atuais e [fluxo-desenvolvimento.md](fluxo-desenvolvimento.md) para o processo. Para decisões atualizadas, o v2 prevalece sobre o plano original. A 7.3 usa IndexedDB. A biblioteca futura no Supabase começa vazia, sem migração de estudos antigos. Consulte [roadmap-dados.md](roadmap-dados.md) para telemetria e consentimento. A experiência visitante continua local.
 
 Reconheça a intenção pelo pedido em linguagem natural e selecione o modelo em [modelos.md](modelos.md). Preencha com o contexto disponível. Não exija palavras-chave, @menções ou preenchimento manual. Pedidos de descoberta, planejamento, revisão e protótipo terminam na entrega pedida. Só altere o aplicativo quando a tarefa incluir implementação.
 

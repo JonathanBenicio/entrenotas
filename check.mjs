@@ -51,13 +51,11 @@ try {
   const m = new midi.Midi(),
     track = m.addTrack();
   for (let n of [60, 64, 67]) track.addNote({ midi: n, time: 0, duration: 2 });
-  await p
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "triade.mid",
-      mimeType: "audio/midi",
-      buffer: Buffer.from(m.toArray()),
-    });
+  await p.locator('input[accept*=".mp3"]').setInputFiles({
+    name: "triade.mid",
+    mimeType: "audio/midi",
+    buffer: Buffer.from(m.toArray()),
+  });
   await p.locator(".meta button").filter({ hasText: "triade" }).waitFor();
   assert.equal(await p.locator(".notes .active").count(), 3);
   const wav = Buffer.alloc(44100 * 2 + 44);
@@ -79,7 +77,7 @@ try {
       44 + j * 2,
     );
   await p
-    .locator("input[type=file]")
+    .locator('input[accept*=".mp3"]')
     .setInputFiles({ name: "teste.wav", mimeType: "audio/wav", buffer: wav });
   await p.locator(".meta button").filter({ hasText: "teste" }).waitFor();
   assert.equal(await p.locator(".chord strong").innerText(), "A");
