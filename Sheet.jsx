@@ -22,7 +22,7 @@ export function validateSheet(text) {
     name: p.querySelector("part-name")?.textContent || p.id,
   }));
 }
-async function readSheet(file) {
+export async function readSheet(file) {
   if (file.size > limit) throw Error();
   if (!/\.mxl$/i.test(file.name)) return file.text();
   const { Unzip, UnzipInflate } = await import("fflate");

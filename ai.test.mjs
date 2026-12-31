@@ -4,14 +4,18 @@ const b = await chromium.launch({ executablePath: "/usr/bin/chromium" });
 const p = await b.newPage({ viewport: { width: 390, height: 844 } });
 const fake = "test-only-openrouter";
 const dest = "https://openrouter.ai/api/v1/chat/completions";
-let status = 200,
+let model = "openrouter/free",
+  truncated = 0,
+  status = 200,
   calls = 0;
 const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
 p.setDefaultTimeout(8500);
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 const setup = async () => {
-  await p.getByRole("button", {name:"Professor musical",exact:true}).click();
+  await p
+    .getByRole("button", { name: "Professor musical", exact: true })
+    .click();
   await p.locator(".ai summary").click();
   await p.getByLabel("Provedor").selectOption("openrouter");
 };
@@ -31,7 +35,34 @@ try {
     assert.equal(req.url(), dest);
     assert.equal(req.headers().authorization, "Bearer " + fake);
     const body = req.postDataJSON();
-    assert.equal(body.model, "openrouter/free");
+    assert.equal(body.model, model);
+    assert.equal(body.reasoning.enabled, false);
+    assert.equal(body.max_tokens, 1536);
+    if (truncated > 0) {
+      truncated--;
+      return route.fulfill({
+        json: {
+          choices: [
+            { finish_reason: "length", message: { content: "incompleta" } },
+          ],
+        },
+      });
+    }
+    if (model !== "openrouter/free")
+      return route.fulfill({
+        json: {
+          model,
+          choices: [
+            {
+              finish_reason: "stop",
+              message: {
+                content:
+                  "**Dó maior** ![x](https://example.com/x) [link](https://example.com)",
+              },
+            },
+          ],
+        },
+      });
     assert.ok(
       !req.postData().includes(fake) && !req.postData().includes("Horizonte"),
     );
@@ -77,6 +108,28 @@ try {
   }
   assert.equal(calls, 5);
   status = 200;
+  model = "google/gemma-4-26b-a4b-it:free";
+  await p.getByLabel("Modelo gratuito").selectOption(model);
+  truncated = 1;
+  await click("Preparar prévia");
+  await click("Enviar ao OpenRouter");
+  await p.locator(".aiReply strong").filter({ hasText: "Dó maior" }).waitFor();
+  assert.equal(await p.locator(".aiReply img,.aiReply a").count(), 0);
+  assert.match(
+    await p.locator(".aiMeta").innerText(),
+    /gemma.*s · 2 tentativas/,
+  );
+  assert.equal(calls, 7);
+  truncated = 2;
+  await click("Preparar prévia");
+  await click("Enviar ao OpenRouter");
+  await p
+    .locator(".aiReply")
+    .filter({ hasText: "incompleta após duas" })
+    .waitFor();
+  assert.equal(calls, 9);
+  model = "openrouter/free";
+  await p.getByLabel("Modelo gratuito").selectOption(model);
   await p.locator(".wave input").fill("3");
   await p.getByLabel("Pergunta").selectOption("3");
   await click("Preparar prévia");

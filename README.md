@@ -12,7 +12,13 @@ Com Node.js 22 ou superior, execute `npm ci` e `npm run dev`. Abra o endereço l
 
 O player inicia pausado em um exemplo de Dó maior. Use o título para escolher um dos três estudos ou importe um arquivo. Clique em uma nota para ouvi-la isolada. Use a barra de espaço com o foco fora dos controles para retomar o estudo.
 
-## Área de estudo da versão 7.1
+## Exemplos da versão 7.2
+
+Abra **Exemplos** junto ao player. Em **Importar**, toque em Guitar Pro para ver duas posições no violão ou na seta de download para guardar o GP5. Compare com o MusicXML e o MIDI. Em **Praticar**, experimente revisar uma nota alterada ou isolar os graves do WAV. Em **Organizar**, aprenda a salvar o estudo e filtrar a biblioteca.
+
+O botão **Reiniciar** reconstrói o exemplo. **Retomar estudo** recupera a posição pausada. Abrir outra música encerra a demonstração. Os exemplos são locais. Digitalização e identificação externas têm instruções com resultados simulados. O GP5 pode ser regenerado com PyGuitarPro usando `python3 examples/make-gp.py`.
+
+## Área de estudo
 
 - Alterne entre **Notas**, **Cifra**, **Partitura** e **Tablatura**. As três últimas abas dão acesso ao editor de cifras e à importação de MusicXML e Guitar Pro.
 - Abra **Guia de estudo** na lateral ou **Guia** no celular. Use **Ouvir a troca** para comparar C e Am. Avance para **Ver no braço** e pratique os dois acordes no último passo. **Voltar ao estudo** recupera o evento na posição pausada. A aba **Análise** explica o evento selecionado.
@@ -121,8 +127,8 @@ Para desenvolvimento sem Docker, defina `ENGINE=omr` e `AUDIVERIS` com o caminho
 
 O modo padrão usa as regras da aplicação. Abra **Professor musical → Configurações de IA** e escolha um nível. Ao preparar a prévia, o trecho fica fixo. Confira a pergunta, as notas e a regra antes de enviar. A IA pode errar. O professor por regras continua disponível mesmo que a solicitação falhe.
 
-- **Pages e OpenRouter** — Insira uma chave pessoal exclusiva e revogável. A chave fica somente em memória enquanto o professor está aberto. Desconecte para cancelar e descartar. Só o botão de envio faz a chamada direta ao serviço e somente com `openrouter/free`. O provedor externo recebe a prévia e a solicitação consome a cota da conta.
-- **Servidor e OpenRouter** — Defina `AI_PROVIDER=openrouter` e `OPENROUTER_API_KEY` no .env privado do Compose. Recrie a API ao mudar as variáveis. Nunca use prefixo VITE para segredos. A API escolhe o modelo gratuito.
+- **Pages e OpenRouter** — Insira uma chave pessoal exclusiva e revogável. A chave fica somente em memória enquanto o professor está aberto. Desconecte para cancelar e descartar. Só o botão de envio faz a chamada direta ao serviço com uma das rotas gratuitas disponíveis. O provedor externo recebe a prévia e a solicitação consome a cota da conta.
+- **Servidor e OpenRouter** — Defina `AI_PROVIDER=openrouter` e `OPENROUTER_API_KEY` ou `openrouterkey` no .env privado do Compose. Recrie a API ao mudar as variáveis. Nunca use prefixo VITE para segredos. A chave em maiúsculas tem prioridade. A API aceita somente as três rotas gratuitas listadas na interface.
 - **Servidor e Ollama** — Defina `AI_PROVIDER=ollama`, rode `docker compose --profile llm up -d --build` e depois `docker compose exec llm ollama pull qwen2.5:0.5b`. O modelo padrão ocupa cerca de 400 MB além da imagem. Para outro modelo instalado, ajuste `OLLAMA_MODEL`.
 - **WebLLM experimental** — Requer WebGPU com suporte a f16 e cerca de 1 GB de memória gráfica. Os pesos não são publicados. Na mesma origem da aplicação, disponibilize os arquivos do pacote `mlc-ai/Qwen2.5-0.5B-Instruct-q4f16_1-MLC` em `models/resolve/main/` e o binário compatível `v0_2_87/base/Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm` da biblioteca MLC em `models/model.wasm`. Em desenvolvimento use a pasta public. Os arquivos de modelos estão excluídos do Git e da imagem Docker. Sem esses arquivos, mantenha as regras ou escolha outro provedor. A execução local do modelo pode manter pesos em cache no aparelho.
 
@@ -137,3 +143,10 @@ O primeiro acesso transfere cerca de 14 MB de arquivos estáticos antes da compr
 **Limpar cache do aplicativo** remove o registro offline e os arquivos estáticos desse escopo. O IndexedDB da biblioteca permanece. Reabra com internet para ativar novamente. Uma versão nova usa outro cache. Recarregue a página para carregar a interface nova.
 
 Execute `npm run pages` e `npm run test:pwa`. Com `MP` apontando para um arquivo local, o teste inclui análise de áudio com a rede desligada.
+
+
+### Professor com OpenRouter na 7.2
+
+Escolha o roteador automático, Gemma ou Nemotron. Confira a prévia antes de enviar. O app pede 1.536 tokens com raciocínio desativado. Respostas vazias ou truncadas pelo limite podem consumir uma segunda consulta dentro dos 50 segundos totais. A resposta exibe o modelo, o tempo e formatação Markdown segura. As regras locais continuam disponíveis se o serviço estiver indisponível. A lista de modelos gratuitos pode variar no OpenRouter.
+
+Com a SPA em execução, use `node gallery.test.mjs` e `node ai.test.mjs`. Para o servidor, execute `python3 -m unittest test_tutor` em `api/`. Os testes automatizados de IA simulam os provedores.

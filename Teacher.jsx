@@ -2,8 +2,15 @@ import { AI } from "./AI";
 import React, { useState } from "react";
 import { lesson, questions } from "./teacher";
 import { names } from "./music";
-export function Teacher({ event, previous, tonic, sound, time }) {
-  const [q, ask] = useState(0),
+export function Teacher({
+  event,
+  previous,
+  tonic,
+  sound,
+  time,
+  initialQuestion = 0,
+}) {
+  const [q, ask] = useState(initialQuestion),
     [manual, set] = useState(null),
     [open, show] = useState(false);
   const note = manual ?? (event.notes[0] ?? tonic) % 12;

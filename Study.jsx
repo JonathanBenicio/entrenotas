@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  PanelsTopLeft,
   Activity,
   Music2,
   Piano,
@@ -53,6 +54,7 @@ export function Toolbar({
   range,
   toggleRange,
   openGuide,
+  tryFormat,
   open,
 }) {
   const [, , label, modal, hint] = formats.find(([name]) => name === format);
@@ -73,6 +75,15 @@ export function Toolbar({
           ))}
         </div>
         <div className="quick">
+          <button
+            className="galleryButton"
+            aria-label="Experimentar exemplo"
+            title="Experimentar exemplo"
+            onClick={() => open("Experimentar exemplo")}
+          >
+            <PanelsTopLeft size={17} />
+            <span>Exemplos</span>
+          </button>
           <button aria-expanded={range} onClick={toggleRange}>
             <Repeat size={17} />
             Repetir A–B
@@ -95,6 +106,9 @@ export function Toolbar({
       {hint && (
         <section className="formatTip">
           <p>{hint}</p>
+          <button className="link" onClick={tryFormat}>
+            Testar {format.toLowerCase()}
+          </button>
           <button className="primary" onClick={() => open(modal)}>
             {label}
           </button>

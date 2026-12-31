@@ -1,3 +1,4 @@
+import { Gallery, SampleBar, sampleSong, formatExample } from "./Gallery";
 import { Offline } from "./Offline.jsx";
 import Mixer from "./Mixer.jsx";
 import { Teacher } from "./Teacher.jsx";
@@ -144,6 +145,16 @@ function Select({ children, value, change, options }) {
     </label>
   );
 }
+function release(s) {
+  for (const track of Object.values(
+    s.layers || (s.audio ? { original: s.audio } : {}),
+  )) {
+    track.pause();
+    URL.revokeObjectURL(track.src);
+    track.removeAttribute("src");
+    track.load();
+  }
+}
 function App() {
   const [library, setLibrary] = state(studies),
     [song, setSong] = state(studies[0]),
@@ -171,8 +182,83 @@ function App() {
   const [view, setView] = state("Notas"),
     [layer, setLayer] = state("Original"),
     [progress, setProgress] = state(null);
+  const [sample, setSample] = state(null);
+  const savedStudy = useRef(null);
+  async function startSample(item) {
+    init(vol);
+    open("Analisando arquivo…");
+    setProgress({ stage: "Preparando exemplo", percent: 0 });
+    const controller = new AbortController();
+    job.current = controller;
+    try {
+      const study = await sampleSong(
+        item,
+        controller.signal,
+        (stage, percent) => setProgress({ stage, percent }),
+      );
+      if (controller.signal.aborted) {
+        release(study);
+        return;
+      }
+      if (!savedStudy.current)
+        savedStudy.current = {
+          song,
+          time,
+          format,
+          instrument,
+          view,
+          layer,
+          tools,
+          range,
+          speed,
+          loop,
+        };
+      if (sample) release(song);
+      addSong(study, item);
+      choose("Violão");
+      rate("1x");
+      repeat(false);
+      const tool = item[3];
+      if (tool === "range") setRange(true);
+      setTools(["teacher", "map", "circle", "mixer", "review"].includes(tool));
+      window.scrollTo(0, 0);
+    } catch {
+      if (!controller.signal.aborted) {
+        show("Falha na leitura");
+        message("Não foi possível preparar o exemplo. Tente novamente.");
+      }
+    } finally {
+      if (job.current === controller) job.current = null;
+    }
+  }
+  function resumeStudy() {
+    const old = savedStudy.current;
+    if (!old) return;
+    load(old.song);
+    setTime(old.time);
+    const track = old.song.layers?.[old.layer] || old.song.audio;
+    if (track) track.currentTime = old.time;
+    setLayer(old.layer);
+    choose(old.instrument);
+    changeFormat(old.format);
+    setView(old.view);
+    setTools(old.tools);
+    setRange(old.range);
+    rate(old.speed);
+    repeat(old.loop);
+    window.scrollTo(0, 0);
+  }
   const tab = ["Tablatura", "Partitura"].includes(format) ? format : "Cifras";
   const toolbox = useRef(null);
+  useEffect(() => {
+    const tool = sample?.item[3];
+    if (!tool) return;
+    const node =
+      tool === "sync"
+        ? document.querySelector(".chart details.sync")
+        : toolbox.current?.querySelector('[data-tool="' + tool + '"]');
+    if (node) node.open = true;
+  }, [sample]);
   function reveal(id) {
     setTools(true);
     requestAnimationFrame(() => {
@@ -311,7 +397,12 @@ function App() {
     message("");
     show(m);
   }
-  function load(s) {
+  function load(s, item = null) {
+    if (!item && sample) {
+      release(song);
+      savedStudy.current = null;
+    }
+    setSample(item ? { item, id: (sample?.id || 0) + 1 } : null);
     setTools(false);
     setRange(false);
     changeFormat(
@@ -429,7 +520,7 @@ function App() {
       if (job.current === controller) job.current = null;
     }
   }
-  function addSong(s) {
+  function addSong(s, item = null) {
     if (s.analysis && s.audio) {
       s.layers = { Original: s.audio };
       const names = ["Graves", "Percussão", "Harmônicos"];
@@ -440,6 +531,10 @@ function App() {
         s.layers[names[i]] = track;
       });
     }
+    if (item) {
+      load(s, item);
+      return;
+    }
     const existing = library.find(
       (item) => item === s || (s.id && item.id === s.id),
     );
@@ -449,14 +544,7 @@ function App() {
   }
   function removeSong(s) {
     if (song === s) load(studies[0]);
-    for (const track of Object.values(
-      s.layers || (s.audio ? { original: s.audio } : {}),
-    )) {
-      track.pause();
-      URL.revokeObjectURL(track.src);
-      track.removeAttribute("src");
-      track.load();
-    }
+    release(s);
     setLibrary((items) => items.filter((item) => item !== s));
   }
   function demo() {
@@ -622,6 +710,14 @@ function App() {
             />
           </div>
         </section>
+        {sample && (
+          <SampleBar
+            item={sample.item}
+            start={startSample}
+            exit={resumeStudy}
+            open={open}
+          />
+        )}
         <Toolbar
           format={format}
           change={changeFormat}
@@ -631,11 +727,17 @@ function App() {
           range={range}
           toggleRange={() => setRange(!range)}
           openGuide={() => setGuide(true)}
+          tryFormat={() => startSample(formatExample(format))}
         />
         <div hidden={!range}>
           <Range song={song} time={time} seek={seek} />
         </div>
-        <div className="toolPanel" ref={toolbox} hidden={!tools}>
+        <div
+          key={sample?.id || 0}
+          className="toolPanel"
+          ref={toolbox}
+          hidden={!tools}
+        >
           <div className="row">
             <button className="link" onClick={() => open("Ajuda")}>
               Ajuda
@@ -679,6 +781,7 @@ function App() {
             />
           )}
           <Teacher
+            initialQuestion={sample?.item[3] === "teacher" ? 3 : 0}
             key={song.title + "-lesson"}
             tonic={key}
             event={event}
@@ -731,14 +834,17 @@ function App() {
         )}
         {format === "Tablatura" && song.tabs && (
           <GuitarPro
-            key={song.tabs.map((t) => t.name + t.bars.length).join()}
+            key={
+              (sample?.id || 0) +
+              song.tabs.map((t) => t.name + t.bars.length).join()
+            }
             tabs={song.tabs}
             preview={preview}
           />
         )}
         {format === "Partitura" && song.sheet && (
           <Sheet
-            key={song.title + song.sheet.length}
+            key={song.title + song.sheet.length + (sample?.id || 0)}
             song={song}
             time={time}
             seek={seek}
@@ -749,7 +855,7 @@ function App() {
             sync={sync}
             time={time}
             seek={seek}
-            key={song.title + song.chart.text}
+            key={song.title + song.chart.text + (sample?.id || 0)}
             song={song}
             preview={(v) => (v ? preview(v) : pick(null))}
           />
@@ -1057,6 +1163,9 @@ function App() {
               <h2>{modal}</h2>
               <Icon icon={X} title="Fechar" action={() => open("")} />
             </div>
+            {modal === "Experimentar exemplo" && (
+              <Gallery start={startSample} />
+            )}
             {modal === "Guitar Pro" && (
               <TabPicker song={song} close={() => open("")} />
             )}
@@ -1119,7 +1228,7 @@ function App() {
                     {s.title} · {clock(s.duration)}
                     {s === song && <Check />}
                   </button>
-                  {s.imported && (
+                  {s.imported && s !== savedStudy.current?.song && (
                     <Icon
                       icon={X}
                       title={"Remover " + s.title}

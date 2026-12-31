@@ -4,9 +4,9 @@
 
 **Objetivo** — Abrir uma gravação no celular, importar uma cifra ou partitura, corrigir o que o detector errou e retomar o estudo no dia seguinte. Manter o custo recorrente de infraestrutura em **R$ 0** com o repositório público, o endereço gratuito do Pages e processamento local.
 
-## Situação na branch version/7.1
+## Situação na branch version/7.2
 
-A [branch cumulativa](https://github.com/JonathanBenicio/entrenotas/tree/version/7.1) reúne as implementações de 2.0 a 7.1 a partir de `e8f311e`. A publicação do Pages continua na `main`. Cada linha da tabela de entregas aponta para a issue com a descrição e o relatório de testes. Os resultados com MP3 medem funcionamento e cobertura, sem referência musical anotada para avaliar exatidão.
+A [branch cumulativa](https://github.com/JonathanBenicio/entrenotas/tree/version/7.2) reúne as implementações de 2.0 a 7.2 a partir de `e8f311e`. A publicação do Pages continua na `main`. Cada linha da tabela de entregas aponta para a issue com a descrição e o relatório de testes. Os resultados com MP3 medem funcionamento e cobertura, sem referência musical anotada para avaliar exatidão.
 
 - **Validação física pendente** — A [issue #1](https://github.com/JonathanBenicio/entrenotas/issues/1) exige Android e iPhone reais. Chromium e WebKit com perfis móveis não suprem esse critério. O roteiro está em [Validação em aparelhos](VALIDACAO-MOVEL.md).
 - **Navegador** — Análise, biblioteca, referências, sincronização, revisões, teoria, mapa CAGED, professor por regras e cache offline. A separação neural requer importar pistas ou usar o servidor. WebLLM requer WebGPU e pesos na mesma origem.
@@ -24,7 +24,7 @@ A [branch cumulativa](https://github.com/JonathanBenicio/entrenotas/tree/version
 | Cifras, partitura e tablatura | Importação e edição no navegador | Mesmo editor, com digitalização adicional via Audiveris |
 | Professor | Regras locais, WebLLM em avaliação e OpenRouter opcional com chave do usuário | Regras, Ollama local ou OpenRouter opcional pela API |
 | Biblioteca | IndexedDB no dispositivo | IndexedDB na origem local e cache de modelos em volume Docker |
-| Sem conexão | Estudos baixados e regras locais após implementar a PWA. OpenRouter exige internet | Processamento local após baixar imagens e modelos. OpenRouter e buscas externas ficam indisponíveis |
+| Sem conexão | Estudos salvos e regras locais com o cache da PWA pronto. OpenRouter exige internet | Processamento local após baixar imagens e modelos. OpenRouter e buscas externas ficam indisponíveis |
 
 A biblioteca de `localhost` é independente da biblioteca de `github.io`. Exportar e importar estudos entre os modos com o mesmo esquema versionado, incluindo arquivo de áudio somente por escolha do usuário.
 
@@ -47,7 +47,7 @@ A biblioteca de `localhost` é independente da biblioteca de `github.io`. Export
 
 ### Professor musical e OpenRouter
 
-A primeira versão usa regras de teoria musical em ambos os modos. Na versão 6.2, o usuário poderá escolher o OpenRouter nos dois modos. A chave vem de uma fonte diferente em cada modo.
+As regras de teoria musical funcionam sem internet. O OpenRouter é opcional nos dois modos. A chave vem de uma fonte diferente em cada modo.
 
 #### GitHub Pages • Chave do próprio usuário
 
@@ -64,19 +64,28 @@ A configuração abaixo pertence exclusivamente à API local.
 
 ```dotenv
 AI_PROVIDER=rules
-OPENROUTER_MODEL=openrouter/free
 OPENROUTER_API_KEY=
 ```
 
 - **Regras** — `AI_PROVIDER=rules` como padrão. Explicar graus, intervalos, tensões e movimentos de vozes sem conta.
 - **Ollama** — `AI_PROVIDER=ollama` com perfil `llm`. Executar o modelo no computador do usuário.
-- **OpenRouter local** — Com `AI_PROVIDER=openrouter`, a SPA chama `POST /api/tutor`. Apenas o FastAPI lê `OPENROUTER_API_KEY` e autentica a solicitação externa. A chave do servidor jamais é devolvida ao navegador.
+- **OpenRouter local** — Com `AI_PROVIDER=openrouter`, a SPA chama `POST /api/tutor`. Apenas o FastAPI lê `OPENROUTER_API_KEY` ou, na ausência dela, `openrouterkey` e autentica a solicitação externa. A chave do servidor jamais é devolvida ao navegador.
 
 #### Regras comuns aos dois modos
 
-- **Custo** — Usar apenas o roteador gratuito [openrouter/free](https://openrouter.ai/openrouter/free) nesta etapa. Não habilitar troca automática para modelos pagos. A disponibilidade e os [limites do serviço](https://openrouter.ai/docs/api/reference/limits) podem mudar.
+- **Custo** — O padrão é [openrouter/free](https://openrouter.ai/openrouter/free). A 7.2 permite selecionar também Gemma 4 26B ou Nemotron 3.5 Super VL nas rotas `:free`. Não habilitar troca automática para modelos pagos. A disponibilidade e os [limites do serviço](https://openrouter.ai/docs/api/reference/limits) podem mudar.
 - **Privacidade** — Indicar que a resposta usa um provedor externo e mostrar o trecho de contexto antes do envio. Enviar apenas a pergunta e dados musicais selecionados, como tonalidade e acordes. Excluir arquivos, gravações, letras, nomes de arquivos e histórico da biblioteca. Não registrar chaves nem conteúdo das perguntas em logs.
 - **Aceite** — Simular chave ausente, erro de autenticação, limite de requisições e tempo esgotado. Em todos os casos, oferecer resposta por regras, sem cobranças ou troca silenciosa de provedor. Testar também o modo offline e o bloqueio por CORS. No modo local, verificar que a chave do servidor não aparece nas respostas da API.
+
+### 7.2 • Galeria de exemplos e professor musical
+
+Acesse **Exemplos** para abrir um estudo temporário ou baixar o material. O exercício Duas formas compara as tríades de Dó maior e Lá menor. A galeria organiza a prática em três grupos.
+
+- **Importar** — WAV, MIDI, ChordPro, MusicXML, MXL e Guitar Pro 5. A demonstração de digitalização apresenta o resultado já convertido.
+- **Praticar** — Instrumentos, repetição A–B, sincronização, revisão, mixagem, círculo das quintas, CAGED e professor. Reiniciar gera um novo exemplo. Retomar estudo recupera a música pausada na posição anterior.
+- **Organizar** — Biblioteca, filtro, identificação, modo offline e orientação para as aulas. Serviços externos têm demonstrações identificadas, sem envio automático.
+
+O professor solicita até 1.536 tokens ao OpenRouter com raciocínio desativado. Para respostas vazias ou interrompidas pelo limite, repete o mesmo pedido uma vez dentro do prazo total de 50 s. A prévia avisa que pode haver duas consultas. A interface exibe modelo, duração e Markdown limitado a texto formatado. Sem HTML ativo, imagens ou links clicáveis. Erros de acesso, cota, modelo e tempo mantêm a explicação por regras disponível.
 
 ## Sequência de entregas
 
@@ -105,7 +114,7 @@ A versão 1.0 é a base histórica. As versões seguintes têm branches própria
 | [6.2](https://github.com/JonathanBenicio/entrenotas/issues/18) • Professor com IA local e OpenRouter | Avaliar modelos no navegador e Ollama no computador. Permitir chave própria no Pages e chave do servidor no modo local | Comparar as explicações com as regras e testar a indisponibilidade dos provedores. | R$ 0* |
 | [7.0](https://github.com/JonathanBenicio/entrenotas/issues/19) • PWA instalável e offline | Instalar a SPA e abrir estudos salvos sem rede | Após o primeiro carregamento, testar modo avião, atualização do modelo e limpeza de cache sem apagar estudos. | R$ 0 |
 | [7.1](https://github.com/JonathanBenicio/entrenotas/issues/20) • Área de estudo e guias | Player, abas Notas, Cifra, Partitura e Tablatura, ferramentas agrupadas, sequência e atalhos de teoria. | Alternar análise e guia lateral ou inferior no celular. Ouvir, visualizar e praticar C → Am sem perder a posição da música. | R$ 0 |
-| [7.2](https://github.com/JonathanBenicio/entrenotas/issues/21) • Galeria de exemplos prontos (planejada) | Oferecer um exemplo por funcionalidade, inclusive áudio, MIDI, cifra, MusicXML/MXL, Guitar Pro, digitalização, mixagem, análise e professor. | Abrir ou baixar arquivos didáticos, seguir exercícios com resultado esperado, reiniciar e voltar ao estudo. Incluir demonstrações sem chave para integrações opcionais. | R$ 0 |
+| [7.2](https://github.com/JonathanBenicio/entrenotas/issues/21) • Exemplos e OpenRouter | Galeria de estudos com arquivos para download, escolha de modelos gratuitos, Markdown, duração, tratamento de falhas e chave alternativa no servidor. | Reiniciar exemplos e retomar o estudo. Conferir prévia, resposta completa, nova tentativa limitada, cancelamento e regras locais nos dois modos. | R$ 0* |
 
 \* O orçamento considera hardware próprio já disponível e exclui energia, internet e compra de equipamentos. Nenhum serviço pago é necessário para executar o plano. A integração automática com o Cifra Club fica fora da estimativa até haver uma opção confirmada.
 
@@ -136,7 +145,7 @@ Os preços em dólares são referências para comparar alternativas. Conferir os
 | TensorFlow.js | Gratuito | Executar modelos no navegador. |
 | Dexie.js | Gratuito | Organizar a biblioteca em IndexedDB. |
 | Python + FastAPI | Gratuito em hardware próprio | Executar o servidor local. |
-| OpenRouter | Opcional, com limites | Usar `openrouter/free` nos dois modos e oferecer regras quando a cota acabar. |
+| OpenRouter | Opcional, com limites | Usar rotas gratuitas nos dois modos e oferecer regras quando a cota acabar. |
 
 ### Funcionalidades sem assinatura
 

@@ -1,3 +1,4 @@
+import Markdown from "react-markdown";
 import { checkCommon } from "./tutor-check";
 import { questions } from "./teacher";
 import React, { useState, useRef, useEffect } from "react";
@@ -5,10 +6,28 @@ import { pitchNames, pcs } from "./relations";
 import { names } from "./music";
 const endpoint = "https://openrouter.ai/api/v1/chat/completions";
 const fallback = "IA indisponível. A explicação por regras continua acima.";
+const models = [
+  "openrouter/free",
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+];
+const errors = {
+  401: "Chave inválida ou expirada.",
+  403: "Acesso negado. Confira as permissões.",
+  402: "Cota indisponível. Confira sua conta.",
+  404: "Modelo indisponível. Escolha outro modelo gratuito.",
+  429: "Limite de consultas atingido. Aguarde e tente novamente.",
+  502: "O provedor não conseguiu gerar a resposta. Tente outro modelo.",
+  503: "Serviço indisponível. Tente mais tarde.",
+  504: "O tempo de resposta esgotou.",
+  incomplete: "Resposta incompleta após duas tentativas.",
+};
 export function AI({ question, answer, tonic, note, event, previous }) {
   const [provider, set] = useState("rules"),
     [remote, allow] = useState(null),
     [level, change] = useState("iniciante");
+  const [modelId, selectModel] = useState(models[0]),
+    [meta, setMeta] = useState("");
   const [connected, connect] = useState(false),
     [preview, show] = useState(null),
     [result, reply] = useState(""),
@@ -38,7 +57,7 @@ export function AI({ question, answer, tonic, note, event, previous }) {
           .map((n) => names[n])
       : null;
   const context = [
-    "Explique em português para nível " +
+    "Responda em até 120 palavras. Explique em português para nível " +
       level +
       ". Use só os fatos fornecidos, sinalize incertezas e não escreva trechos de músicas.",
     question,
@@ -79,6 +98,8 @@ export function AI({ question, answer, tonic, note, event, previous }) {
   }
   async function send() {
     if (!preview || busy) return;
+    const started = performance.now();
+    setMeta("");
     const c = (request.current = new AbortController());
     const timer = setTimeout(
       () => c.abort(),
@@ -126,26 +147,77 @@ export function AI({ question, answer, tonic, note, event, previous }) {
       } else {
         if (!__LOCAL__ && (!key.current || provider !== "openrouter"))
           throw Error();
-        const res = await fetch(__LOCAL__ ? "/api/tutor" : endpoint, {
-          method: "POST",
-          signal: c.signal,
-          redirect: "error",
-          cache: "no-store",
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-          headers: {
-            "Content-Type": "application/json",
-            ...(__LOCAL__ ? {} : { Authorization: "Bearer " + key.current }),
-          },
-          body: JSON.stringify(
-            __LOCAL__
-              ? { provider, context: preview.context }
-              : { model: "openrouter/free", messages, max_tokens: 300 },
-          ),
-        });
-        if (!res.ok) throw Error();
-        const data = await res.json();
-        text = __LOCAL__ ? data.answer : data.choices[0].message.content;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const res = await fetch(__LOCAL__ ? "/api/tutor" : endpoint, {
+            method: "POST",
+            signal: c.signal,
+            redirect: "error",
+            cache: "no-store",
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            headers: {
+              "Content-Type": "application/json",
+              ...(__LOCAL__ ? {} : { Authorization: "Bearer " + key.current }),
+            },
+            body: JSON.stringify(
+              __LOCAL__
+                ? {
+                    provider,
+                    context: preview.context,
+                    ...(provider === "openrouter" ? { model: modelId } : {}),
+                  }
+                : {
+                    model: modelId,
+                    messages,
+                    max_tokens: 1536,
+                    reasoning: { enabled: false },
+                  },
+            ),
+          });
+          const data = await res.json().catch(() => null);
+          if (c.signal.aborted) throw Error();
+          const incomplete =
+            __LOCAL__ && res.status === 502 && data?.detail === "incomplete";
+          if (!res.ok && !incomplete) throw new Error(String(res.status));
+          const choice = data?.choices?.[0];
+          text = __LOCAL__ ? data?.answer : choice?.message?.content;
+          if (["error", "content_filter"].includes(choice?.finish_reason))
+            throw Error();
+          if (
+            provider === "openrouter" &&
+            (choice?.finish_reason === "length" ||
+              typeof text !== "string" ||
+              !text.trim())
+          ) {
+            if (attempt) throw new Error("incomplete");
+            if (__LOCAL__)
+              await new Promise((resolve) => setTimeout(resolve, 2100));
+            if (c.signal.aborted) throw Error();
+            continue;
+          }
+          if (
+            request.current === c &&
+            !c.signal.aborted &&
+            typeof text === "string" &&
+            !(key.current && text.includes(key.current))
+          ) {
+            const name =
+              typeof data?.model === "string" &&
+              !(key.current && data.model.includes(key.current))
+                ? data.model.slice(0, 128)
+                : provider === "openrouter"
+                  ? modelId
+                  : label;
+            setMeta(
+              name +
+                " · " +
+                ((performance.now() - started) / 1000).toFixed(1) +
+                " s" +
+                (attempt ? " · 2 tentativas" : ""),
+            );
+          }
+          break;
+        }
       }
       if (
         typeof text !== "string" ||
@@ -157,12 +229,17 @@ export function AI({ question, answer, tonic, note, event, previous }) {
       if (request.current === c)
         reply(
           checkCommon(text, preview.expected)
-            ? text.slice(0, 4000)
+            ? text
             : "As notas da resposta não foram confirmadas. Regra do trecho selecionado · " +
                 preview.rule,
         );
-    } catch {
-      if (request.current === c) reply(fallback);
+    } catch (error) {
+      const detail = c.signal.aborted
+        ? errors[504]
+        : Object.prototype.hasOwnProperty.call(errors, error.message)
+          ? errors[error.message]
+          : "Confira a conexão e tente novamente.";
+      if (request.current === c) reply(fallback + " " + detail);
     } finally {
       clearTimeout(timer);
       if (request.current === c) {
@@ -217,13 +294,35 @@ export function AI({ question, answer, tonic, note, event, previous }) {
         </p>
       )}
       {provider === "openrouter" && (
-        <p>
-          O OpenRouter e o provedor selecionado por ele recebem o texto da
-          prévia. Cada envio consome a cota de openrouter/free.{" "}
-          {__LOCAL__
-            ? "A chave fica no servidor."
-            : "Use uma chave exclusiva e revogável. Ela fica acessível ao código da aba até desconectar ou recarregar."}
-        </p>
+        <>
+          <div className="chartOptions">
+            <label>
+              Modelo gratuito
+              <select
+                disabled={busy}
+                value={modelId}
+                onChange={(e) => {
+                  selectModel(e.target.value);
+                  show(null);
+                }}
+              >
+                {models.map((id) => (
+                  <option key={id} value={id}>
+                    {id === models[0] ? "Automático · openrouter/free" : id}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p>
+            O OpenRouter e o provedor selecionado por ele recebem o texto da
+            prévia. Uma resposta vazia ou cortada gera uma nova tentativa. Cada
+            envio pode consumir até duas consultas da cota gratuita.{" "}
+            {__LOCAL__
+              ? "A chave fica no servidor."
+              : "Use uma chave exclusiva e revogável. Ela fica acessível ao código da aba até desconectar ou recarregar."}
+          </p>
+        </>
       )}
       {!__LOCAL__ && provider === "openrouter" && !connected && (
         <div className="chartOptions">
@@ -298,7 +397,28 @@ export function AI({ question, answer, tonic, note, event, previous }) {
                 Confira a interpretação da IA com a regra da prévia. O modelo
                 pode cometer erros.
               </small>
-              <p role="status">{result}</p>
+              {meta && <p className="aiMeta">{meta}</p>}
+              <div role="status" className="aiReply">
+                <Markdown
+                  allowedElements={[
+                    "p",
+                    "strong",
+                    "em",
+                    "ul",
+                    "ol",
+                    "li",
+                    "code",
+                    "pre",
+                    "blockquote",
+                    "br",
+                    "h3",
+                    "h4",
+                  ]}
+                  unwrapDisallowed
+                >
+                  {result}
+                </Markdown>
+              </div>
             </>
           )}
         </>

@@ -36,57 +36,61 @@ export function validateTabs(tabs) {
     throw Error();
   return tabs;
 }
+export async function readTabs(file) {
+  if (file.size > 5 * 1024 * 1024) throw Error();
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (
+    !/FICHIER GUITAR PRO v[345]\./.test(
+      new TextDecoder().decode(bytes.slice(0, 32)),
+    )
+  )
+    throw Error();
+
+  const { importer } = await import("@coderline/alphatab/core");
+  const score = importer.ScoreLoader.loadScoreFromBytes(bytes);
+  const tracks = score.tracks.flatMap((track) =>
+    track.staves
+      .filter((s) => s.tuning?.length && !s.isPercussion)
+      .map((staff) => {
+        const tuning = staff.tuning;
+        const bars = staff.bars.map((bar) => {
+          const times = new Map();
+          for (const voice of bar.voices)
+            for (const beat of voice.beats) {
+              const tick = beat.displayStart;
+              if (!times.has(tick))
+                times.set(
+                  tick,
+                  tuning.map(() => null),
+                );
+              for (const n of beat.notes)
+                if (n.string > 0)
+                  times.get(tick)[tuning.length - n.string] = {
+                    fret: n.fret,
+                    pitch: n.realValue,
+                  };
+            }
+          return [...times.entries()]
+            .sort(([a], [b]) => a - b)
+            .map(([, notes]) => notes);
+        });
+        return {
+          name: track.name || "Cordas",
+          capo: staff.capo,
+          tuning,
+          bars,
+        };
+      }),
+  );
+  return validateTabs(tracks);
+}
 export function TabPicker({ song, close }) {
   const [status, set] = useState("");
   async function upload(file) {
     if (!file) return;
     try {
-      if (file.size > 5 * 1024 * 1024) throw Error();
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      if (
-        !/FICHIER GUITAR PRO v[345]\./.test(
-          new TextDecoder().decode(bytes.slice(0, 32)),
-        )
-      )
-        throw Error();
       set("Lendo tablatura…");
-      const { importer } = await import("@coderline/alphatab/core");
-      const score = importer.ScoreLoader.loadScoreFromBytes(bytes);
-      const tracks = score.tracks.flatMap((track) =>
-        track.staves
-          .filter((s) => s.tuning?.length && !s.isPercussion)
-          .map((staff) => {
-            const tuning = staff.tuning;
-            const bars = staff.bars.map((bar) => {
-              const times = new Map();
-              for (const voice of bar.voices)
-                for (const beat of voice.beats) {
-                  const tick = beat.displayStart;
-                  if (!times.has(tick))
-                    times.set(
-                      tick,
-                      tuning.map(() => null),
-                    );
-                  for (const n of beat.notes)
-                    if (n.string > 0)
-                      times.get(tick)[tuning.length - n.string] = {
-                        fret: n.fret,
-                        pitch: n.realValue,
-                      };
-                }
-              return [...times.entries()]
-                .sort(([a], [b]) => a - b)
-                .map(([, notes]) => notes);
-            });
-            return {
-              name: track.name || "Cordas",
-              capo: staff.capo,
-              tuning,
-              bars,
-            };
-          }),
-      );
-      song.tabs = validateTabs(tracks);
+      song.tabs = await readTabs(file);
       close();
     } catch {
       set("Escolha um arquivo GP3, GP4 ou GP5 com parte de cordas, até 5 MB.");
