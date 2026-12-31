@@ -99,7 +99,14 @@ A implementação da 7.3 parte de `400c864` na `version/7.2`. A prioridade é co
 
 **Validação** — Conferir as 48 combinações de fundamental e qualidade. Testar a interface em 320, 390, 768 e 1366 px, com teclado, toque, zoom e foco visível. Repetir os testes de reprodução, análise e mixagem com os dois MP3 de referência. Manter o fluxo disponível no Pages, offline com o cache pronto e no modo local, sem exigir IA.
 
-**Testes da 7.3** — `npm test` cobre as 48 tríades, inversões, análise, guia e atalhos. `node gallery.test.mjs` confere os exemplos e a persistência de solo e volume ao recolher a mesa. Na rota `/entrenotas/`, o guia e os atalhos passaram no Chromium. O teste de PWA confirmou o uso offline e a atualização do cache preservando a biblioteca. Dois MP3 sintéticos de 15 e 20 segundos passaram em análise, reprodução por camada, solo, volume e retorno ao original. A validação com os dois MP3 de referência e em aparelhos físicos continua pendente.
+**Testes da 7.3** — `npm test` cobre as 48 tríades, inversões, análise, guia e atalhos. `node gallery.test.mjs` confere os exemplos e a persistência de solo e volume ao recolher a mesa. Na rota `/entrenotas/`, o guia e os atalhos passaram no Chromium. O teste de PWA confirmou o uso offline e a atualização do cache preservando a biblioteca. Dois MP3 sintéticos de 15 e 20 segundos passaram em análise, reprodução por camada, solo, volume e retorno ao original. Os dois MP3 de referência também passaram em cancelamento e reimportação, análise, reprodução nas quatro camadas, alternância entre notas e acordes e controles da mesa.
+
+| Referência | Duração | Tempo de análise | Trechos com notas simultâneas |
+|---|---:|---:|---:|
+| MP3 01 | 88,76 s | 9,08 s | 78,29 s |
+| MP3 03 | 211,77 s | 18,08 s | 168,68 s |
+
+Medições de `test-audio.mjs` no Chromium com perfil Pixel 5, usando o pacote da 7.3 servido em `/entrenotas/`. A cobertura indica quanto tempo o detector marcou como polifônico. A precisão musical exige referência anotada. A validação em Android e iPhone físicos segue na [issue #1](https://github.com/JonathanBenicio/entrenotas/issues/1).
 
 #### Apoio dos plugins do chat
 
