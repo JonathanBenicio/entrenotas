@@ -14,6 +14,9 @@ app.include_router(identification)
 engine = os.getenv("ENGINE")
 from engines import router as engines, installed
 app.include_router(engines)
+from tutor import router as teacher
+if not engine:
+    app.include_router(teacher)
 
 @app.get("/api/health")
 async def health():

@@ -7,7 +7,7 @@ services:
       api:
         condition: service_healthy
   api:
-    environment: { ACOUSTID_KEY: "${ACOUSTID_KEY:-}", NO_PROXY: "localhost,127.0.0.1,audio,omr,llm", no_proxy: "localhost,127.0.0.1,audio,omr,llm" }
+    environment: { AI_PROVIDER: "${AI_PROVIDER:-rules}", OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}", OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen2.5:0.5b}", ACOUSTID_KEY: "${ACOUSTID_KEY:-}", NO_PROXY: "localhost,127.0.0.1,audio,omr,llm", no_proxy: "localhost,127.0.0.1,audio,omr,llm" }
     build: ./api
     healthcheck:
       test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health',timeout=2)"]

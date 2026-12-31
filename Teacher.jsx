@@ -1,3 +1,4 @@
+import { AI } from "./AI";
 import React, { useState } from "react";
 import { lesson, questions } from "./teacher";
 import { names } from "./music";
@@ -55,6 +56,14 @@ export function Teacher({ event, previous, tonic, sound, time }) {
             <strong>{questions[q]}</strong>
           </p>
           <p className="answer">{answer.text}</p>
+          <AI
+            question={questions[q]}
+            answer={answer}
+            note={note}
+            tonic={tonic}
+            event={event}
+            previous={previous}
+          />
           <div className="chartOptions">
             <button
               disabled={!event.notes.length}

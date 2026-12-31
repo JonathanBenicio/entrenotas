@@ -50,7 +50,7 @@ Use `npm run local` (ou `docker compose up --build`) e acesse http://127.0.0.1:5
 
 - A instalação básica usa CPU e não exige chaves. `GET /api/health` e `GET /api/capabilities` mostram a saúde e os recursos disponíveis.
 - Para testar a fila, envie `{"kind":"note-histogram","notes":[60,64,67]}` com POST para `/api/jobs`. Use GET ou DELETE em `/api/jobs/{id}` para consultar ou cancelar. Até duas tarefas executam em paralelo, oito podem estar ativas e ficam em memória os últimos 64 registros. Nenhum áudio é enviado automaticamente. Rode `docker compose exec api python -m unittest test_jobs`.
-- O perfil `audio` usa Demucs e o perfil `omr` é dedicado ao Audiveris. O perfil `llm` usa Ollama e só sinaliza disponibilidade com modelo instalado. O professor integra esses modelos na 6.2.
+- O perfil `audio` usa Demucs e o perfil `omr` é dedicado ao Audiveris. O perfil `llm` usa Ollama e só sinaliza disponibilidade com modelo instalado. O professor oferece esses modelos na versão 6.2.
 - Para iniciar um perfil, use por exemplo `docker compose --profile llm up --build`. Consulte o tamanho das imagens e do modelo escolhido antes de baixar. Ollama e modelos podem ocupar vários GB e exigir memória adicional. O Demucs baixa os pesos no primeiro pedido de separação.
 
 ## Minha biblioteca
@@ -109,3 +109,14 @@ Na avaliação com PyTorch 2.6 e ONNX opset 17, a conversão direta do HTDemucs 
 Em Linux x86-64, execute `docker compose --profile omr up --build`. A imagem instala Audiveris 5.11.0, com download de aproximadamente 78 MB e memória Java limitada a 2 GB. Em **Importar partitura**, abra **Digitalizar com Audiveris local**. Envie um PDF, PNG ou JPEG de partitura impressa. Confira as partes, os compassos e o MusicXML antes de associar. A validação estrutural não verifica a exatidão das notas. Use **Baixar MusicXML** para levar o resultado ao Pages. O motor aceita uma conversão por vez e um arquivo de saída de até 8 MB.
 
 Para desenvolvimento sem Docker, defina `ENGINE=omr` e `AUDIVERIS` com o caminho do executável e inicie o FastAPI na porta 8002. Use Vite local e execute `SCAN=/caminho/partitura.png LOCAL=http://127.0.0.1:5173 URL=http://127.0.0.1:4390/entrenotas/ node scan.test.mjs` com o build do Pages servido na segunda URL.
+
+## Professor com IA opcional
+
+O modo padrão usa as regras da aplicação. Abra **Professor musical → Configurações de IA** e escolha um nível. Ao preparar a prévia, o trecho fica fixo. Confira a pergunta, as notas e a regra antes de enviar. A IA pode errar. O professor por regras continua disponível mesmo que a solicitação falhe.
+
+- **Pages e OpenRouter** — Insira uma chave pessoal exclusiva e revogável. A chave fica somente em memória enquanto o professor está aberto. Desconecte para cancelar e descartar. Só o botão de envio faz a chamada direta ao serviço e somente com `openrouter/free`. O provedor externo recebe a prévia e a solicitação consome a cota da conta.
+- **Servidor e OpenRouter** — Defina `AI_PROVIDER=openrouter` e `OPENROUTER_API_KEY` no .env privado do Compose. Recrie a API ao mudar as variáveis. Nunca use prefixo VITE para segredos. A API escolhe o modelo gratuito.
+- **Servidor e Ollama** — Defina `AI_PROVIDER=ollama`, rode `docker compose --profile llm up -d --build` e depois `docker compose exec llm ollama pull qwen2.5:0.5b`. O modelo padrão ocupa cerca de 400 MB além da imagem. Para outro modelo instalado, ajuste `OLLAMA_MODEL`.
+- **WebLLM experimental** — Requer WebGPU com suporte a f16 e cerca de 1 GB de memória gráfica. Os pesos não são publicados. Na mesma origem da aplicação, disponibilize os arquivos do pacote `mlc-ai/Qwen2.5-0.5B-Instruct-q4f16_1-MLC` em `models/resolve/main/` e o binário compatível `v0_2_87/base/Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm` da biblioteca MLC em `models/model.wasm`. Em desenvolvimento use a pasta public. Os arquivos de modelos estão excluídos do Git e da imagem Docker. Sem esses arquivos, mantenha as regras ou escolha outro provedor. A execução local do modelo pode manter pesos em cache no aparelho.
+
+Para os testes use `node ai.test.mjs` no modo navegador e `python3 -m unittest test_tutor` em api. As requisições externas são simuladas e nenhuma chave real é necessária.
