@@ -19,9 +19,11 @@ export function stopSound() {
     master.connect(ctx.destination);
   }
 }
-export function play(notes, length = 2) {
+export function play(notes, length = 2, spacing) {
   notes.forEach((n, i) => {
-    const t = ctx.currentTime + Math.min(i * 0.022, 0.16);
+    const t =
+      ctx.currentTime +
+      (spacing == null ? Math.min(i * 0.022, 0.16) : i * spacing);
     for (const [h, p] of [
       [1, 1],
       [2, 0.3],

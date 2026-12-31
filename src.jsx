@@ -1,3 +1,27 @@
+import { Tool, ToolExamples, ActionCard } from "./Tool";
+import { Triads } from "./Triads.jsx";
+import {
+  toolExample,
+  Gallery,
+  SampleBar,
+  sampleSong,
+  formatExample,
+} from "./Gallery";
+import { Offline } from "./Offline.jsx";
+import Mixer from "./Mixer.jsx";
+import { Teacher } from "./Teacher.jsx";
+import { Frets } from "./Frets.jsx";
+import { Circle } from "./Circle.jsx";
+import { chordNotes, transpose } from "./charts";
+import { Correction } from "./Correction.jsx";
+import { corrected } from "./corrections";
+import { useSync, Range } from "./Sync.jsx";
+import { GuitarPro, TabPicker } from "./GuitarPro.jsx";
+import { Sheet, SheetPicker } from "./Sheet.jsx";
+import { Chart, ChartEditor } from "./Chart.jsx";
+import { BookOpen } from "lucide-react";
+import Library from "./Library.jsx";
+import { RuntimeStatus } from "./RuntimeStatus.jsx";
 import React, { useState as state, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -33,6 +57,8 @@ import {
 import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
 import "./style.css";
+import { Toolbar, StudyRail, Shortcuts } from "./Study";
+import { ListMusic, LibraryBig } from "lucide-react";
 import {
   names,
   sol,
@@ -127,6 +153,16 @@ function Select({ children, value, change, options }) {
     </label>
   );
 }
+function release(s) {
+  for (const track of Object.values(
+    s.layers || (s.audio ? { original: s.audio } : {}),
+  )) {
+    track.pause();
+    URL.revokeObjectURL(track.src);
+    track.removeAttribute("src");
+    track.load();
+  }
+}
 function App() {
   const [library, setLibrary] = state(studies),
     [song, setSong] = state(studies[0]),
@@ -140,7 +176,11 @@ function App() {
     [picked, pick] = state(null),
     [dots, setDots] = state(true),
     [large, expand] = state(false),
-    [tab, switchTab] = state("Cifras"),
+    [format, changeFormat] = state("Notas"),
+    [tools, setTools] = state(false),
+    [guide, setGuide] = state(false),
+    [range, setRange] = state(false),
+    [example, setExample] = state(false),
     [lesson, study] = state(0),
     [root, setRoot] = state(0),
     [quality, setQuality] = state(""),
@@ -150,10 +190,126 @@ function App() {
   const [view, setView] = state("Notas"),
     [layer, setLayer] = state("Original"),
     [progress, setProgress] = state(null);
+  const [sample, setSample] = state(null);
+  const savedStudy = useRef(null);
+  async function startSample(item) {
+    init(vol);
+    open("Analisando arquivo…");
+    setProgress({ stage: "Preparando exemplo", percent: 0 });
+    const controller = new AbortController();
+    job.current = controller;
+    try {
+      const study = await sampleSong(
+        item,
+        controller.signal,
+        (stage, percent) => setProgress({ stage, percent }),
+      );
+      if (controller.signal.aborted) {
+        release(study);
+        return;
+      }
+      if (!savedStudy.current)
+        savedStudy.current = {
+          song,
+          time,
+          format,
+          instrument,
+          view,
+          layer,
+          tools,
+          range,
+          speed,
+          loop,
+        };
+      if (sample) release(song);
+      addSong(study, item);
+      choose("Violão");
+      rate("1x");
+      repeat(false);
+      const tool = item[3];
+      if (tool === "range") setRange(true);
+      setTools(!!tool && !!toolExample(tool));
+      window.scrollTo(0, 0);
+    } catch {
+      if (!controller.signal.aborted) {
+        show("Falha na leitura");
+        message("Não foi possível preparar o exemplo. Tente novamente.");
+      }
+    } finally {
+      if (job.current === controller) job.current = null;
+    }
+  }
+  function resumeStudy() {
+    const old = savedStudy.current;
+    if (!old) return;
+    load(old.song);
+    setTime(old.time);
+    const track = old.song.layers?.[old.layer] || old.song.audio;
+    if (track) track.currentTime = old.time;
+    setLayer(old.layer);
+    choose(old.instrument);
+    changeFormat(old.format);
+    setView(old.view);
+    setTools(old.tools);
+    setRange(old.range);
+    rate(old.speed);
+    repeat(old.loop);
+    window.scrollTo(0, 0);
+  }
+  const tab = ["Tablatura", "Partitura"].includes(format) ? format : "Cifras";
+  const toolbox = useRef(null);
+  useEffect(() => {
+    const tool = sample?.item[3];
+    if (!tool) return;
+    const node =
+      tool === "sync"
+        ? document.querySelector(".chart details.sync")
+        : toolbox.current?.querySelector('[data-tool="' + tool + '"]');
+    if (node) node.open = true;
+  }, [sample]);
+  function reveal(id) {
+    setTools(true);
+    requestAnimationFrame(() => {
+      const panel = toolbox.current?.querySelector('[data-tool="' + id + '"]');
+      if (!panel) return;
+      panel.open = true;
+      panel.querySelector("summary").focus({ preventScroll: true });
+      panel.scrollIntoView({ block: "start" });
+    });
+  }
+  function playExample(chord, showGuitar = false) {
+    pause();
+    setExample(true);
+    if (showGuitar) {
+      choose("Violão");
+      changeFormat("Notas");
+      requestAnimationFrame(() =>
+        document.querySelector(".neck")?.scrollIntoView({ block: "center" }),
+      );
+    }
+    function hearChord(c) {
+      const demo = c === "Am" ? triad(9, "m") : triad(0, "");
+      pick(demo);
+      sound(demo.notes, 1.2);
+    }
+    hearChord(chord);
+    if (!chord) timer.current = setTimeout(() => hearChord("Am"), 1300);
+  }
+  function finishExample() {
+    if (example) {
+      pause();
+      pick(null);
+    }
+  }
   const job = useRef(null);
   const { duration, key, analysis } = song;
   const chords = analysis && view === "Acordes";
-  const events = chords ? analysis.chords : song.events;
+  const source = chords ? analysis.chords : song.events;
+  const changes = song.corrections?.[view];
+  const events = React.useMemo(
+    () => corrected(source, changes, duration),
+    [source, changes, duration],
+  );
   const audio = song.layers?.[layer] || song.audio;
   function changeLayer(value) {
     const next = song.layers[value];
@@ -163,13 +319,59 @@ function App() {
     setLayer(value);
   }
   const idx = Math.max(0, eventIndex(events, time));
+  const sync = useSync(song, time);
+  const requestedTime = useRef(null);
   const current = events[idx],
-    event = picked || current;
+    backing = current.manual ? current : sync.event || current,
+    event = picked || backing;
+  const previous =
+    sync.event && !picked && !current.manual
+      ? sync.index > 0
+        ? chordNotes(transpose(sync.symbols[sync.index - 1], song.chart.shift))
+        : []
+      : events[idx - 1]?.notes || [];
   const info = React.useMemo(
     () => describe(event.notes, key, event.label),
     [event, key],
   );
   const { sorted, d, symbol, title, why, role } = info;
+  const single = sorted.length === 1;
+  const reference =
+    single && picked && backing.notes.length > 1
+      ? describe(backing.notes, key, backing.label)
+      : null;
+  const fromChord =
+    reference?.sorted.length === 3 &&
+    !reference.symbol.includes(" ") &&
+    reference.sorted.includes(info.root);
+  const interval = single
+    ? intervals[(info.root - (fromChord ? reference.root : key) + 12) % 12]
+    : "";
+  const relation = single
+    ? interval +
+      (fromChord ? " de " + reference.symbol : " a partir de " + sol[key])
+    : "";
+  const estimated = analysis && !picked && !event.manual && !sync.event;
+  const eventTitle =
+    estimated && !sorted.length
+      ? chords
+        ? "Sem acorde definido"
+        : "Sem nota detectada"
+      : title;
+  const status =
+    event.manual === true
+      ? "Correção manual"
+      : estimated
+        ? sorted.length
+          ? "Estimativa"
+          : "Detecção inconclusiva"
+        : "";
+  const explanation =
+    single && fromChord
+      ? relation + ". " + why
+      : estimated && !sorted.length
+        ? "O detector não encontrou alturas suficientes. Pode haver som neste trecho."
+        : why;
   const tune = instrument === "Baixo" ? [43, 38, 33, 28] : tuning;
   const fretted =
     instrument === "Baixo"
@@ -197,6 +399,9 @@ function App() {
     play(notes, len);
   }
   function pause() {
+    if (example) pick(null);
+    setExample(false);
+    requestedTime.current = null;
     run(false);
     audio?.pause();
     stopSound();
@@ -204,6 +409,8 @@ function App() {
     last.current = -1;
   }
   function seek(t) {
+    if (example) pause();
+    if (running) requestedTime.current = t;
     pick(null);
     last.current = -1;
     stopSound();
@@ -212,6 +419,7 @@ function App() {
   }
   function toggle() {
     if (running) return pause();
+    if (example) pause();
     init(vol);
     pick(null);
     if (time >= duration - 0.01) seek(0);
@@ -235,15 +443,31 @@ function App() {
     message("");
     show(m);
   }
-  function load(s) {
+  function load(s, item = null) {
+    if (!item && sample) {
+      release(song);
+      savedStudy.current = null;
+    }
+    setSample(item ? { item, id: (sample?.id || 0) + 1 } : null);
+    setTools(false);
+    setRange(false);
+    changeFormat(
+      s.chart
+        ? "Cifra"
+        : s.sheet
+          ? "Partitura"
+          : s.tabs
+            ? "Tablatura"
+            : "Notas",
+    );
     pause();
     setLayer("Original");
     setView("Notas");
     setSong(s);
     pick(null);
-    setTime(0);
+    setTime(s.position || 0);
     show("");
-    if (s.audio) s.audio.currentTime = 0;
+    if (s.audio) s.audio.currentTime = s.position || 0;
   }
   useEffect(() => {
     if (!running) return;
@@ -261,6 +485,19 @@ function App() {
         ? audio.currentTime
         : t + ((now - then) * parseFloat(speed)) / 1000;
       then = now;
+      if (requestedTime.current != null) {
+        t = requestedTime.current;
+        requestedTime.current = null;
+      }
+      if (song.range?.b != null && (t >= song.range.b || audio?.ended)) {
+        t = song.range.a;
+        last.current = -1;
+        stopSound();
+        if (audio) {
+          audio.currentTime = t;
+          if (audio.paused) audio.play();
+        }
+      }
       if (t >= duration || audio?.ended) {
         t = 0;
         last.current = -1;
@@ -291,7 +528,8 @@ function App() {
   }, [running, speed, loop, song, vol, audio, events]);
   useEffect(() => {
     function keydown(e) {
-      if (e.key === "Escape") open("");
+      if (e.key === "Escape" && modal) open("");
+      if (e.key === "Escape" && guide) setGuide(false);
       if (!modal && e.code === "Space" && e.target === document.body) {
         e.preventDefault();
         toggle();
@@ -314,18 +552,11 @@ function App() {
         setProgress({ stage, percent }),
       );
       if (controller.signal.aborted) return;
-      if (s.analysis) {
-        s.layers = { Original: s.audio };
-        const names = ["Graves", "Percussão", "Harmônicos"];
-        s.analysis.parts.forEach((part, i) => {
-          const track = new Audio();
-          track.preload = "metadata";
-          track.src = URL.createObjectURL(part);
-          s.layers[names[i]] = track;
-        });
+      if (s.audio) {
+        s.file = f;
+        s.recording = true;
       }
-      setLibrary((l) => [s, ...l]);
-      load(s);
+      addSong(s);
     } catch (err) {
       if (controller.signal.aborted) return;
       console.error(err);
@@ -335,16 +566,31 @@ function App() {
       if (job.current === controller) job.current = null;
     }
   }
+  function addSong(s, item = null) {
+    if (s.analysis && s.audio) {
+      s.layers = { Original: s.audio };
+      const names = ["Graves", "Percussão", "Harmônicos"];
+      s.analysis.parts.forEach((part, i) => {
+        const track = new Audio();
+        track.preload = "metadata";
+        track.src = URL.createObjectURL(part);
+        s.layers[names[i]] = track;
+      });
+    }
+    if (item) {
+      load(s, item);
+      return;
+    }
+    const existing = library.find(
+      (item) => item === s || (s.id && item.id === s.id),
+    );
+    if (existing && existing !== s) removeSong(existing);
+    setLibrary((l) => [s, ...l.filter((item) => item !== existing)]);
+    load(s);
+  }
   function removeSong(s) {
     if (song === s) load(studies[0]);
-    for (const track of Object.values(
-      s.layers || (s.audio ? { original: s.audio } : {}),
-    )) {
-      track.pause();
-      URL.revokeObjectURL(track.src);
-      track.removeAttribute("src");
-      track.load();
-    }
+    release(s);
     setLibrary((items) => items.filter((item) => item !== s));
   }
   function demo() {
@@ -390,6 +636,14 @@ function App() {
             })}
           </nav>
           <div className="row">
+            <button
+              className="libraryBtn"
+              aria-label="Minha biblioteca"
+              onClick={() => open("Minha biblioteca")}
+            >
+              <LibraryBig size={19} />
+              <span>Biblioteca</span>
+            </button>
             <button className="primary" onClick={() => open("Importar música")}>
               <Upload size={17} />
               Importar música
@@ -404,6 +658,7 @@ function App() {
         </div>
       </header>
       <main className="wrap">
+        {__LOCAL__ && <RuntimeStatus />}
         <section className="player">
           <img src="./cover.svg" alt="" />
           <div className="meta">
@@ -501,17 +756,129 @@ function App() {
             />
           </div>
         </section>
+        {sample && (
+          <SampleBar
+            item={sample.item}
+            start={startSample}
+            exit={resumeStudy}
+            open={open}
+          />
+        )}
+        <Toolbar
+          format={format}
+          change={changeFormat}
+          open={open}
+          tools={tools}
+          toggleTools={() => setTools(!tools)}
+          range={range}
+          toggleRange={() => setRange(!range)}
+          openGuide={() => setGuide(true)}
+          tryFormat={() => startSample(formatExample(format))}
+        />
+        <div hidden={!range}>
+          <Range song={song} time={time} seek={seek} />
+        </div>
+        <div
+          key={sample?.id || 0}
+          className="toolPanel"
+          ref={toolbox}
+          hidden={!tools}
+        >
+          <div className="row">
+            <button className="link" onClick={() => open("Ajuda")}>
+              Ajuda
+            </button>
+            <button className="link" onClick={() => open("Minha biblioteca")}>
+              Pesquisar música
+            </button>
+          </div>
+          <ToolExamples.Provider value={(id) => startSample(toolExample(id))}>
+            {song.audio && song.layers ? (
+              <Mixer
+                key={song.audio.src}
+                song={song}
+                layer={layer}
+                changeLayer={changeLayer}
+                volume={vol}
+                pause={pause}
+              />
+            ) : (
+              <Tool id="mixer" />
+            )}
+            {running ? (
+              <ActionCard
+                id="review"
+                action="Pausar e revisar"
+                run={() => {
+                  pause();
+                  reveal("review");
+                }}
+              />
+            ) : (
+              <Correction
+                key={[song.title, view, idx, current.manual, current.time].join(
+                  ":",
+                )}
+                current={current}
+                source={source}
+                changes={changes}
+                index={idx}
+                detected={!!analysis}
+                apply={(next, t) => {
+                  corrected(source, next, duration);
+                  setSong({
+                    ...song,
+                    corrections: { ...song.corrections, [view]: next },
+                  });
+                  seek(t);
+                }}
+              />
+            )}
+            <Teacher
+              initialQuestion={sample?.item[3] === "teacher" ? 3 : 0}
+              key={song.title + "-lesson"}
+              tonic={key}
+              event={event}
+              previous={previous}
+              time={time}
+              sound={sound}
+            />
+            <Circle
+              key={song.title}
+              tonic={key}
+              event={event}
+              previous={previous}
+              sound={sound}
+            />
+            <Triads
+              key={song.title + "-triads"}
+              event={event}
+              guided={sample?.item[3] === "triads"}
+              resume={resumeStudy}
+              hear={(notes, spread) => {
+                pause();
+                init(vol);
+                play(notes, 1.35, spread);
+              }}
+            />
+            <Frets key={song.title + key} tonic={key} sound={sound} />
+          </ToolExamples.Provider>
+        </div>
         {analysis && (
           <section className="trackSettings">
-            <div className="row">
-              <Headphones size={18} />
-              Ouvir{" "}
-              <Select
-                options={Object.keys(song.layers)}
-                value={layer}
-                change={changeLayer}
-              />
-            </div>
+            {song.layers ? (
+              <div className="row">
+                <Headphones size={18} />
+                Ouvir{" "}
+                <Select
+                  options={Object.keys(song.layers)}
+                  value={layer}
+                  change={changeLayer}
+                />
+              </div>
+            ) : (
+              <span>Sem áudio · Reprodução sintetizada</span>
+            )}
             <div className="row">
               Visualizar{" "}
               <Select
@@ -531,251 +898,306 @@ function App() {
             </small>
           </section>
         )}
-        <div className="layout">
-          <div className="left">
-            <section>
-              <div className="heading">
-                <h2>
-                  <Activity />
-                  Fluxo de notas
-                </h2>
-                <div className="legend">
-                  <span>Em execução</span>
-                  <span>Na escala</span>
-                  <span>Fora da escala</span>
+        {format === "Tablatura" && song.tabs && (
+          <GuitarPro
+            key={
+              (sample?.id || 0) +
+              song.tabs.map((t) => t.name + t.bars.length).join()
+            }
+            tabs={song.tabs}
+            preview={preview}
+          />
+        )}
+        {format === "Partitura" && song.sheet && (
+          <Sheet
+            key={song.title + song.sheet.length + (sample?.id || 0)}
+            song={song}
+            time={time}
+            seek={seek}
+          />
+        )}
+        {format === "Cifra" && song.chart && (
+          <Chart
+            sync={sync}
+            time={time}
+            seek={seek}
+            key={song.title + song.chart.text + (sample?.id || 0)}
+            song={song}
+            preview={(v) => (v ? preview(v) : pick(null))}
+          />
+        )}
+        <div className="workspace">
+          <div className="stage">
+            {example && (
+              <div className="row exampleBanner">
+                Exemplo C → Am
+                <button className="link" onClick={finishExample}>
+                  Voltar ao estudo
+                </button>
+              </div>
+            )}
+            <div className="left">
+              <section>
+                <div className="heading">
+                  <h2>
+                    <Activity />
+                    Fluxo de notas
+                  </h2>
+                  <div className="legend">
+                    <span>Em execução</span>
+                    <span>Na escala</span>
+                    <span>Fora da escala</span>
+                  </div>
                 </div>
-              </div>
-              <div className="notes">
-                {names.map((n, i) => (
-                  <button
-                    key={n}
-                    onClick={() => preview({ notes: [60 + i] })}
-                    className={
-                      sorted.includes(i) ? "active" : inScale(i) ? "scale" : ""
-                    }
-                  >
-                    {n}
-                    <small>{sol[i]}</small>
-                  </button>
-                ))}
-              </div>
-            </section>
-            <section className={large ? "large" : ""}>
-              <div className="heading">
-                <h2>
-                  {instrument === "Piano" ? <Piano /> : <Guitar />}
-                  <Select
-                    value={instrument}
-                    change={choose}
-                    options={["Violão", "Guitarra", "Baixo", "Piano"]}
-                  />
-                </h2>
-                <div className="row">
-                  <button
-                    className="toggle"
-                    aria-pressed={dots}
-                    onClick={() => setDots(!dots)}
-                  >
-                    <b />
-                    Mostrar escala
-                  </button>
-                  <Icon
-                    icon={large ? Minimize2 : Maximize2}
-                    title={large ? "Reduzir" : "Ampliar"}
-                    action={() => expand(!large)}
-                  />
-                </div>
-              </div>
-              {instrument === "Piano" ? (
-                <div className="piano">
-                  {Array.from({ length: 36 }, (_, i) => i + 36).map((n) => (
+                <div className="notes">
+                  {names.map((n, i) => (
                     <button
                       key={n}
+                      onClick={() => preview({ notes: [60 + i] })}
                       className={
-                        (names[n % 12].length > 1 ? "black " : "") +
-                        (event.notes.some(
-                          (v) =>
-                            v === n ||
-                            ((v < 36 || v > 71) && n === 48 + (v % 12)),
-                        )
+                        sorted.includes(i)
                           ? "active"
-                          : dots && inScale(n)
-                            ? "hint"
-                            : "")
+                          : inScale(i)
+                            ? "scale"
+                            : ""
                       }
-                      onClick={() => preview({ notes: [n] })}
                     >
-                      {names[n % 12]}
+                      {n}
+                      <small>{sol[i]}</small>
                     </button>
                   ))}
                 </div>
-              ) : (
-                <div className="scroll">
-                  <div className="neck">
-                    {tune.map((n, i) => (
-                      <div
-                        className="string"
-                        key={n}
-                        style={{ "--weight": 1 + i * 0.55 + "px" }}
-                      >
-                        <button className="open" onClick={() => press(i, 0)}>
-                          {names[n % 12]}
-                          <strong className={shape[i] === 0 ? "ring" : ""}>
-                            {shape[i] < 0 ? "×" : ""}
-                          </strong>
-                        </button>
-                        {Array.from({ length: 12 }, (_, j) => (
-                          <button
-                            title={sol[(n + j + 1) % 12] + " · casa " + (j + 1)}
-                            key={j}
-                            onClick={() => press(i, j + 1)}
-                          >
-                            {shape[i] === j + 1 ? (
-                              <b>{names[(n + j + 1) % 12]}</b>
-                            ) : dots && inScale(n + j + 1) ? (
-                              <u />
-                            ) : null}
-                          </button>
-                        ))}
-                      </div>
-                    ))}
-                    <div className="numbers">
-                      {names.map((_, i) => (
-                        <span key={i}>{i + 1}</span>
-                      ))}
-                    </div>
+              </section>
+              <section className={large ? "large" : ""}>
+                <div className="heading">
+                  <h2>
+                    {instrument === "Piano" ? <Piano /> : <Guitar />}
+                    <Select
+                      value={instrument}
+                      change={choose}
+                      options={["Violão", "Guitarra", "Baixo", "Piano"]}
+                    />
+                  </h2>
+                  <div className="row">
+                    <button
+                      className="toggle"
+                      aria-pressed={dots}
+                      onClick={() => setDots(!dots)}
+                    >
+                      <b />
+                      Mostrar escala
+                    </button>
+                    <Icon
+                      icon={large ? Minimize2 : Maximize2}
+                      title={large ? "Reduzir" : "Ampliar"}
+                      action={() => expand(!large)}
+                    />
                   </div>
                 </div>
-              )}
-              {instrument !== "Piano" && (
-                <div className="legend guitar">
-                  <span>Pressionada</span>
-                  <span>Solta</span>
-                  <span>Não tocar</span>
-                  {dots && <span>Na escala</span>}
-                </div>
-              )}
-              {shape.filter((f) => f >= 0).length < fretted.length &&
-                instrument !== "Piano" && (
-                  <small>Posição parcial para esta afinação.</small>
+                {instrument === "Piano" ? (
+                  <div className="piano">
+                    {Array.from({ length: 36 }, (_, i) => i + 36).map((n) => (
+                      <button
+                        key={n}
+                        className={
+                          (names[n % 12].length > 1 ? "black " : "") +
+                          (event.notes.some(
+                            (v) =>
+                              v === n ||
+                              ((v < 36 || v > 71) && n === 48 + (v % 12)),
+                          )
+                            ? "active"
+                            : dots && inScale(n)
+                              ? "hint"
+                              : "")
+                        }
+                        onClick={() => preview({ notes: [n] })}
+                      >
+                        {names[n % 12]}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="scroll">
+                    <div className="neck">
+                      {tune.map((n, i) => (
+                        <div
+                          className="string"
+                          key={n}
+                          style={{ "--weight": 1 + i * 0.55 + "px" }}
+                        >
+                          <button className="open" onClick={() => press(i, 0)}>
+                            {names[n % 12]}
+                            <strong className={shape[i] === 0 ? "ring" : ""}>
+                              {shape[i] < 0 ? "×" : ""}
+                            </strong>
+                          </button>
+                          {Array.from({ length: 12 }, (_, j) => (
+                            <button
+                              title={
+                                sol[(n + j + 1) % 12] + " · casa " + (j + 1)
+                              }
+                              key={j}
+                              onClick={() => press(i, j + 1)}
+                            >
+                              {shape[i] === j + 1 ? (
+                                <b>{names[(n + j + 1) % 12]}</b>
+                              ) : dots && inScale(n + j + 1) ? (
+                                <u />
+                              ) : null}
+                            </button>
+                          ))}
+                        </div>
+                      ))}
+                      <div className="numbers">
+                        {names.map((_, i) => (
+                          <span key={i}>{i + 1}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 )}
+                {instrument !== "Piano" && (
+                  <div className="legend guitar">
+                    <span>Pressionada</span>
+                    <span>Solta</span>
+                    <span>Não tocar</span>
+                    {dots && <span>Na escala</span>}
+                  </div>
+                )}
+                {shape.filter((f) => f >= 0).length < fretted.length &&
+                  instrument !== "Piano" && (
+                    <small>Posição parcial para esta afinação.</small>
+                  )}
+              </section>
+            </div>
+            <section className="timeline">
+              <div className="heading">
+                <h2>
+                  <ListMusic />
+                  {format === "Notas"
+                    ? analysis && !chords
+                      ? "Sequência de notas"
+                      : "Sequência de acordes"
+                    : format}
+                </h2>{" "}
+                <div className="row">
+                  <Icon
+                    icon={ChevronLeft}
+                    title="Voltar trecho"
+                    action={() => go(Math.max(0, idx - 8))}
+                  />
+                  <Icon
+                    icon={ChevronRight}
+                    title="Avançar trecho"
+                    action={() => go(Math.min(events.length - 1, idx + 8))}
+                  />
+                </div>
+              </div>
+              <div className="sequence">
+                {events.slice(start, start + 8).map((e, i) => (
+                  <button
+                    key={i}
+                    onClick={() => go(i + start)}
+                    className={idx === i + start ? "now" : ""}
+                  >
+                    <small>{clock(e.time)}</small>
+                    {tab === "Cifras" ? (
+                      describe(e.notes, key, e.label).symbol || "–"
+                    ) : tab === "Tablatura" ? (
+                      <code>
+                        {(e.shape || fingering(e.notes, tuning)).map((f, j) => (
+                          <div key={j}>
+                            {names[tuning[j] % 12]}──{f < 0 ? "─" : f}──
+                          </div>
+                        ))}
+                      </code>
+                    ) : (
+                      <Staff notes={e.notes} />
+                    )}
+                  </button>
+                ))}
+              </div>
+              {tab !== "Cifras" && (
+                <p>
+                  {tab === "Partitura"
+                    ? "Clave de sol · Alturas sem duração rítmica"
+                    : "Violão em afinação padrão · Posições sugeridas"}
+                </p>
+              )}
             </section>
           </div>
           <section className="analysis">
-            <h2>
-              <Lightbulb />
-              Análise harmônica
-            </h2>
+            <div className="heading">
+              <h2>
+                <Lightbulb />
+                Análise
+              </h2>
+              <button className="desktopGuide" onClick={() => setGuide(true)}>
+                <BookOpen size={17} />
+                Guia de estudo
+              </button>
+            </div>
             <div className="chord">
               <strong>{symbol || "–"}</strong>
               <div>
-                <h3>
-                  {analysis && !picked && !sorted.length
-                    ? chords
-                      ? "Sem acorde definido"
-                      : "Sem nota detectada"
-                    : title}
-                </h3>
+                <h3>{eventTitle}</h3>
                 <small>
-                  {d >= 0 && sorted.length ? degrees[d] + " grau · " : ""}
-                  {sorted.length
-                    ? role
-                    : analysis
-                      ? "Estimativa indisponível"
-                      : "Silêncio"}
+                  {status && <span className="analysisStatus">{status}</span>}
+                  {single
+                    ? relation
+                    : sorted.length
+                      ? [d >= 0 && degrees[d] + " grau", role]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : !estimated && "Silêncio"}
                 </small>
               </div>
-              <Icon
-                icon={Volume2}
-                title="Ouvir notas"
-                action={() => {
-                  pause();
-                  sound(event.notes);
-                }}
-              />
+              {sorted.length > 0 && (
+                <Icon
+                  icon={Volume2}
+                  title="Ouvir notas"
+                  action={() => {
+                    pause();
+                    sound(event.notes);
+                  }}
+                />
+              )}
             </div>
-            <h4>
-              {sorted.length === 1 ? "Nota selecionada" : "Notas do acorde"}
-            </h4>
-            <div className="parts">
-              {sorted.map((n) => (
-                <button key={n} onClick={() => sound([60 + n])}>
-                  <b>{names[n]}</b>
-                  <span>{sol[n]}</span>
-                  <small>{intervals[(n - info.root + 12) % 12]}</small>
-                </button>
-              ))}
+            <div className="analysisDetails">
+              {sorted.length > 1 && <h4>Notas do acorde</h4>}
+              <div className="parts">
+                {!single &&
+                  sorted.map((n) => (
+                    <button key={n} onClick={() => sound([60 + n])}>
+                      <b>{names[n]}</b>
+                      <span>{sol[n]}</span>
+                      <small>{intervals[(n - info.root + 12) % 12]}</small>
+                    </button>
+                  ))}
+              </div>
+              <hr />
+              <h3>Por que funciona?</h3>
+              <p>{explanation}</p>
             </div>
-            <hr />
-            <h3>Por que funciona?</h3>
-            <p>
-              {analysis && !picked && !sorted.length
-                ? "O detector não identificou alturas suficientes neste trecho. Isso também pode acontecer com áudio em reprodução."
-                : why}
-            </p>
-            <button className="link" onClick={() => open("Entenda a harmonia")}>
+            <button
+              className="link"
+              onClick={() => {
+                setGuide(false);
+                open("Entenda a harmonia");
+              }}
+            >
               Ver explicação completa <ChevronRight size={16} />
             </button>
           </section>
         </div>
-        <section className="timeline">
-          <div className="heading">
-            <div className="tabs">
-              {["Cifras", "Tablatura", "Partitura"].map((t) => (
-                <button
-                  className={tab === t ? "selected" : ""}
-                  key={t}
-                  onClick={() => switchTab(t)}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-            <div className="row">
-              <Icon
-                icon={ChevronLeft}
-                title="Voltar trecho"
-                action={() => go(Math.max(0, idx - 8))}
-              />
-              <Icon
-                icon={ChevronRight}
-                title="Avançar trecho"
-                action={() => go(Math.min(events.length - 1, idx + 8))}
-              />
-            </div>
-          </div>
-          <div className="sequence">
-            {events.slice(start, start + 8).map((e, i) => (
-              <button
-                key={i}
-                onClick={() => go(i + start)}
-                className={idx === i + start ? "now" : ""}
-              >
-                <small>{clock(e.time)}</small>
-                {tab === "Cifras" ? (
-                  describe(e.notes, key, e.label).symbol || "–"
-                ) : tab === "Tablatura" ? (
-                  <code>
-                    {(e.shape || fingering(e.notes, tuning)).map((f, j) => (
-                      <div key={j}>
-                        {names[tuning[j] % 12]}──{f < 0 ? "─" : f}──
-                      </div>
-                    ))}
-                  </code>
-                ) : (
-                  <Staff notes={e.notes} />
-                )}
-              </button>
-            ))}
-          </div>
-          {tab !== "Cifras" && (
-            <p>
-              {tab === "Partitura"
-                ? "Clave de sol · Alturas sem duração rítmica"
-                : "Violão em afinação padrão · Posições sugeridas"}
-            </p>
-          )}
-        </section>
+        <StudyRail
+          shown={guide}
+          close={() => setGuide(false)}
+          playExample={playExample}
+          reset={finishExample}
+        />
+        <Shortcuts reveal={reveal} />
         {song.imported && (
           <p>
             * Tonalidade maior estimada. As posições são sugestões.{" "}
@@ -783,6 +1205,9 @@ function App() {
               ? "As camadas são aproximações por frequência e ataques. Podem conter sons de vários instrumentos. As notas e cifras são estimativas da mistura original."
               : audio && "Análise simplificada de uma nota por vez."}
           </p>
+        )}
+        {import.meta.env.PROD && import.meta.env.MODE !== "standalone" && (
+          <Offline />
         )}
       </main>
       <input
@@ -804,6 +1229,18 @@ function App() {
               <h2>{modal}</h2>
               <Icon icon={X} title="Fechar" action={() => open("")} />
             </div>
+            {modal === "Experimentar exemplo" && (
+              <Gallery start={startSample} />
+            )}
+            {modal === "Guitar Pro" && (
+              <TabPicker song={song} close={() => open("")} />
+            )}
+            {modal === "Importar partitura" && (
+              <SheetPicker song={song} close={() => open("")} />
+            )}
+            {modal === "Editor de cifras" && (
+              <ChartEditor song={song} close={() => open("")} />
+            )}
             {modal === "Analisando arquivo…" && progress && (
               <div aria-live="polite">
                 <p>
@@ -834,10 +1271,20 @@ function App() {
                   Selecionar arquivo
                 </button>
                 <p>
-                  O processamento acontece neste navegador. Os arquivos ficam
-                  disponíveis até recarregar a página.
+                  O processamento acontece neste navegador. Use Minha biblioteca
+                  para salvar o estudo antes de recarregar a página.
                 </p>
               </>
+            )}
+            {modal === "Minha biblioteca" && (
+              <Library
+                song={song}
+                time={time}
+                seek={seek}
+                add={addSong}
+                remove={removeSong}
+                close={() => open("")}
+              />
             )}
             {modal === "Escolher música" &&
               library.map((s, i) => (
@@ -847,7 +1294,7 @@ function App() {
                     {s.title} · {clock(s.duration)}
                     {s === song && <Check />}
                   </button>
-                  {s.imported && (
+                  {s.imported && s !== savedStudy.current?.song && (
                     <Icon
                       icon={X}
                       title={"Remover " + s.title}
@@ -878,18 +1325,18 @@ function App() {
             )}
             {modal === "Entenda a harmonia" && (
               <>
-                <h3>
-                  {analysis && !picked && !sorted.length
-                    ? chords
-                      ? "Sem acorde definido"
-                      : "Sem nota detectada"
-                    : title}
-                </h3>
-                <p>
-                  {analysis && !picked && !sorted.length
-                    ? "O detector não identificou alturas suficientes neste trecho. Isso também pode acontecer com áudio em reprodução."
-                    : why}
-                </p>
+                <h3>{eventTitle}</h3>
+                <p>{explanation}</p>
+                {sorted.length > 1 && (
+                  <p>
+                    {sorted
+                      .map(
+                        (n) =>
+                          sol[n] + " · " + intervals[(n - info.root + 12) % 12],
+                      )
+                      .join(" / ")}
+                  </p>
+                )}
                 <h4>Escala de {sol[key]} maior</h4>
                 <p>{scale.map((n) => sol[(n + key) % 12]).join(" · ")}</p>
                 <p>

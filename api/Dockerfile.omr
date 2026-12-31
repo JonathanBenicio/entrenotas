@@ -1,0 +1,15 @@
+FROM python:3.12-slim-bookworm
+ARG AUDIVERIS_URL=https://github.com/Audiveris/audiveris/releases/download/5.11.0/Audiveris-5.11.0-ubuntu22.04-x86_64.deb
+RUN test "$(dpkg --print-architecture)" = amd64 && apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates curl fonts-dejavu-core libfontconfig1 && \
+    curl -fsSL "$AUDIVERIS_URL" -o /tmp/audiveris.deb && \
+    echo 'ae714594f40e54b1a4951fc3f914f08ae38fe5d07b7f2283b1a904fdb6e0a318  /tmp/audiveris.deb' | sha256sum -c - && \
+    apt-get install -y --no-install-recommends /tmp/audiveris.deb && \
+    rm -rf /var/lib/apt/lists/* /tmp/audiveris.deb
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY *.py ./
+ENV HOME=/tmp JAVA_TOOL_OPTIONS="-Djava.awt.headless=true -Xmx2g"
+USER 10001
+CMD ["uvicorn","app:app","--host","0.0.0.0","--port","8000"]

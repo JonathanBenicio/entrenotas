@@ -1,4 +1,4 @@
-import { Chord } from "tonal";
+import { Chord, Note } from "tonal";
 export const names = "C C# D D# E F F# G G# A A# B".split(" ");
 export const sol = "Dó Dó♯ Ré Ré♯ Mi Fá Fá♯ Sol Sol♯ Lá Lá♯ Si".split(" ");
 export const scale = [0, 2, 4, 5, 7, 9, 11];
@@ -11,15 +11,17 @@ const shapes = {
   F: [1, 1, 2, 3, 3, 1],
   G: [3, 0, 0, 0, 2, 3],
   Am: [0, 1, 2, 2, 0, -1],
-  Bdim: [1, 0, 1, 0, 2, -1],
+  Bdim: [1, 0, -1, 0, 2, -1],
 };
-export function triad(root, quality) {
+export const triadTypes = {
+  "": { name: "Maior", steps: [0, 4, 7], intervals: ["1P", "3M", "5P"] },
+  m: { name: "Menor", steps: [0, 3, 7], intervals: ["1P", "3m", "5P"] },
+  dim: { name: "Diminuta", steps: [0, 3, 6], intervals: ["1P", "3m", "5d"] },
+  aug: { name: "Aumentada", steps: [0, 4, 8], intervals: ["1P", "3M", "5A"] },
+};
+export function triad(root, quality = "") {
   const label = names[root] + quality;
-  const notes = [
-    root,
-    root + (quality ? 3 : 4),
-    root + (quality === "dim" ? 6 : 7),
-  ];
+  const notes = triadTypes[quality].steps.map((step) => root + step);
   const shape = shapes[label];
   return {
     label,
@@ -68,12 +70,8 @@ export function describe(notes, key, label) {
   const symbol =
     label ||
     (Chord.detect(pcs.map((n) => names[n]))[0] || "").replace(/M$/, "");
-  const root = Math.max(
-    0,
-    symbol
-      ? names.findIndex((n) => n === symbol.match(/^[A-G]#?/)?.[0])
-      : (pcs[0] ?? 0),
-  );
+  const tonic = symbol.match(/^[A-G][#b]*/)?.[0];
+  const root = tonic ? Note.chroma(tonic) : (pcs[0] ?? 0);
   const sorted = pcs.sort(
     (a, b) => ((a - root + 12) % 12) - ((b - root + 12) % 12),
   );

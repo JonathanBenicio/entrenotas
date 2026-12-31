@@ -1,0 +1,16 @@
+.git
+.env*
+node_modules
+dist
+docs
+api
+*.mp3
+*.wav
+*.mid
+*.pem
+*.key
+README.md
+ROADMAP.md
+*.test.mjs
+test-audio.mjs
+public/models
