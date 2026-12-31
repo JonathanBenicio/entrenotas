@@ -60,23 +60,127 @@ OPENROUTER_API_KEY=
 
 ## Sequência de entregas
 
-| Prioridade | Versão proposta | Entrega para o músico | Como validar antes de avançar |
+A versão 1.0 está publicada. A 2.0 está em testes na branch polifônica. As demais etapas estão planejadas. A numeração incorpora as duas etapas de infraestrutura antes da biblioteca pessoal.
+
+| Versão | Entrega | Como validar antes de avançar | Custo previsto |
 |---|---|---|---|
-| P0 | 2.0 • Polifonia estável | Importar, cancelar, alternar entre notas e acordes e ouvir camadas | Testar uma gravação de 3 min em Android e iPhone reais. Registrar tempo, falhas e consumo de memória quando disponível. Cancelar e importar de novo sem travar. Comparar tríades detectadas com uma referência conhecida e registrar erros. |
-| P0 | 2.0A • Modos | Selecionar navegador ou servidor pela configuração | Testar o build do Pages isolado e o modo local com API simulada. |
-| P0 | 2.0B • Docker | Subir SPA e FastAPI com um comando | Verificar saúde, recursos disponíveis e funcionamento com a API desligada. |
-| P0 | 2.1 • Biblioteca local | Salvar análise, marcações e posição do player. Áudio opcional. Exportar e restaurar o estudo | Fechar a aba e reabrir sem repetir a análise. Testar falta de espaço, exclusão, restauração e associação manual do áudio. |
-| P1 | 2.2 • Cifras | Colar texto, importar TXT ou ChordPro, editar acordes, transpor e simular capotraste | Conferir acordes com baixo invertido, sétimas e sustenidos. Transpor e desfazer sem perder o original. Exibir forma tocada e som resultante. |
-| P1 | 2.3 • Sincronização manual | Tocar em cada acorde no momento certo, ajustar marcações, repetir trecho A–B e reduzir velocidade | Sincronizar oito compassos, corrigir um ponto, buscar no áudio e reabrir. Manter alinhamento do instrumento e da cifra a 0,75× e 1×. |
-| P1 | 3.0 • Partituras | Abrir MusicXML e MXL, escolher parte, ampliar e seguir compassos com o cursor | Validar pausas, durações, acidentes, mudanças de andamento e repetições em exemplos autorizados. Permitir corrigir o alinhamento com a gravação. |
-| P2 | 3.1 • Tablaturas | Experimentar Guitar Pro com alphaTab. Preservar afinação, cordas e casas registradas no arquivo | Testar GP3, GP4 e GP5 separadamente. Anunciar somente formatos validados. Confirmar licenças dos recursos distribuídos. |
-| P2 | 3.2 • Alinhamento assistido | Sugerir marcações entre o áudio e a referência do usuário, com alinhamento temporal dinâmico (DTW) em um worker | Comparar com marcações manuais, medir desvio em milissegundos e permitir aceitar ou desfazer sugestões sem sobrescrever edições. |
-| P2 | 3.3 • Estudo offline | Instalar a SPA e abrir estudos salvos sem rede | Após o primeiro carregamento, testar modo avião, atualização do modelo e limpeza de cache sem apagar estudos. |
-| P2 | 4.0 • Teoria visual | Círculo das quintas, CAGED, digitações, transições e alternativas | Verificar intervalos, digitações e notas comuns com exemplos conhecidos. Mostrar pontuação de confiança como percentual só após calibração. |
-| P2 | 4.1 • Professor | Regras nos dois modos. Ollama e OpenRouter opcionais no modo local | Testar a mesma pergunta com e sem conexão. Identificar a origem da resposta e verificar o retorno às regras. |
-| P2 | 5.0 • Instrumentos | Mesa de mixagem, volume e solo por pista. Demucs no servidor local e avaliação de WebGPU ou WASM no navegador | Medir tempo e memória com uma gravação própria. Exibir só pistas disponíveis e preservar a opção de áudio original. |
-| P2 | 5.1 • Digitalização | Converter fotos e PDFs em MusicXML com Audiveris local | Revisar compassos e corrigir erros antes de salvar. Abrir o XML exportado também no Pages. |
-| P2 | 5.2 • Identificação | Pesquisa opcional no servidor local com MusicBrainz e Chromaprint + AcoustID | Confirmar envio externo de metadados ou impressão digital. Permitir preenchimento manual sem conexão. |
+| 1.0 • Instrumentos e teoria musical | Explorar notas, instrumentos e funções harmônicas | Conferir o player e os instrumentos no site publicado. | R$ 0 |
+| 2.0 • Polifonia estável | Importar, cancelar, alternar entre notas e acordes e ouvir camadas | Testar uma gravação de 3 min em Android e iPhone reais. Registrar tempo, falhas e consumo de memória quando disponível. Cancelar e importar de novo sem travar. Comparar tríades detectadas com uma referência conhecida e registrar erros. | R$ 0 |
+| 2.0A • Modos | Selecionar navegador ou servidor pela configuração | Testar o build do Pages isolado e o modo local com API simulada. | R$ 0 |
+| 2.0B • Docker | Subir SPA e FastAPI com um comando | Verificar saúde, recursos disponíveis e funcionamento com a API desligada. | R$ 0 |
+| 2.1 • Biblioteca local | Salvar análise, marcações e posição do player. Áudio opcional. Exportar e restaurar o estudo | Fechar a aba e reabrir sem repetir a análise. Testar falta de espaço, exclusão, restauração e associação manual do áudio. | R$ 0 |
+| 2.2 • Importação e editor de cifras | Colar texto, importar TXT ou ChordPro, editar e associar links | Preservar acordes invertidos, sétimas, acidentes e o texto original. | R$ 0 |
+| 2.3 • Transposição e digitações | Transpor o tom, simular capotraste e comparar digitações | Exibir forma tocada e som resultante. Desfazer sem perder o original. | R$ 0 |
+| 3.0 • Partituras | Abrir MusicXML e MXL, escolher parte, ampliar e seguir compassos com o cursor | Validar pausas, durações, acidentes, mudanças de andamento e repetições em exemplos autorizados. Permitir corrigir o alinhamento com a gravação. | R$ 0 |
+| 3.1 • Tablaturas | Experimentar Guitar Pro com alphaTab. Preservar afinação, cordas e casas registradas no arquivo | Testar GP3, GP4 e GP5 separadamente. Anunciar somente formatos validados. Confirmar licenças dos recursos distribuídos. | R$ 0 |
+| 3.2 • Pesquisa e identificação musical | Pesquisa opcional no servidor local com MusicBrainz e Chromaprint + AcoustID | Confirmar envio externo de metadados ou impressão digital. Permitir preenchimento manual sem conexão. | R$ 0 |
+| 4.0 • Sincronização manual | Tocar em cada acorde no momento certo, ajustar marcações, repetir trecho A–B e reduzir velocidade | Sincronizar oito compassos, corrigir um ponto, buscar no áudio e reabrir. Manter alinhamento do instrumento e da cifra a 0,75× e 1×. | R$ 0 |
+| 4.1 • Alinhamento assistido | Sugerir marcações entre o áudio e a referência do usuário, com alinhamento temporal dinâmico (DTW) em um worker | Comparar com marcações manuais, medir desvio em milissegundos e permitir aceitar ou desfazer sugestões sem sobrescrever edições. | R$ 0 |
+| 4.2 • Confiança e correção | Mostrar alternativas e corrigir notas, acordes e tempos | Conferir persistência das correções e só mostrar probabilidades após calibrar com exemplos anotados. | R$ 0 |
+| 5.0 • Círculo das quintas | Explorar relações harmônicas, modulações e transições | Destacar notas comuns e intervalos em exemplos conhecidos. | R$ 0 |
+| 5.1 • CAGED e mapa do braço | Exibir intervalos, escalas, tríades, tétrades e trajetos entre digitações | Comparar as alturas em cada corda e o deslocamento sugerido. | R$ 0 |
+| 5.2 • Professor por regras | Explicar o trecho selecionado nos dois modos | Validar as sete perguntas de referência sem rede ou chaves. | R$ 0 |
+| 6.0 • Separação avançada de instrumentos | Mesa de mixagem, volume e solo por pista. Demucs no servidor local e avaliação de WebGPU ou WASM no navegador | Medir tempo e memória com uma gravação própria. Exibir só pistas disponíveis e preservar a opção de áudio original. | R$ 0 |
+| 6.1 • Digitalização | Converter fotos e PDFs em MusicXML com Audiveris local | Revisar compassos e corrigir erros antes de salvar. Abrir o XML exportado também no Pages. | R$ 0 |
+| 6.2 • Professor com IA local | Avaliar modelos no navegador e Ollama no computador. Oferecer OpenRouter opcional via API local | Comparar as explicações com as regras e testar a indisponibilidade dos provedores. | R$ 0* |
+| 7.0 • PWA instalável e offline | Instalar a SPA e abrir estudos salvos sem rede | Após o primeiro carregamento, testar modo avião, atualização do modelo e limpeza de cache sem apagar estudos. | R$ 0 |
+
+\* O orçamento considera hardware próprio já disponível e exclui energia, internet e compra de equipamentos. Nenhum serviço pago é necessário para executar o plano. A integração automática com o Cifra Club fica fora da estimativa até haver uma opção confirmada.
+
+## Custos e alternativas para uso pessoal
+
+A meta é estudar sem contratar serviços. O principal limite será a capacidade do dispositivo, sobretudo memória, tempo de processamento e bateria no celular. Recursos pesados devem ser opcionais. O músico poderá continuar ouvindo e estudando mesmo se uma análise avançada ficar indisponível.
+
+### Serviços e ferramentas
+
+Os preços em dólares são referências para comparar alternativas. Conferir os planos antes de qualquer integração. Nenhuma assinatura faz parte do orçamento previsto.
+
+| Serviço ou ferramenta | Custo para o projeto | Aplicação e limites |
+|---|---|---|
+| [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) | Gratuito para uso não comercial | Pesquisar músicas, artistas e álbuns respeitando os limites de consulta. |
+| [AcoustID](https://acoustid.org/webservice) | Gratuito para uso não comercial | Identificar uma gravação por impressão digital, com chave e limites de uso. |
+| [AudD](https://audd.io/) | Pago após avaliação | 300 consultas iniciais gratuitas. Planos a partir de US$ 5/mês. |
+| [Soundslice](https://www.soundslice.com/plans/) | Gratuito com restrições | Uma partitura incorporada gratuitamente. O plano Licensing para ampliar a integração parte de US$ 100/mês. |
+| MuseScore Studio | Gratuito | Editar partituras e exportar MusicXML no computador. |
+| MuseScore.com | Gratuito com restrições | Parte do catálogo e dos downloads exige pagamento. |
+| OpenSheetMusicDisplay | Gratuito | Exibir partituras MusicXML no navegador. |
+| alphaTab | Gratuito | Ler arquivos Guitar Pro e exibir tablaturas. |
+| Audiveris | Gratuito | Reconhecer notação em partituras digitalizadas no computador. |
+| Verovio | Gratuito | Alternativa para renderizar notação musical. |
+| Demucs | Gratuito em hardware próprio | Separar pistas de uma gravação. |
+| Essentia | Gratuito para o uso pessoal previsto | Analisar ritmo, tonalidade e características do áudio. |
+| Tonal.js | Gratuito | Calcular intervalos, escalas, acordes e relações harmônicas. |
+| Basic Pitch | Gratuito | Estimar notas simultâneas. |
+| TensorFlow.js | Gratuito | Executar modelos no navegador. |
+| Dexie.js | Gratuito | Organizar a biblioteca em IndexedDB. |
+| Python + FastAPI | Gratuito em hardware próprio | Executar o servidor local. |
+| OpenRouter | Opcional, com limites | Usar apenas modelos gratuitos via servidor local e voltar às regras quando a cota acabar. |
+
+### Funcionalidades sem assinatura
+
+A coluna do Pages indica viabilidade técnica planejada. O estado de cada versão aparece na sequência de entregas. A busca pessoal funciona no próprio dispositivo. Consultas externas ficam no modo local para preservar o isolamento do Pages.
+
+| Funcionalidade | Custo previsto | GitHub Pages |
+|---|---|---|
+| Importar MP3 e WAV | R$ 0 | Sim, conforme os formatos decodificados pelo navegador |
+| Importar MIDI | R$ 0 | Sim |
+| Importar MusicXML e MXL | R$ 0 | Sim |
+| Importar Guitar Pro | R$ 0 | Sim, nos formatos validados |
+| Colar e interpretar cifras | R$ 0 | Sim |
+| Importar ChordPro | R$ 0 | Sim |
+| Pesquisar músicas por nome | R$ 0 | Sim, na biblioteca pessoal. MusicBrainz pelo servidor local |
+| Identificar gravações pelo áudio | R$ 0 | Integração externa opcional no modo local |
+| Importar automaticamente do Cifra Club | Indefinido | Sem API pública confirmada. Permitir link de referência e entrada manual |
+| Digitalizar partituras de PDF ou imagem | R$ 0* | Importar o MusicXML gerado no computador |
+| Sincronizar automaticamente com DTW | R$ 0 | Sim, em Web Worker |
+| Editar a sincronização | R$ 0 | Sim |
+| Mostrar confiança da análise | R$ 0 | Sim, após validação |
+| Explorar o círculo das quintas | R$ 0 | Sim |
+| Estudar o sistema CAGED | R$ 0 | Sim |
+| Explicar transições entre acordes | R$ 0 | Sim |
+| Manter biblioteca pessoal | R$ 0 | Sim, no dispositivo |
+| Instalar e usar offline como PWA | R$ 0 | Sim, após baixar os recursos |
+| Separar instrumentos com Demucs | R$ 0* | Experimental no navegador. Execução prevista no computador |
+| Estudar com professor baseado em regras | R$ 0 | Sim |
+| Estudar com IA local | R$ 0* | Depende de memória e compatibilidade do aparelho |
+
+### Como evitar despesas
+
+| Serviço ou despesa | Alternativa priorizada |
+|---|---|
+| AudD | Chromaprint + AcoustID + MusicBrainz |
+| Soundslice | OpenSheetMusicDisplay + alphaTab e sincronização própria |
+| MuseScore Pro | MuseScore Studio e arquivos MusicXML disponíveis |
+| Separação de instrumentos por assinatura | Demucs no computador |
+| APIs pagas de inteligência artificial | Ollama, WebLLM ou Transformers.js |
+| Banco de dados em nuvem | IndexedDB + Dexie.js |
+| Servidor contratado | Computador pessoal com Docker Compose |
+| Armazenamento em nuvem | Armazenamento do navegador e cópias exportadas pelo usuário |
+
+Essas alternativas diferem em cobertura, desempenho e qualidade. Comparar com os mesmos exercícios e gravações antes de escolher um componente.
+
+## Processamento avançado nas duas modalidades
+
+### Separação de instrumentos • 6.0
+
+- **Navegador** — Avaliar um modelo compatível com ONNX Runtime Web, com WebGPU quando disponível e WebAssembly como alternativa. Verificar se a conversão do modelo preserva qualidade e se o tamanho permite distribuição no Pages. Medir tempo, memória de pico e consumo de bateria no celular. Manter as camadas aproximadas atuais quando o aparelho não comportar o modelo.
+- **Computador** — Executar Demucs pelo perfil de áudio do Docker Compose. Permitir volume, solo e silenciamento por pista. Comparar notas detectadas na mistura e em uma pista isolada. Os instrumentos disponíveis dependem do modelo.
+- **Do computador para o celular** — Exportar pistas e marcações com tempos de início e duração, depois importá-las na SPA. Este fluxo dispensa conexão direta com o servidor. Eventual acesso pela rede doméstica exigirá configuração segura e explícita, mantendo o Pages isolado.
+
+### Professor musical • 5.2 e 6.2
+
+**Nível 1 — Regras musicais.** Calcular a resposta no dispositivo com base na tonalidade, no acorde atual, nos acordes vizinhos e na afinação. Permitir ouvir a comparação e destacar o resultado no instrumento. As perguntas de referência para os testes são as seguintes.
+
+1. Por que essa nota combina com o acorde?
+2. Qual é a função desse acorde?
+3. Por que essa nota está fora da escala?
+4. Quais notas permanecem entre os dois acordes?
+5. Como substituir esse acorde e que efeito isso produz?
+6. Qual escala posso experimentar para improvisar?
+7. Qual caminho exige menos deslocamento entre duas digitações?
+
+**Nível 2 — IA local.** O motor musical fornece fatos estruturados e indica incertezas. A IA adapta a explicação ao nível do estudante. Avaliar WebLLM e Transformers.js no navegador, Ollama no computador e variantes compactas das famílias Gemma, Qwen e Llama. Testar respostas em português, fidelidade às notas calculadas e tempo de resposta. Se o modelo falhar, exibir a explicação por regras. OpenRouter continua como opção externa separada e voluntária.
+
 
 ## Decisões para as próximas entregas
 
