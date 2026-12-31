@@ -120,3 +120,13 @@ O modo padrão usa as regras da aplicação. Abra **Professor musical → Config
 - **WebLLM experimental** — Requer WebGPU com suporte a f16 e cerca de 1 GB de memória gráfica. Os pesos não são publicados. Na mesma origem da aplicação, disponibilize os arquivos do pacote `mlc-ai/Qwen2.5-0.5B-Instruct-q4f16_1-MLC` em `models/resolve/main/` e o binário compatível `v0_2_87/base/Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm` da biblioteca MLC em `models/model.wasm`. Em desenvolvimento use a pasta public. Os arquivos de modelos estão excluídos do Git e da imagem Docker. Sem esses arquivos, mantenha as regras ou escolha outro provedor. A execução local do modelo pode manter pesos em cache no aparelho.
 
 Para os testes use `node ai.test.mjs` no modo navegador e `python3 -m unittest test_tutor` em api. As requisições externas são simuladas e nenhuma chave real é necessária.
+
+## Instalar e estudar offline
+
+Use o build de produção em HTTPS ou em localhost. A versão de desenvolvimento do Vite e o arquivo HTML independente não registram o service worker. Abra **Instalação e modo offline** no final da página e aguarde **Pronto para uso offline** antes de desligar a rede. Instale pelo navegador ou pela opção de adicionar à tela inicial no iOS.
+
+O primeiro acesso transfere cerca de 14 MB de arquivos estáticos antes da compressão, incluindo o modelo de análise, as bibliotecas do editor e o código de IA. Os pesos opcionais do WebLLM são separados. O cache aceita apenas os arquivos listados no build da aplicação. Não armazena gravações, o conteúdo da biblioteca, chaves ou respostas de API. O navegador pode remover dados por falta de espaço. Faça backup dos estudos importantes.
+
+**Limpar cache do aplicativo** remove o registro offline e os arquivos estáticos desse escopo. O IndexedDB da biblioteca permanece. Reabra com internet para ativar novamente. Uma versão nova usa outro cache. Recarregue a página para carregar a interface nova.
+
+Execute `npm run pages` e `npm run test:pwa`. Com `MP` apontando para um arquivo local, o teste inclui análise de áudio com a rede desligada.

@@ -1,5 +1,14 @@
 import { chromium, webkit, devices } from "playwright";
 import assert from "node:assert/strict";
+const fixture =
+  process.env.TRIADS === "1" ? await import("./tests/triads.mjs") : null;
+const input = fixture
+  ? {
+      name: "triades.wav",
+      mimeType: "audio/wav",
+      buffer: fixture.exerciseWav(),
+    }
+  : process.env.MP;
 const ios = process.env.ENGINE === "webkit";
 const b = ios
   ? await webkit.launch({ executablePath: webkit.executablePath() })
@@ -17,7 +26,7 @@ p.on("console", (m) => {
     console.log(m.text().slice(0, 200));
 });
 try {
-  await p.addInitScript(() => {
+  await p.addInitScript((testTones) => {
     window.Worker = class extends Worker {
       constructor(...args) {
         super(...args);
@@ -36,16 +45,17 @@ try {
             if (event.notes.length) detected += event.end - event.time;
             if (event.notes.length > 1) poly += event.end - event.time;
           }
+          if (testTones) window.exerciseEvents = data.events;
           window.stats = { seconds: previous, detected, poly };
         });
       }
     };
-  });
+  }, !!fixture);
   await p.goto(process.env.URL || "http://localhost:5173", {
     waitUntil: "networkidle",
   });
   const upload = async () => {
-    await p.locator('input[accept*=".mp3"]').setInputFiles(process.env.MP);
+    await p.locator('input[accept*=".mp3"]').setInputFiles(input);
   };
   await upload();
   await p.getByText("Cancelar análise").click();
@@ -70,6 +80,15 @@ try {
   );
   console.log(JSON.stringify({ ...stats, analysisMs: Date.now() - start }));
 
+  if (fixture) {
+    assert.equal(stats.seconds, 180);
+    const result = fixture.measure(
+      await p.evaluate(() => window.exerciseEvents),
+      stats.seconds,
+    );
+    console.log(JSON.stringify(result));
+    assert.ok(result.correct > 0, "Nenhuma tríade reconhecida");
+  }
   const position = () => p.locator(".wave input").inputValue().then(Number);
   await p.locator(".wave").tap();
   await p.locator(".play").tap();

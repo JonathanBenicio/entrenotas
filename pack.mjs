@@ -14,6 +14,7 @@ function embedWorker(source) {
   );
 }
 const html = read("index.html")
+  .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]*>/g, "")
   .replace("/cover.svg", art)
   .replace(
     "</body>",

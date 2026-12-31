@@ -1,3 +1,4 @@
+import { Offline } from "./Offline.jsx";
 import Mixer from "./Mixer.jsx";
 import { Teacher } from "./Teacher.jsx";
 import { Frets } from "./Frets.jsx";
@@ -927,6 +928,9 @@ function App() {
               ? "As camadas são aproximações por frequência e ataques. Podem conter sons de vários instrumentos. As notas e cifras são estimativas da mistura original."
               : audio && "Análise simplificada de uma nota por vez."}
           </p>
+        )}
+        {import.meta.env.PROD && import.meta.env.MODE !== "standalone" && (
+          <Offline />
         )}
       </main>
       <input

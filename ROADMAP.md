@@ -4,17 +4,18 @@
 
 **Objetivo** — Abrir uma gravação no celular, importar uma cifra ou partitura, corrigir o que o detector errou e retomar o estudo no dia seguinte. Manter o custo recorrente de infraestrutura em **R$ 0** com o repositório público, o endereço gratuito do Pages e processamento local.
 
-**Próxima entrega recomendada** — Estabilizar a versão polifônica, implementar os dois modos de execução e salvar a análise no dispositivo. As versões abaixo indicam ordem proposta, sem datas prometidas.
+## Situação na branch version/7.0
 
-## Ponto de partida
+A [branch cumulativa](https://github.com/JonathanBenicio/entrenotas/tree/version/7.0) reúne as implementações de 2.0 a 7.0 a partir de `e8f311e`. A publicação do Pages continua na `main`. Cada linha da tabela de entregas aponta para a issue com a descrição e o relatório de testes. Os resultados com MP3 medem funcionamento e cobertura, sem referência musical anotada para avaliar exatidão.
 
-- A [versão pública](https://jonathanbenicio.github.io/entrenotas/) usa React e Vite em `main/docs`. O build em `89f38c6` ocupa cerca de 734 kB.
-- A [branch polifônica](https://github.com/JonathanBenicio/entrenotas/tree/feature/analise-polifonica) em `9647c68` ocupa cerca de 4,7 MB em `docs`. Inclui Basic Pitch, tríades estimadas e três camadas de áudio aproximadas. O modelo carrega ao importar áudio. A biblioteca atual perde os estudos ao recarregar.
-- Em um MP3 de 166 segundos houve detecção de notas em cerca de 160 segundos. Essa medida de cobertura não indica acerto das notas nem dos acordes. Para medir precisão, usar exercícios próprios com notas e tempos conhecidos.
+- **Validação física pendente** — A [issue #1](https://github.com/JonathanBenicio/entrenotas/issues/1) exige Android e iPhone reais. Chromium e WebKit com perfis móveis não suprem esse critério. O roteiro está em [Validação em aparelhos](VALIDACAO-MOVEL.md).
+- **Navegador** — Análise, biblioteca, referências, sincronização, revisões, teoria, mapa CAGED, professor por regras e cache offline. A separação neural requer importar pistas ou usar o servidor. WebLLM requer WebGPU e pesos na mesma origem.
+- **Computador** — API e perfis opcionais para Demucs, Audiveris e Ollama. Os motores de áudio e digitalização foram testados no host. As imagens completas dos perfis precisam de validação conjunta em uma máquina com espaço para todas as dependências.
+- **Futuro** — Medir tempo, memória e bateria em aparelhos reais, ampliar a calibração com referências anotadas e avaliar a execução de modelos no navegador. Coleta de dados fica em um plano separado, desativada por padrão.
 
 ## Uma SPA, dois modos de execução
 
-**Decisão de arquitetura** — Manter uma interface React e um formato de estudo. O build define se a SPA pode usar o servidor local. Quando puder, a API informa quais recursos estão prontos. As configurações e os comandos desta seção são propostas de implementação.
+**Decisão de arquitetura** — Manter uma interface React e um formato de estudo. O build define se a SPA pode usar o servidor local. Quando puder, a API informa quais recursos estão prontos. Consulte o [README](README.md) para os comandos e os limites de cada modo.
 
 | Recurso | GitHub Pages · `browser` | Computador · `local` |
 |---|---|---|
@@ -79,30 +80,30 @@ OPENROUTER_API_KEY=
 
 ## Sequência de entregas
 
-A versão 1.0 está publicada. A 2.0 está em testes na branch polifônica. As demais etapas estão planejadas. A numeração incorpora as duas etapas de infraestrutura antes da biblioteca pessoal.
+A versão 1.0 é a base histórica. As versões seguintes têm branches próprias e acumulam as alterações da etapa anterior.
 
 | Versão | Entrega | Como validar antes de avançar | Custo previsto |
 |---|---|---|---|
 | 1.0 • Instrumentos e teoria musical | Explorar notas, instrumentos e funções harmônicas | Conferir o player e os instrumentos no site publicado. | R$ 0 |
-| 2.0 • Polifonia estável | Importar, cancelar, alternar entre notas e acordes e ouvir camadas | Testar uma gravação de 3 min em Android e iPhone reais. Registrar tempo, falhas e consumo de memória quando disponível. Cancelar e importar de novo sem travar. Comparar tríades detectadas com uma referência conhecida e registrar erros. | R$ 0 |
-| 2.0A • Modos | Selecionar navegador ou servidor pela configuração | Testar o build do Pages isolado e o modo local com API simulada. | R$ 0 |
-| 2.0B • Docker | Subir SPA e FastAPI com um comando | Verificar saúde, recursos disponíveis e funcionamento com a API desligada. | R$ 0 |
-| 2.1 • Biblioteca local | Salvar análise, marcações e posição do player. Áudio opcional. Exportar e restaurar o estudo | Fechar a aba e reabrir sem repetir a análise. Testar falta de espaço, exclusão, restauração e associação manual do áudio. | R$ 0 |
-| 2.2 • Importação e editor de cifras | Colar texto, importar TXT ou ChordPro, editar e associar links | Preservar acordes invertidos, sétimas, acidentes e o texto original. | R$ 0 |
-| 2.3 • Transposição e digitações | Transpor o tom, simular capotraste e comparar digitações | Exibir forma tocada e som resultante. Desfazer sem perder o original. | R$ 0 |
-| 3.0 • Partituras | Abrir MusicXML e MXL, escolher parte, ampliar e seguir compassos com o cursor | Validar pausas, durações, acidentes, mudanças de andamento e repetições em exemplos autorizados. Permitir corrigir o alinhamento com a gravação. | R$ 0 |
-| 3.1 • Tablaturas | Experimentar Guitar Pro com alphaTab. Preservar afinação, cordas e casas registradas no arquivo | Testar GP3, GP4 e GP5 separadamente. Anunciar somente formatos validados. Confirmar licenças dos recursos distribuídos. | R$ 0 |
-| 3.2 • Pesquisa e identificação musical | Pesquisa opcional no servidor local com MusicBrainz e Chromaprint + AcoustID | Confirmar envio externo de metadados ou impressão digital. Permitir preenchimento manual sem conexão. | R$ 0 |
-| 4.0 • Sincronização manual | Tocar em cada acorde no momento certo, ajustar marcações, repetir trecho A–B e reduzir velocidade | Sincronizar oito compassos, corrigir um ponto, buscar no áudio e reabrir. Manter alinhamento do instrumento e da cifra a 0,75× e 1×. | R$ 0 |
-| 4.1 • Alinhamento assistido | Sugerir marcações entre o áudio e a referência do usuário, com alinhamento temporal dinâmico (DTW) em um worker | Comparar com marcações manuais, medir desvio em milissegundos e permitir aceitar ou desfazer sugestões sem sobrescrever edições. | R$ 0 |
-| 4.2 • Confiança e correção | Mostrar alternativas e corrigir notas, acordes e tempos | Conferir persistência das correções e só mostrar probabilidades após calibrar com exemplos anotados. | R$ 0 |
-| 5.0 • Círculo das quintas | Explorar relações harmônicas, modulações e transições | Destacar notas comuns e intervalos em exemplos conhecidos. | R$ 0 |
-| 5.1 • CAGED e mapa do braço | Exibir intervalos, escalas, tríades, tétrades e trajetos entre digitações | Comparar as alturas em cada corda e o deslocamento sugerido. | R$ 0 |
-| 5.2 • Professor por regras | Explicar o trecho selecionado nos dois modos | Validar as sete perguntas de referência sem rede ou chaves. | R$ 0 |
-| 6.0 • Separação avançada de instrumentos | Mesa de mixagem, volume e solo por pista. Demucs no servidor local e avaliação de WebGPU ou WASM no navegador | Medir tempo e memória com uma gravação própria. Exibir só pistas disponíveis e preservar a opção de áudio original. | R$ 0 |
-| 6.1 • Digitalização | Converter fotos e PDFs em MusicXML com Audiveris local | Revisar compassos e corrigir erros antes de salvar. Abrir o XML exportado também no Pages. | R$ 0 |
-| 6.2 • Professor com IA local e OpenRouter | Avaliar modelos no navegador e Ollama no computador. Permitir chave própria no Pages e chave do servidor no modo local | Comparar as explicações com as regras e testar a indisponibilidade dos provedores. | R$ 0* |
-| 7.0 • PWA instalável e offline | Instalar a SPA e abrir estudos salvos sem rede | Após o primeiro carregamento, testar modo avião, atualização do modelo e limpeza de cache sem apagar estudos. | R$ 0 |
+| [2.0](https://github.com/JonathanBenicio/entrenotas/issues/1) • Polifonia estável | Importar, cancelar, alternar entre notas e acordes e ouvir camadas | Testar uma gravação de 3 min em Android e iPhone reais. Registrar tempo, falhas e consumo de memória quando disponível. Cancelar e importar de novo sem travar. Comparar tríades detectadas com uma referência conhecida e registrar erros. | R$ 0 |
+| [2.0A](https://github.com/JonathanBenicio/entrenotas/issues/2) • Modos | Selecionar navegador ou servidor pela configuração | Testar o build do Pages isolado e o modo local com API simulada. | R$ 0 |
+| [2.0B](https://github.com/JonathanBenicio/entrenotas/issues/3) • Docker | Subir SPA e FastAPI com um comando | Verificar saúde, recursos disponíveis e funcionamento com a API desligada. | R$ 0 |
+| [2.1](https://github.com/JonathanBenicio/entrenotas/issues/4) • Biblioteca local | Salvar análise, marcações e posição do player. Áudio opcional. Exportar e restaurar o estudo | Fechar a aba e reabrir sem repetir a análise. Testar falta de espaço, exclusão, restauração e associação manual do áudio. | R$ 0 |
+| [2.2](https://github.com/JonathanBenicio/entrenotas/issues/5) • Importação e editor de cifras | Colar texto, importar TXT ou ChordPro, editar e associar links | Preservar acordes invertidos, sétimas, acidentes e o texto original. | R$ 0 |
+| [2.3](https://github.com/JonathanBenicio/entrenotas/issues/6) • Transposição e digitações | Transpor o tom, simular capotraste e comparar digitações | Exibir forma tocada e som resultante. Desfazer sem perder o original. | R$ 0 |
+| [3.0](https://github.com/JonathanBenicio/entrenotas/issues/7) • Partituras | Abrir MusicXML e MXL, escolher parte, ampliar e seguir compassos com o cursor | Validar pausas, durações, acidentes, mudanças de andamento e repetições em exemplos autorizados. Permitir corrigir o alinhamento com a gravação. | R$ 0 |
+| [3.1](https://github.com/JonathanBenicio/entrenotas/issues/8) • Tablaturas | Experimentar Guitar Pro com alphaTab. Preservar afinação, cordas e casas registradas no arquivo | Testar GP3, GP4 e GP5 separadamente. Anunciar somente formatos validados. Confirmar licenças dos recursos distribuídos. | R$ 0 |
+| [3.2](https://github.com/JonathanBenicio/entrenotas/issues/9) • Pesquisa e identificação musical | Pesquisa opcional no servidor local com MusicBrainz e Chromaprint + AcoustID | Confirmar envio externo de metadados ou impressão digital. Permitir preenchimento manual sem conexão. | R$ 0 |
+| [4.0](https://github.com/JonathanBenicio/entrenotas/issues/10) • Sincronização manual | Tocar em cada acorde no momento certo, ajustar marcações, repetir trecho A–B e reduzir velocidade | Sincronizar oito compassos, corrigir um ponto, buscar no áudio e reabrir. Manter alinhamento do instrumento e da cifra a 0,75× e 1×. | R$ 0 |
+| [4.1](https://github.com/JonathanBenicio/entrenotas/issues/11) • Alinhamento assistido | Sugerir marcações entre o áudio e a referência do usuário, com alinhamento temporal dinâmico (DTW) em um worker | Comparar com marcações manuais, medir desvio em milissegundos e permitir aceitar ou desfazer sugestões sem sobrescrever edições. | R$ 0 |
+| [4.2](https://github.com/JonathanBenicio/entrenotas/issues/12) • Confiança e correção | Mostrar alternativas e corrigir notas, acordes e tempos | Conferir persistência das correções e só mostrar probabilidades após calibrar com exemplos anotados. | R$ 0 |
+| [5.0](https://github.com/JonathanBenicio/entrenotas/issues/13) • Círculo das quintas | Explorar relações harmônicas, modulações e transições | Destacar notas comuns e intervalos em exemplos conhecidos. | R$ 0 |
+| [5.1](https://github.com/JonathanBenicio/entrenotas/issues/14) • CAGED e mapa do braço | Exibir intervalos, escalas, tríades, tétrades e trajetos entre digitações | Comparar as alturas em cada corda e o deslocamento sugerido. | R$ 0 |
+| [5.2](https://github.com/JonathanBenicio/entrenotas/issues/15) • Professor por regras | Explicar o trecho selecionado nos dois modos | Validar as sete perguntas de referência sem rede ou chaves. | R$ 0 |
+| [6.0](https://github.com/JonathanBenicio/entrenotas/issues/16) • Separação avançada de instrumentos | Mesa de mixagem, volume e solo por pista. Demucs no servidor local e avaliação de WebGPU ou WASM no navegador | Medir tempo e memória com uma gravação própria. Exibir só pistas disponíveis e preservar a opção de áudio original. | R$ 0 |
+| [6.1](https://github.com/JonathanBenicio/entrenotas/issues/17) • Digitalização | Converter fotos e PDFs em MusicXML com Audiveris local | Revisar compassos e corrigir erros antes de salvar. Abrir o XML exportado também no Pages. | R$ 0 |
+| [6.2](https://github.com/JonathanBenicio/entrenotas/issues/18) • Professor com IA local e OpenRouter | Avaliar modelos no navegador e Ollama no computador. Permitir chave própria no Pages e chave do servidor no modo local | Comparar as explicações com as regras e testar a indisponibilidade dos provedores. | R$ 0* |
+| [7.0](https://github.com/JonathanBenicio/entrenotas/issues/19) • PWA instalável e offline | Instalar a SPA e abrir estudos salvos sem rede | Após o primeiro carregamento, testar modo avião, atualização do modelo e limpeza de cache sem apagar estudos. | R$ 0 |
 
 \* O orçamento considera hardware próprio já disponível e exclui energia, internet e compra de equipamentos. Nenhum serviço pago é necessário para executar o plano. A integração automática com o Cifra Club fica fora da estimativa até haver uma opção confirmada.
 
