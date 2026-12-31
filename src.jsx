@@ -1,3 +1,4 @@
+import { Frets } from "./Frets.jsx";
 import { Circle } from "./Circle.jsx";
 import { chordNotes, transpose } from "./charts";
 import { Correction } from "./Correction.jsx";
@@ -653,6 +654,7 @@ function App() {
           previous={previous}
           sound={sound}
         />
+        <Frets key={song.title + key} tonic={key} sound={sound} />
         <div className="layout">
           <div className="left">
             <section>

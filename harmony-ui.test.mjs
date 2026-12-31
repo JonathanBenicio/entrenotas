@@ -25,6 +25,16 @@ try {
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
+  await p.getByText("Mapa do violão · CAGED").click();
+  assert.equal(await p.locator(".fretGrid button").count(), 96);
+  await p.getByLabel("Escala ou acorde").selectOption("Tétrade m7");
+  await p.getByLabel("Forma maior").selectOption("E");
+  await p.getByLabel("Intervalos", { exact: true }).check();
+  await click("Corda 6, casa 8, C");
+  assert.equal(await p.locator(".fretGrid [data-grip=true]").count(), 6);
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
   assert.deepEqual(errors, []);
   console.log("Círculo das quintas OK");
 } finally {

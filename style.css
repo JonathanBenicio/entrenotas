@@ -1159,3 +1159,9 @@ progress {
 .fifths button[aria-current=true]{outline:2px solid var(--purple)}
 .fifths small{color:inherit;opacity:.8}
 @media(max-width:740px){.harmonic{grid-template-columns:1fr}.fifths{max-width:320px;margin:auto}}
+.fretScroll { max-width:100%;overflow-x:auto; margin-bottom:1rem; }
+.fretGrid {display:grid;grid-template-columns:repeat(16,minmax(46px,1fr));gap:4px;text-align:center;padding:4px}
+.fretGrid button {height:42px;background:var(--panel);border-radius:6px;color:var(--muted)}
+.fretGrid button[data-on=true]{background:#193f39;color:var(--green)}
+.fretGrid button[data-grip=true]{outline:2px solid var(--purple)}
+main.wrap {grid-template-columns:minmax(0,1fr)} .sync {min-width:0} .sync .chartOptions label{display:flex;align-items:center;gap:6px;min-width:0}.sync .chartOptions select{min-width:0;background:var(--panel)}
