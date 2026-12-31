@@ -1,16 +1,19 @@
+import type { NoteEvent, Triad } from "./types/music.ts";
 import { Note } from "tonal";
 import { names, sol, triadTypes, tuning } from "./music.js";
-import { pcs } from "./relations.js";
+import { pcs } from "./relations.ts";
 
-export function identifyTriad(event) {
+export function identifyTriad(event: NoteEvent): Triad | null {
   const notes = pcs(event.notes);
   if (notes.length === 1) return { root: notes[0], quality: "", manual: true };
   if (notes.length !== 3) return null;
   const spelling = event.label?.match(/^[A-G][#b]*/)?.[0];
   const roots = spelling ? [Note.chroma(spelling)] : notes;
-  const matches = [];
+  const matches: Triad[] = [];
   for (const root of roots) {
-    for (const [quality, type] of Object.entries(triadTypes)) {
+    if (root == null) continue;
+    for (const quality of Object.keys(triadTypes) as Triad["quality"][]) {
+      const type = triadTypes[quality];
       if (type.steps.every((n) => notes.includes((n + root) % 12)))
         matches.push({ root, quality, spelling });
     }
@@ -18,7 +21,7 @@ export function identifyTriad(event) {
   return matches.length === 1 ? matches[0] : null;
 }
 
-export function formation({ root, quality, spelling = names[root] }) {
+export function formation({ root, quality, spelling = names[root] }: Triad) {
   const { steps, intervals } = triadTypes[quality];
   // Três cordas mais agudas. A quinta precisa de até três casas abaixo da fundamental.
   const firstFret = 3 + ((root - (tuning[2] % 12) - 3 + 12) % 12);

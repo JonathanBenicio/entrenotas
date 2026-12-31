@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Volume2, AudioLines } from "lucide-react";
 import { Tool } from "./Tool";
 import { names, sol, triadTypes } from "./music";
-import { identifyTriad, formation } from "./triads.js";
+import { identifyTriad, formation } from "./triads.ts";
 const roles = ["Fundamental", "Terça", "Quinta"];
 const distances = {
   3: "Menor",

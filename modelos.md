@@ -23,7 +23,7 @@ Escreva o objetivo em linguagem natural. O Codex usa [AGENTS.md](AGENTS.md) para
 ## Entrega
 
 - Resultado observável para quem estuda.
-- Marco P0–P3, dependências e exclusões.
+- Marco P0–P4, dependências e exclusões.
 - Cenário de aceite com condição inicial, ação e resultado.
 - Falha ou indisponibilidade, impacto em privacidade e consumo.
 - Evidência exigida e procedimento de reversão.

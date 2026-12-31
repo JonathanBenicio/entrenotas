@@ -1,11 +1,13 @@
+import type { Notes, VoiceMovement } from "./types/music.ts";
 import { names, scale, degrees } from "./music.js";
-export const pcs = (notes) => Array.from(new Set(notes.map((n) => n % 12)));
+export const pcs = (notes: Notes) =>
+  Array.from(new Set(notes.map((n) => n % 12)));
 export const circle = Array.from({ length: 12 }, (_, i) => (i * 7) % 12);
-export const degree = (note, key) =>
+export const degree = (note: number, key: number) =>
   degrees[scale.indexOf((note - key + 12) % 12)] || "fora do campo";
-export const steps = (a, b) => ((b - a + 18) % 12) - 6;
+export const steps = (a: number, b: number) => ((b - a + 18) % 12) - 6;
 // Preserva as classes comuns e busca pares distintos com distância mínima.
-export function movement(before, after) {
+export function movement(before: Notes, after: Notes) {
   const left = pcs(before),
     right = pcs(after);
   const common = left.filter((n) => right.includes(n));
@@ -14,8 +16,13 @@ export function movement(before, after) {
   const reversed = a.length > b.length;
   if (reversed) [a, b] = [b, a];
   let best = Infinity,
-    pairs = [];
-  function visit(i, available, total, path) {
+    pairs: VoiceMovement[] = [];
+  function visit(
+    i: number,
+    available: Notes,
+    total: number,
+    path: VoiceMovement[],
+  ) {
     if (total >= best) return;
     if (i === a.length) {
       best = total;
@@ -44,5 +51,5 @@ export function movement(before, after) {
     ),
   };
 }
-export const pitchNames = (notes) =>
+export const pitchNames = (notes: Notes) =>
   notes.map((n) => names[n]).join(" · ") || "nenhuma";

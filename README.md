@@ -5,6 +5,10 @@
 
 SPA em português para explorar notas, acordes e posições de instrumentos. React, Vite, Web Audio, Tonal, Pitchy e @tonejs/midi. O modo Pages processa arquivos no navegador. O modo local oferece serviços opcionais.
 
+## Desenvolvimento com TypeScript
+
+A migração é gradual. Os módulos de relações e tríades usam os [tipos musicais](types/music.ts). Execute `npm run typecheck` para conferir TS e TSX sem emitir arquivos. O Vite transpila o código e o `tsx` permite que os testes do Node importem módulos TypeScript. A verificação estrita ainda não cobre o JavaScript legado.
+
 ## Uso
 
 Com Node.js 22 ou superior, execute `npm ci` e `npm run dev`. Abra o endereço local do Vite. Para gerar a versão estática use `npm run build`. Para empacotar uma versão autônoma rode `npm run packhtml` e abra `dist/EntreNotas.html`.

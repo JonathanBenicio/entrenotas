@@ -17,6 +17,7 @@ Escopo da análise — integrações e habilidades disponíveis nesta sessão. A
    Em outro terminal, na mesma pasta, executar os testes e o build. Para mudanças de interface, incluir o teste móvel.
 
    ```sh
+   npm run typecheck
    npm test
    node mobile.mjs
    npm run build
@@ -60,7 +61,7 @@ Para os demais plugins, não foi confirmada uma franquia gratuita individual. Ac
 
 **Exemplo de capacidade** — Se um estudo ocupar 250 kB, 1.000 estudos ocuparão cerca de 250 MB antes de índices e revisões. Já dez gravações de 100 MB consumiriam aproximadamente 1 GB. Medir dez estudos reais autorizados antes de dimensionar. Listar metadados e baixar a análise apenas ao abrir.
 
-## Primeiro ciclo sugerido — Ouvir aba
+## P1 — Ouvir aba após a base TypeScript
 
 | Ordem | Tarefa | Evidência para concluir |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 import { names, scale, describe, triad } from "./music.js";
-import { movement, pcs, pitchNames, degree } from "./relations.js";
+import { movement, pcs, pitchNames, degree } from "./relations.ts";
 import { shortest, formatShape } from "./frets.js";
 export const questions = [
   "Por que essa nota combina com o acorde?",

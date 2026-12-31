@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test triads.test.mjs teacher.test.mjs frets.test.mjs relations.test.mjs corrections.test.mjs alignment.test.mjs audio.test.mjs charts.test.mjs && node check.mjs && node study.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test triads.test.mjs teacher.test.mjs frets.test.mjs relations.test.mjs corrections.test.mjs alignment.test.mjs audio.test.mjs charts.test.mjs && node check.mjs && node study.test.mjs",
     "dev": "vite",
     "build": "vite build && node pwa.mjs dist",
     "packhtml": "vite build --mode standalone && node pack.mjs",
@@ -39,7 +40,11 @@
     "vite": "^6.4.6"
   },
   "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "playwright": "^1.66.1",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.18",
+    "typescript": "^5.9.3"
   }
 }
