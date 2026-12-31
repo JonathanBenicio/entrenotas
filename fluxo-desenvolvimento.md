@@ -22,7 +22,7 @@ Escopo da análise — integrações e habilidades disponíveis nesta sessão. A
    npm run build
    ```
 
-   Os testes de navegador usam localhost na porta 5173 e Chromium. Configurar CHROME se o executável estiver em outro caminho. O teste móvel emula um aparelho. Validar microfone, permissões e captura em dispositivos reais.
+   Os testes de navegador usam localhost na porta 5173 e Chromium. Configurar CHROME se o executável estiver em outro caminho. O teste móvel emula um aparelho. Validar microfone, permissões e captura em dispositivos reais. Para os dois MP3 privados, seguir o [plano de testes locais](plano-testes.md).
 6. **Revisar e entregar.** Incluir no PR o que mudou, como reproduzir, resultados, limites e como reverter. Para mudanças visuais, anexar evidências sem dados pessoais. Após autorização de publicação, gerar a distribuição com `npm run pages`, revisar `docs/` e conferir o site em `/entrenotas/`. Fechar a tarefa após validar.
 7. **Validar PRs automaticamente.** O [workflow](.github/workflows/validacao.yml) valida PRs que alterem algo além de Markdown e docs/. Também permite disparo manual após inclusão na branch padrão. Cancela execuções superadas, usa permissões de leitura e não publica. O GitHub precisa receber o arquivo e permitir Actions para o fluxo executar.
 
