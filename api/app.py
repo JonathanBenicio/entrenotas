@@ -12,11 +12,12 @@ app = FastAPI(docs_url=None, redoc_url=None)
 from identify import router as identification
 app.include_router(identification)
 engine = os.getenv("ENGINE")
+from engines import router as engines, installed
+app.include_router(engines)
 
 @app.get("/api/health")
 async def health():
-    # Reserved engines remain unavailable until their adapters load a model.
-    return {"ok": True, "role": engine or "api", "ready": not engine}
+    return {"ok": True, "role": engine or "api", "ready": not engine or installed()}
 
 def ready(name):
     address = "llm:11434/api/tags" if name == "llm" else f"{name}:8000/api/health"

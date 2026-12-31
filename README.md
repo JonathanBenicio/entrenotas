@@ -4,7 +4,7 @@
 [Roadmap de dados e serviços opcionais](roadmap-dados.md)
 
 
-SPA em português para explorar notas, acordes e posições de instrumentos. React, Vite, Web Audio, Tonal, Pitchy e @tonejs/midi. Todo processamento acontece no navegador.
+SPA em português para explorar notas, acordes e posições de instrumentos. React, Vite, Web Audio, Tonal, Pitchy e @tonejs/midi. O modo Pages processa arquivos no navegador. O modo local oferece serviços opcionais.
 
 ## Uso
 
@@ -50,8 +50,8 @@ Use `npm run local` (ou `docker compose up --build`) e acesse http://127.0.0.1:5
 
 - A instalação básica usa CPU e não exige chaves. `GET /api/health` e `GET /api/capabilities` mostram a saúde e os recursos disponíveis.
 - Para testar a fila, envie `{"kind":"note-histogram","notes":[60,64,67]}` com POST para `/api/jobs`. Use GET ou DELETE em `/api/jobs/{id}` para consultar ou cancelar. Até duas tarefas executam em paralelo, oito podem estar ativas e ficam em memória os últimos 64 registros. Nenhum áudio é enviado automaticamente. Rode `docker compose exec api python -m unittest test_jobs`.
-- Os perfis `audio` e `omr` reservam serviços e volumes para os adaptadores Demucs e Audiveris das versões 6.0 e 6.1. Permanecem indisponíveis até carregar os respectivos modelos. O perfil `llm` usa Ollama e só sinaliza disponibilidade com modelo instalado. O professor integra esses modelos na 6.2.
-- Para iniciar um perfil, use por exemplo `docker compose --profile llm up --build`. Consulte o tamanho das imagens e do modelo escolhido antes de baixar. Ollama e modelos podem ocupar vários GB e exigir memória adicional. Nenhum peso é baixado automaticamente pelo EntreNotas local.
+- O perfil `audio` usa Demucs e o perfil `omr` é dedicado ao Audiveris. O perfil `llm` usa Ollama e só sinaliza disponibilidade com modelo instalado. O professor integra esses modelos na 6.2.
+- Para iniciar um perfil, use por exemplo `docker compose --profile llm up --build`. Consulte o tamanho das imagens e do modelo escolhido antes de baixar. Ollama e modelos podem ocupar vários GB e exigir memória adicional. O Demucs baixa os pesos no primeiro pedido de separação.
 
 ## Minha biblioteca
 
@@ -93,3 +93,13 @@ Na reprodução pausada, abra **Revisar evento** para ajustar o início e usar n
 No **Mapa do violão**, alterne entre nomes e intervalos e compare uma escala, tríade ou tétrade com o contorno de uma forma maior CAGED. A sugestão de caminho compara até quatro digitações por acorde. A medida de deslocamento é uma aproximação e não modela cada dedo.
 
 O **Professor musical** usa regras locais para sete perguntas. Pause no trecho, escolha a nota em foco quando aplicável e ouça o evento e o exemplo. As respostas partem do tom maior de referência e das notas disponíveis. Confira a análise antes de interpretar a função de um acorde.
+
+## Mesa de mixagem
+
+Ative a mesa e use o player em **Original**. M silencia e S isola uma ou mais pistas. Volte ao original antes de mudar o modo de audição. As camadas do navegador são aproximações espectrais. O alinhamento dos players é aproximado e pode variar por aparelho.
+
+Para separar voz, bateria, baixo e outros no computador use `docker compose --profile audio up --build` em Linux x86-64. Reserve vários GB para a imagem de CPU, aproximadamente 80 MB para o primeiro download do HTDemucs e ao menos 4 GB de RAM livre. Em **Mesa de mixagem**, envie um arquivo de até 32 MB e 10 minutos ao serviço local. O processamento pode demorar vários minutos. Cancelar a espera interrompe a requisição no navegador. O servidor conclui o processo com limite de tempo e limpa os temporários.
+
+Baixe as pistas em ZIP antes de sair do estudo. No celular, abra a mesma gravação e importe o ZIP na mesa. As pistas compartilham a origem em zero. Use o backup JSON da biblioteca para transportar as marcações. Para analisar só uma pista, extraia o MP3 correspondente e importe-o no player.
+
+Na avaliação com PyTorch 2.6 e ONNX opset 17, a conversão direta do HTDemucs parou na STFT complexa. O teste isolado do ONNX Runtime Web em WASM mediu apenas multiplicação de máscaras, sem inferência do modelo. Por isso o Pages mantém o método leve e aceita as pistas já processadas.

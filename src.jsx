@@ -1,3 +1,4 @@
+import Mixer from "./Mixer.jsx";
 import { Teacher } from "./Teacher.jsx";
 import { Frets } from "./Frets.jsx";
 import { Circle } from "./Circle.jsx";
@@ -569,6 +570,16 @@ function App() {
           </div>
         </section>
         <Range song={song} time={time} seek={seek} />
+        {song.audio && song.layers && (
+          <Mixer
+            key={song.audio.src}
+            song={song}
+            layer={layer}
+            changeLayer={changeLayer}
+            volume={vol}
+            pause={pause}
+          />
+        )}
         {analysis && (
           <section className="trackSettings">
             {song.layers ? (

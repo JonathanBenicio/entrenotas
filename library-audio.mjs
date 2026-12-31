@@ -8,7 +8,7 @@ const click = (name) => p.getByRole("button", { name, exact: true }).click();
 const open = () => click("Minha biblioteca");
 try {
   await p.goto(process.env.URL || "http://localhost:5173");
-  await p.locator("input[type=file]").setInputFiles(process.env.MP);
+  await p.locator('input[accept*=".mp3"]').setInputFiles(process.env.MP);
   await p.locator(".trackSettings").waitFor({ timeout: 180000 });
   await p.locator(".wave").click();
   const pos = () => p.locator(".wave input").inputValue();

@@ -45,7 +45,7 @@ try {
     waitUntil: "networkidle",
   });
   const upload = async () => {
-    await p.locator("input[type=file]").setInputFiles(process.env.MP);
+    await p.locator('input[accept*=".mp3"]').setInputFiles(process.env.MP);
   };
   await upload();
   await p.getByText("Cancelar análise").click();
@@ -90,6 +90,16 @@ try {
         (nodes) => nodes.filter((n) => !n.textContent.includes("–")).length,
       ),
   );
+  assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await p.locator(".mixer summary").tap();
+  await p.getByText("Ativar mixagem").tap();
+  await p.getByLabel("Volume de Graves").fill("45");
+  await p.getByLabel("Solo Graves").tap();
+  await p.getByLabel("Silenciar Harmônicos").tap();
+  await p.locator(".play").tap();
+  await p.waitForTimeout(750);
+  await p.getByText("Ouvir original", { exact: true }).tap();
+  await p.locator(".play").tap();
   assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   console.log("OK");

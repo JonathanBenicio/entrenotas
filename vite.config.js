@@ -12,6 +12,9 @@ export default defineConfig(({ mode }) => {
       runtime === "local"
         ? {
             proxy: {
+              "/api/audio/process": {
+                target: process.env.AUDIO_TARGET || "http://127.0.0.1:8001",
+              },
               "/api": process.env.API_TARGET || "http://127.0.0.1:8000",
             },
           }

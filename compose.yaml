@@ -18,7 +18,7 @@ services:
     tmpfs: ["/tmp:size=64m"]
   audio:
     profiles: [audio]
-    build: ./api
+    build: {context: ./api, dockerfile: Dockerfile.audio}
     environment: { ENGINE: audio }
     volumes: ["audio-models:/models"]
   omr:
