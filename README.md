@@ -37,3 +37,7 @@ Os testes unitários rodam com `node --test audio.test.mjs`. Para validar a aná
 A publicação usa a pasta `docs` da branch `main` no repositório `entrenotas`. O endereço esperado é [JonathanBenicio.github.io/entrenotas/](https://jonathanbenicio.github.io/entrenotas/).
 
 Para atualizar, execute `npm ci` e `npm run pages`. Confira os arquivos gerados em `docs` e inclua as mudanças no commit junto com o código-fonte. O comando gera o site com o prefixo `/entrenotas/` e inclui `.nojekyll`. Na primeira publicação, selecione **Settings → Pages → Deploy from a branch → main → /docs** e salve.
+
+## Modos de execução
+
+O padrão de `npm run dev` é `browser`. Com `VITE_RUNTIME=local npm run dev`, a SPA acompanha as capacidades do servidor pelo proxy de mesma origem em `/api`. A variável privada `API_TARGET` do Vite permite trocar o destino padrão `http://127.0.0.1:8000`. O player continua disponível quando a API cai. Os comandos `npm run pages` e `npm run packhtml` sempre selecionam o navegador. Execute `node runtime.test.mjs` para conferir o isolamento ou `TEST_LOCAL=1 node runtime.test.mjs` no modo local para simular queda e recuperação da API.

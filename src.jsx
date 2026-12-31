@@ -1,3 +1,4 @@
+import {RuntimeStatus} from "./RuntimeStatus.jsx";
 import React, { useState as state, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -404,6 +405,7 @@ function App() {
         </div>
       </header>
       <main className="wrap">
+        {__LOCAL__ && <RuntimeStatus/>}
         <section className="player">
           <img src="./cover.svg" alt="" />
           <div className="meta">

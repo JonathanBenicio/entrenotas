@@ -7,8 +7,8 @@
     "test": "node --test audio.test.mjs && node check.mjs",
     "dev": "vite",
     "build": "vite build",
-    "packhtml": "npm run build && node pack.mjs",
-    "pages": "vite build --base=/entrenotas/ --outDir docs && node -e \"require('fs').writeFileSync('docs/.nojekyll','')\"",
+    "packhtml": "vite build --mode standalone && node pack.mjs",
+    "pages": "vite build --mode pages --base=/entrenotas/ --outDir docs && node -e \"require('fs').writeFileSync('docs/.nojekyll','')\"",
     "test:audio": "node test-audio.mjs"
   },
   "keywords": [],
