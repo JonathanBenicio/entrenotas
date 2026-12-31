@@ -1070,3 +1070,22 @@ progress {
   gap: 12px;
   overflow-wrap: anywhere;
 }
+.chartOptions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 10px 0;
+}
+.chartOptions select {
+  position: static;
+  opacity: 1;
+  width: auto;
+}
+.chartOptions select,
+.chartOptions button {
+  background: #282932;
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 8px;
+}

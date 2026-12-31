@@ -13,13 +13,11 @@ try {
   await click("Editar cifra");
   const content =
     "{title: Estudo de teste}\n{artist: EntreNotas}\n{key: D}\nD/F#\n[Am7]texto\n{extra: teste}";
-  await p
-    .locator('input[accept*=".cho"]')
-    .setInputFiles({
-      name: "teste.cho",
-      mimeType: "text/plain",
-      buffer: Buffer.from(content),
-    });
+  await p.locator('input[accept*=".cho"]').setInputFiles({
+    name: "teste.cho",
+    mimeType: "text/plain",
+    buffer: Buffer.from(content),
+  });
   await p.getByText(/2 acordes/).waitFor();
   await p.getByLabel("Referência HTTPS").fill("javascript:test");
   await click("Aplicar ao estudo");
@@ -29,6 +27,17 @@ try {
   assert.equal(await p.locator(".chartLines button").count(), 2);
   await p.locator(".chartLines button").first().click();
   assert.equal(await p.locator(".chord strong").textContent(), "D/F#");
+  await p.getByLabel("Capotraste").selectOption("2");
+  assert.equal(
+    await p.locator(".chartLines button").first().textContent(),
+    "C/E",
+  );
+  await p.locator(".chartLines button").first().click();
+  assert.equal(await p.locator(".chord strong").textContent(), "D/F#");
+  await p.getByLabel("Semitons").selectOption("2");
+  await p.locator(".chartLines button").first().click();
+  assert.equal(await p.locator(".chord strong").textContent(), "E/G#");
+  await click("Tom original");
   await click("Editar cifra");
   await p.getByLabel("Texto da cifra").fill("C");
   await click("Restaurar texto original");

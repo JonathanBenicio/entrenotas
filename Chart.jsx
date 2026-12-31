@@ -1,3 +1,4 @@
+import { transpose, voicings } from "./charts";
 import React, { useState, useMemo, useRef } from "react";
 import { parseChart, readChart, chordNotes } from "./charts";
 export function ChartEditor({ song, close }) {
@@ -22,7 +23,7 @@ export function ChartEditor({ song, close }) {
     }
   }
   function save() {
-    const chart = readChart({ text, link, original });
+    const chart = readChart({ ...song.chart, text, link, original });
     if (!chart) return report("Use um endereço HTTPS válido.");
     song.chart = text || link ? chart : undefined;
     close();
@@ -78,6 +79,29 @@ export function ChartEditor({ song, close }) {
 }
 export function Chart({ song, preview }) {
   const chart = song.chart;
+  const [prefs, change] = useState({ shift: chart.shift, capo: chart.capo });
+  const [active, setActive] = useState(null);
+  const { shift, capo } = prefs;
+  function adjust(patch) {
+    const next = { ...prefs, ...patch };
+    Object.assign(chart, next);
+    change(next);
+    setActive(null);
+    preview(null);
+  }
+  const positions = useMemo(
+    () => (active ? voicings(active, capo) : []),
+    [active, capo],
+  );
+  function select(name) {
+    const label = transpose(name, shift);
+    setActive(label);
+    preview({
+      label,
+      ...(voicings(label, capo)[0] || { notes: chordNotes(label) }),
+    });
+  }
+
   const { metadata: m, lines } = useMemo(() => parseChart(chart.text), [chart]);
   return (
     <section className="chart">
@@ -95,6 +119,58 @@ export function Chart({ song, preview }) {
         )}
       </div>
       <p>{[m.artist, m.key].filter(Boolean).join(" · ")}</p>
+      <div className="chartOptions">
+        <label>
+          Semitons{" "}
+          <select
+            value={shift}
+            onChange={(e) => adjust({ shift: +e.target.value })}
+          >
+            {Array.from({ length: 23 }, (_, i) => (
+              <option key={i} value={i - 11}>
+                {i - 11}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Capotraste{" "}
+          <select
+            value={capo}
+            onChange={(e) => adjust({ capo: +e.target.value })}
+          >
+            {Array.from({ length: 10 }, (_, i) => (
+              <option key={i}>{i}</option>
+            ))}
+          </select>
+        </label>
+        <button className="link" onClick={() => adjust({ shift: 0, capo: 0 })}>
+          Tom original
+        </button>
+      </div>
+      <p>
+        Forma exibida · Áudio original inalterado
+        {active && " · Som do acorde " + active}
+      </p>
+      {active && (
+        <div className="chartOptions">
+          {positions.length
+            ? positions.map((v) => (
+                <button
+                  title="Casas físicas da corda grave à aguda"
+                  key={v.key}
+                  onClick={() => preview({ ...v, label: active })}
+                >
+                  {v.shape
+                    .slice()
+                    .reverse()
+                    .map((f) => (f < 0 ? "×" : f))
+                    .join(" ")}
+                </button>
+              ))
+            : "Sem digitação completa nesta região."}
+        </div>
+      )}
       <div className="chartLines">
         {lines.map((line, i) => (
           <div key={i}>
@@ -102,13 +178,8 @@ export function Chart({ song, preview }) {
               typeof t === "string" ? (
                 t
               ) : (
-                <button
-                  key={j}
-                  onClick={() =>
-                    preview({ label: t.name, notes: chordNotes(t.name) })
-                  }
-                >
-                  {t.name}
+                <button key={j} onClick={() => select(t.name)}>
+                  {transpose(t.name, shift - capo)}
                 </button>
               ),
             )}

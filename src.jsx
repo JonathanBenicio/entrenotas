@@ -561,7 +561,13 @@ function App() {
             </small>
           </section>
         )}
-        {song.chart && <Chart song={song} preview={preview} />}
+        {song.chart && (
+          <Chart
+            key={song.title + song.chart.text}
+            song={song}
+            preview={(v) => (v ? preview(v) : pick(null))}
+          />
+        )}
         <div className="layout">
           <div className="left">
             <section>

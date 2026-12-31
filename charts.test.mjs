@@ -13,3 +13,16 @@ test("Preserva diretivas e reconhece baixos, acidentes e acordes inline", () => 
   assert.equal(readChart({ text, link: "javascript:alert(1)" }), undefined);
   assert.equal(readChart({ text }).original, text);
 });
+import { transpose, voicings } from "./charts.js";
+test("Capotraste, baixo invertido, retorno ao original e alturas reais", () => {
+  assert.equal(transpose("D/F#", -2), "C/E");
+  assert.equal(transpose("Bbmaj7", 0), "Bbmaj7");
+  assert.equal(transpose("F#m7/C#", 1), "Gm7/D");
+  const positions = voicings("D/F#", 2);
+  assert(positions.length >= 2);
+  for (const { shape, notes } of positions) {
+    assert(shape.every((f) => f === -1 || f >= 2));
+    assert.equal(notes[0] % 12, 6);
+    assert.deepEqual(new Set(notes.map((n) => n % 12)), new Set([2, 6, 9]));
+  }
+});
