@@ -81,7 +81,8 @@ try {
   console.log(JSON.stringify({ ...stats, analysisMs: Date.now() - start }));
 
   if (fixture) {
-    assert.equal(stats.seconds, 180);
+    // AudioContext can resample the WAV and round the final frame.
+    assert.ok(Math.abs(stats.seconds - 180) <= 1 / 22050);
     const result = fixture.measure(
       await p.evaluate(() => window.exerciseEvents),
       stats.seconds,
@@ -111,13 +112,21 @@ try {
   );
   assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
   await p.locator(".mixer summary").tap();
-  await p.getByText("Ativar mixagem").tap();
+  const enable = p.getByRole("button", { name: "Ativar mixagem", exact: true });
+  const disable = p.getByRole("button", {
+    name: "Ouvir original",
+    exact: true,
+  });
+  await enable.tap();
+  await disable.waitFor();
   await p.getByLabel("Volume de Graves").fill("45");
   await p.getByLabel("Solo Graves").tap();
   await p.getByLabel("Silenciar Harmônicos").tap();
   await p.locator(".play").tap();
   await p.waitForTimeout(750);
-  await p.getByText("Ouvir original", { exact: true }).tap();
+  assert.ok(await disable.isVisible(), await p.locator(".mixer").innerText());
+  await disable.tap();
+  await enable.waitFor();
   await p.locator(".play").tap();
   assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
