@@ -177,6 +177,7 @@ export function Chart({ song, preview, sync, time, seek }) {
         </div>
       )}
       <Sync
+        key={song.chart.text}
         sync={sync}
         song={song}
         time={time}

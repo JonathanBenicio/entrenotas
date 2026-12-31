@@ -6,7 +6,7 @@ const art = data("cover.svg", "image/svg+xml");
 // Worker assets (model and WASM) are inlined by Vite inside the worker bundle.
 function embedWorker(source) {
   return source.replace(
-    /"\/(assets\/analysis\.worker-[^"]+\.js)"/g,
+    /"\/(assets\/(?:analysis|alignment)\.worker-[^"]+\.js)"/g,
     (_, file) =>
       'URL.createObjectURL(new Blob([Uint8Array.from(atob("' +
       readFileSync("dist/" + file).toString("base64") +

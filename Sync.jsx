@@ -1,3 +1,4 @@
+import { Alignment } from "./Alignment.jsx";
 import React, { useMemo, useState } from "react";
 import { parseChart, transpose, chordNotes, voicings } from "./charts";
 
@@ -61,6 +62,13 @@ export function Sync({ sync, song, time, seek, reset }) {
   return (
     <details className="sync">
       <summary>Sincronizar cifra</summary>
+      <Alignment
+        key={JSON.stringify([song.chart.text, song.chart.shift])}
+        song={song}
+        sync={sync}
+        seek={seek}
+        reset={reset}
+      />
       <div className="chartOptions">
         <select
           aria-label="Acorde a marcar"

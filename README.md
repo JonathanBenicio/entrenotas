@@ -79,3 +79,7 @@ No Pages, pesquise na biblioteca ou edite o título e artista manualmente. No mo
 Aplique a cifra ao estudo e abra **Sincronizar cifra**. Durante a reprodução, toque em **Marcar agora** a cada mudança de acorde. Para corrigir um ponto, selecione a ocorrência e use os botões de 50 ms. **Usar cifra no instrumento** acompanha os acordes marcados. Alterar o texto da cifra limpa as marcações.
 
 Para ensaiar, marque A e depois B com pelo menos 0,25 s de intervalo. Escolha a velocidade no player. Salve o estudo na biblioteca para recuperar as marcações e o trecho. Com a SPA em execução, rode `URL=http://localhost:5173 node sync.test.mjs` para testar esse fluxo.
+
+### Sugestões de tempo
+
+Em **Sincronizar cifra**, escolha **Sugerir tempos (DTW)**. O processamento local compara as classes de altura dos eventos com a cifra na ordem escrita, usando até 12 mil quadros e 512 acordes. Expanda as repetições antes de alinhar. O primeiro acorde começa em zero. Introduções, pausas, acordes repetidos e notas ausentes podem deslocar as sugestões. Ouça cada ponto e confira o desvio em milissegundos em relação às marcas manuais. **Preencher lacunas** conserva os pontos existentes e bloqueia conflitos de ordem. Desfaça antes de sair do estudo ou trocar a transposição.
