@@ -4,11 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node check.mjs",
+    "test": "node --test audio.test.mjs && node check.mjs",
     "dev": "vite",
     "build": "vite build",
     "packhtml": "npm run build && node pack.mjs",
-    "pages": "vite build --base=/entrenotas/ --outDir docs && node -e \"require('fs').writeFileSync('docs/.nojekyll','')\""
+    "pages": "vite build --base=/entrenotas/ --outDir docs && node -e \"require('fs').writeFileSync('docs/.nojekyll','')\"",
+    "test:audio": "node test-audio.mjs"
   },
   "keywords": [],
   "author": "",
@@ -17,7 +18,11 @@
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.2",
     "@fontsource-variable/manrope": "^6.0.0",
+    "@spotify/basic-pitch": "^1.0.1",
+    "@tensorflow/tfjs": "^3.21.0",
+    "@tensorflow/tfjs-backend-wasm": "^3.21.0",
     "@tonejs/midi": "^2.0.28",
+    "fft.js": "^4.0.4",
     "lucide-react": "^1.97.0",
     "pitchy": "^4.1.0",
     "react": "^19.3.1",

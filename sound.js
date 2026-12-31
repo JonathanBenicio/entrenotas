@@ -1,3 +1,4 @@
+import { analyze } from "./analyze.js";
 import { Midi } from "@tonejs/midi";
 import { PitchDetector } from "pitchy";
 import { estimateKey } from "./music";
@@ -66,7 +67,7 @@ export async function microphone(callback) {
     stream.getTracks().forEach((t) => t.stop());
   };
 }
-export async function readFile(file) {
+export async function readFile(file, signal, progress) {
   const title = file.name.replace(/\.[^.]+$/, "");
   const bytes = await file.arrayBuffer();
   let events = [],
@@ -74,7 +75,8 @@ export async function readFile(file) {
     bpm,
     meter,
     duration,
-    wave;
+    wave,
+    analysis;
   if (/\.midi?$/i.test(file.name)) {
     const m = new Midi(bytes);
     bpm = Math.round(m.header.tempos[0]?.bpm || 120);
@@ -118,21 +120,33 @@ export async function readFile(file) {
         peak = Math.max(peak, Math.abs(data[j]));
       return peak;
     });
-    for (let i = 0; i + 4096 <= data.length; i += Math.round(rate * 0.08)) {
-      const note = detect(detector, data.subarray(i, i + 4096), rate);
-      if (
-        !events.length ||
-        events[events.length - 1].notes[0] !== (note ?? undefined)
-      ) {
-        if (events.length) events[events.length - 1].end = i / rate;
-        events.push({
-          time: i / rate,
-          end: duration,
-          notes: note ? [note] : [],
-        });
+    try {
+      analysis = await analyze(buffer, signal, progress);
+      events = analysis.events;
+    } catch (error) {
+      if (signal.aborted) throw error;
+      console.warn("Basic Pitch indisponível", error);
+    }
+    if (!analysis || (duration < 3 && !events.some((e) => e.notes.length))) {
+      events = [];
+      for (let i = 0; i + 4096 <= data.length; i += Math.round(rate * 0.08)) {
+        const note = detect(detector, data.subarray(i, i + 4096), rate);
+        if (
+          !events.length ||
+          events[events.length - 1].notes[0] !== (note ?? undefined)
+        ) {
+          if (events.length) events[events.length - 1].end = i / rate;
+          events.push({
+            time: i / rate,
+            end: duration,
+            notes: note ? [note] : [],
+          });
+        }
+        if (signal.aborted) throw new DOMException("Cancelado", "AbortError");
+        if (i % (Math.round(rate * 0.08) * 100) === 0)
+          await new Promise((r) => setTimeout(r, 0));
       }
-      if (events.length % 100 === 99)
-        await new Promise((r) => setTimeout(r, 0));
+      analysis = null;
     }
     audio = new Audio(URL.createObjectURL(file));
   }
@@ -146,6 +160,7 @@ export async function readFile(file) {
     meter,
     wave,
     key: estimateKey(events),
+    analysis,
     imported: true,
   };
 }

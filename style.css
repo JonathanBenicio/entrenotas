@@ -971,3 +971,37 @@ code {
     gap: 3px;
   }
 }
+.trackSettings {
+  display: flex;
+  align-items: center;
+  gap: 18px 32px;
+  flex-wrap: wrap;
+  padding: 16px 24px;
+}
+.trackSettings svg,
+progress {
+  color: var(--green);
+  accent-color: var(--green);
+}
+.trackSettings small {
+  flex: 1;
+  min-width: 195px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+progress {
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .trackSettings {
+    padding: 16px;
+    gap: 12px;
+  }
+  .trackSettings .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .trackSettings .row svg {
+    display: none;
+  }
+}

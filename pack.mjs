@@ -3,13 +3,30 @@ const read = (f) => readFileSync("dist/" + f, "utf8");
 const data = (f, mime) =>
   "data:" + mime + ";base64," + readFileSync("dist/" + f).toString("base64");
 const art = data("cover.svg", "image/svg+xml");
+// Worker assets (model and WASM) are inlined by Vite inside the worker bundle.
+function embedWorker(source) {
+  return source.replace(
+    /"\/(assets\/analysis\.worker-[^"]+\.js)"/g,
+    (_, file) =>
+      'URL.createObjectURL(new Blob([Uint8Array.from(atob("' +
+      readFileSync("dist/" + file).toString("base64") +
+      '"),c=>c.charCodeAt(0))],{type:"text/javascript"}))',
+  );
+}
 const html = read("index.html")
   .replace("/cover.svg", art)
+  .replace(
+    "</body>",
+    () =>
+      "<template>" +
+      read("THIRD-PARTY.txt").replaceAll("<", "&lt;") +
+      "</template></body>",
+  )
   .replace(
     /<script[^>]*src="\/([^"]+)"[^>]*><\/script>/,
     (_, src) =>
       '<script type="module">' +
-      read(src)
+      embedWorker(read(src))
         .replaceAll("./cover.svg", art)
         .replaceAll("</script", "<\\/script") +
       "</script>",

@@ -8,13 +8,24 @@ Com Node.js 22 ou superior, execute `npm ci` e `npm run dev`. Abra o endereço l
 
 O player inicia pausado em um exemplo de Dó maior. Use o título para escolher um dos três estudos ou importe um arquivo. Clique em uma nota para ouvi-la isolada. Use a barra de espaço com o foco fora dos controles para retomar o estudo.
 
+## Importar e analisar áudio
+
+Escolha **Importar música** e selecione um arquivo do dispositivo. Mantenha a página aberta durante a análise. O botão de cancelar interrompe o worker. Para liberar as gravações da sessão, abra o seletor pelo título do player e use o botão de remover.
+
+- **Notas** mostra alturas simultâneas detectadas pelo Spotify Basic Pitch. O modelo processa janelas sobrepostas de áudio mono a 22.050 Hz com TensorFlow.js em um Web Worker. O mostrador agrupa cerca de 116 ms por atualização, com até seis notas de maior ativação.
+- **Acordes** procura tríades maiores, menores e diminutas a cada meio segundo, ponderando duração, intensidade da estimativa e registro grave. Lacunas indicam evidência insuficiente. A posição no braço é sugerida.
+- **Ouvir** alterna entre o original estéreo e três aproximações mono. Máscaras espectrais separam ataques percussivos de componentes sustentados, divididos em graves e harmônicos em torno de 160 Hz. As camadas podem conter voz e vários instrumentos. A análise visual permanece sincronizada com a mistura original.
+- O modelo, pesos e WebAssembly acompanham o worker. O navegador carrega o worker ao importar áudio. Consulte `public/THIRD-PARTY.txt` para as licenças. Se o modelo falhar, o player tenta a análise monofônica simplificada. Não há servidor para upload de gravações.
+
 ## Testes
 
 Com o servidor de desenvolvimento em execução, rode `npm test` em outro terminal. O teste Playwright usa Chromium em `/usr/bin/chromium` por padrão. As variáveis CHROME e URL permitem substituir o executável e o endereço. Os testes usam um microfone simulado, uma tríade MIDI e uma senoide de 440 Hz.
 
+Os testes unitários rodam com `node --test audio.test.mjs`. Para validar a análise completa, use `MP="/caminho/arquivo.mp3" npm run test:audio` com uma gravação musical de pelo menos 30 segundos. Use `ENGINE=webkit` para o perfil de iPhone com Playwright WebKit instalado. Os perfis móveis simulam os navegadores.
+
 ## Limites
 
-- O áudio usa detecção de altura monofônica no primeiro canal. A análise pode omitir passagens complexas, acordes e gravações com ruído. O MIDI permite notas simultâneas. A reprodução sintetizada simplifica o timbre e a articulação.
+- O treino com microfone é monofônico. A análise polifônica exige mais memória e processamento, especialmente em aparelhos móveis. A análise pode omitir passagens complexas, acordes e gravações com ruído. O MIDI permite notas simultâneas. A reprodução sintetizada simplifica o timbre e a articulação.
 - A tonalidade de referência é uma estimativa de escala maior. Os nomes das notas usam sustenidos. A análise usa regras de harmonia e as posições sugeridas podem ser parciais. O baixo adapta a formação à sua tessitura.
 - A pauta mostra alturas sem valores rítmicos. A tablatura indica posições para violão. A onda dos exercícios e arquivos MIDI é ilustrativa.
 - O treino precisa de permissão de microfone e contexto seguro. Prefira localhost ou HTTPS. O conteúdo importado fica na memória da aba.

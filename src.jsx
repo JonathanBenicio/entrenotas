@@ -147,11 +147,28 @@ function App() {
     [live, listen] = state(null),
     [heard, hear] = state(null),
     [msg, message] = state("");
-  const { events, duration, key, audio } = song;
+  const [view, setView] = state("Notas"),
+    [layer, setLayer] = state("Original"),
+    [progress, setProgress] = state(null);
+  const job = useRef(null);
+  const { duration, key, analysis } = song;
+  const chords = analysis && view === "Acordes";
+  const events = chords ? analysis.chords : song.events;
+  const audio = song.layers?.[layer] || song.audio;
+  function changeLayer(value) {
+    const next = song.layers[value];
+    audio.pause();
+    if (next.readyState === 0) next.load();
+    next.currentTime = time;
+    setLayer(value);
+  }
   const idx = Math.max(0, eventIndex(events, time));
   const current = events[idx],
     event = picked || current;
-  const info = describe(event.notes, key, event.label);
+  const info = React.useMemo(
+    () => describe(event.notes, key, event.label),
+    [event, key],
+  );
   const { sorted, d, symbol, title, why, role } = info;
   const tune = instrument === "Baixo" ? [43, 38, 33, 28] : tuning;
   const fretted =
@@ -209,6 +226,8 @@ function App() {
     sound(e.notes);
   }
   function open(m) {
+    job.current?.abort();
+    job.current = null;
     pause();
     live?.stop();
     listen(null);
@@ -218,6 +237,8 @@ function App() {
   }
   function load(s) {
     pause();
+    setLayer("Original");
+    setView("Notas");
     setSong(s);
     pick(null);
     setTime(0);
@@ -267,7 +288,7 @@ function App() {
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [running, speed, loop, song, vol]);
+  }, [running, speed, loop, song, vol, audio, events]);
   useEffect(() => {
     function keydown(e) {
       if (e.key === "Escape") open("");
@@ -285,15 +306,46 @@ function App() {
     e.target.value = "";
     init(vol);
     open("Analisando arquivo…");
+    const controller = new AbortController();
+    job.current = controller;
+    setProgress({ stage: "Preparando o áudio", percent: 0 });
     try {
-      const s = await readFile(f);
+      const s = await readFile(f, controller.signal, (stage, percent) =>
+        setProgress({ stage, percent }),
+      );
+      if (controller.signal.aborted) return;
+      if (s.analysis) {
+        s.layers = { Original: s.audio };
+        const names = ["Graves", "Percussão", "Harmônicos"];
+        s.analysis.parts.forEach((part, i) => {
+          const track = new Audio();
+          track.preload = "metadata";
+          track.src = URL.createObjectURL(part);
+          s.layers[names[i]] = track;
+        });
+      }
       setLibrary((l) => [s, ...l]);
       load(s);
     } catch (err) {
+      if (controller.signal.aborted) return;
       console.error(err);
       show("Falha na leitura");
       message("Escolha um MIDI com notas ou um áudio válido em MP3 ou WAV.");
+    } finally {
+      if (job.current === controller) job.current = null;
     }
+  }
+  function removeSong(s) {
+    if (song === s) load(studies[0]);
+    for (const track of Object.values(
+      s.layers || (s.audio ? { original: s.audio } : {}),
+    )) {
+      track.pause();
+      URL.revokeObjectURL(track.src);
+      track.removeAttribute("src");
+      track.load();
+    }
+    setLibrary((items) => items.filter((item) => item !== s));
   }
   function demo() {
     pause();
@@ -313,7 +365,7 @@ function App() {
       box.scrollLeft =
         el.offsetLeft - box.offsetLeft - (box.clientWidth - el.clientWidth) / 2;
     }
-  }, [idx, song]);
+  }, [idx, song, view]);
   return (
     <>
       <header>
@@ -362,7 +414,11 @@ function App() {
             <div>
               <Music2 size={14} />
               {sol[key]} maior{song.imported ? "*" : ""} <i />{" "}
-              {song.bpm ? song.bpm + " BPM" : "Melodia estimada"}
+              {song.bpm
+                ? song.bpm + " BPM"
+                : analysis
+                  ? "Basic Pitch"
+                  : "Melodia estimada"}
               {song.meter && (
                 <>
                   <i />
@@ -445,6 +501,36 @@ function App() {
             />
           </div>
         </section>
+        {analysis && (
+          <section className="trackSettings">
+            <div className="row">
+              <Headphones size={18} />
+              Ouvir{" "}
+              <Select
+                options={Object.keys(song.layers)}
+                value={layer}
+                change={changeLayer}
+              />
+            </div>
+            <div className="row">
+              Visualizar{" "}
+              <Select
+                options={["Notas", "Acordes"]}
+                value={view}
+                change={(v) => {
+                  pick(null);
+                  setView(v);
+                }}
+              />
+            </div>
+            <small>
+              {chords
+                ? "Tríades estimadas em janelas de meio segundo."
+                : "Notas simultâneas detectadas na gravação."}{" "}
+              A camada de áudio altera apenas o que você ouve.
+            </small>
+          </section>
+        )}
         <div className="layout">
           <div className="left">
             <section>
@@ -583,10 +669,20 @@ function App() {
             <div className="chord">
               <strong>{symbol || "–"}</strong>
               <div>
-                <h3>{title}</h3>
+                <h3>
+                  {analysis && !picked && !sorted.length
+                    ? chords
+                      ? "Sem acorde definido"
+                      : "Sem nota detectada"
+                    : title}
+                </h3>
                 <small>
                   {d >= 0 && sorted.length ? degrees[d] + " grau · " : ""}
-                  {sorted.length ? role : "Silêncio"}
+                  {sorted.length
+                    ? role
+                    : analysis
+                      ? "Estimativa indisponível"
+                      : "Silêncio"}
                 </small>
               </div>
               <Icon
@@ -612,7 +708,11 @@ function App() {
             </div>
             <hr />
             <h3>Por que funciona?</h3>
-            <p>{why}</p>
+            <p>
+              {analysis && !picked && !sorted.length
+                ? "O detector não identificou alturas suficientes neste trecho. Isso também pode acontecer com áudio em reprodução."
+                : why}
+            </p>
             <button className="link" onClick={() => open("Entenda a harmonia")}>
               Ver explicação completa <ChevronRight size={16} />
             </button>
@@ -679,8 +779,9 @@ function App() {
         {song.imported && (
           <p>
             * Tonalidade maior estimada. As posições são sugestões.{" "}
-            {audio &&
-              "A análise procura uma nota por vez e pode falhar com vários instrumentos."}
+            {analysis
+              ? "As camadas são aproximações por frequência e ataques. Podem conter sons de vários instrumentos. As notas e cifras são estimativas da mistura original."
+              : audio && "Análise simplificada de uma nota por vez."}
           </p>
         )}
       </main>
@@ -703,12 +804,27 @@ function App() {
               <h2>{modal}</h2>
               <Icon icon={X} title="Fechar" action={() => open("")} />
             </div>
+            {modal === "Analisando arquivo…" && progress && (
+              <div aria-live="polite">
+                <p>
+                  {progress.stage} · {progress.percent}%
+                </p>
+                <progress max="100" value={progress.percent} />
+                <p>
+                  Mantenha a página aberta. O tempo de análise depende do
+                  aparelho e da duração do arquivo.
+                </p>
+                <button className="link" onClick={() => open("")}>
+                  Cancelar análise
+                </button>
+              </div>
+            )}
             {modal === "Importar música" && (
               <>
                 <p>
-                  Abra um arquivo MIDI para visualizar notas simultâneas ou um
-                  áudio para estimar uma melodia de cada vez. Prefira gravações
-                  de um único instrumento.
+                  Abra um MIDI ou escolha um áudio. O Basic Pitch estima notas
+                  simultâneas. Você poderá explorar acordes e ouvir graves,
+                  percussão e harmônicos separadamente.
                 </p>
                 <button
                   className="primary"
@@ -725,11 +841,20 @@ function App() {
             )}
             {modal === "Escolher música" &&
               library.map((s, i) => (
-                <button className="item" key={i} onClick={() => load(s)}>
-                  <Music2 size={17} />
-                  {s.title} · {clock(s.duration)}
-                  {s === song && <Check />}
-                </button>
+                <div className="row" key={i}>
+                  <button className="item" onClick={() => load(s)}>
+                    <Music2 size={17} />
+                    {s.title} · {clock(s.duration)}
+                    {s === song && <Check />}
+                  </button>
+                  {s.imported && (
+                    <Icon
+                      icon={X}
+                      title={"Remover " + s.title}
+                      action={() => removeSong(s)}
+                    />
+                  )}
+                </div>
               ))}
             {modal === "Ajuda" && (
               <>
@@ -753,8 +878,18 @@ function App() {
             )}
             {modal === "Entenda a harmonia" && (
               <>
-                <h3>{title}</h3>
-                <p>{why}</p>
+                <h3>
+                  {analysis && !picked && !sorted.length
+                    ? chords
+                      ? "Sem acorde definido"
+                      : "Sem nota detectada"
+                    : title}
+                </h3>
+                <p>
+                  {analysis && !picked && !sorted.length
+                    ? "O detector não identificou alturas suficientes neste trecho. Isso também pode acontecer com áudio em reprodução."
+                    : why}
+                </p>
                 <h4>Escala de {sol[key]} maior</h4>
                 <p>{scale.map((n) => sol[(n + key) % 12]).join(" · ")}</p>
                 <p>
