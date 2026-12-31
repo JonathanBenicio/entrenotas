@@ -1,3 +1,5 @@
+import { Circle } from "./Circle.jsx";
+import { chordNotes, transpose } from "./charts";
 import { Correction } from "./Correction.jsx";
 import { corrected } from "./corrections";
 import { useSync, Range } from "./Sync.jsx";
@@ -181,6 +183,12 @@ function App() {
   const requestedTime = useRef(null);
   const current = events[idx],
     event = picked || (current.manual ? current : sync.event || current);
+  const previous =
+    sync.event && !picked && !current.manual
+      ? sync.index > 0
+        ? chordNotes(transpose(sync.symbols[sync.index - 1], song.chart.shift))
+        : []
+      : events[idx - 1]?.notes || [];
   const info = React.useMemo(
     () => describe(event.notes, key, event.label),
     [event, key],
@@ -638,6 +646,13 @@ function App() {
             preview={(v) => (v ? preview(v) : pick(null))}
           />
         )}
+        <Circle
+          key={song.title}
+          tonic={key}
+          event={event}
+          previous={previous}
+          sound={sound}
+        />
         <div className="layout">
           <div className="left">
             <section>

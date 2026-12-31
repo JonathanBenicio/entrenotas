@@ -87,3 +87,5 @@ Para ensaiar, marque A e depois B com pelo menos 0,25 s de intervalo. Escolha a 
 Em **Sincronizar cifra**, escolha **Sugerir tempos (DTW)**. O processamento local compara as classes de altura dos eventos com a cifra na ordem escrita, usando até 12 mil quadros e 512 acordes. Expanda as repetições antes de alinhar. O primeiro acorde começa em zero. Introduções, pausas, acordes repetidos e notas ausentes podem deslocar as sugestões. Ouça cada ponto e confira o desvio em milissegundos em relação às marcas manuais. **Preencher lacunas** conserva os pontos existentes e bloqueia conflitos de ordem. Desfaça antes de sair do estudo ou trocar a transposição.
 
 Na reprodução pausada, abra **Revisar evento** para ajustar o início e usar notas com oitava, uma cifra com sinal de igual ou um hífen para pausa. Salve na biblioteca. As revisões são independentes nas visualizações de notas e acordes e podem ser restauradas.
+
+**Círculo das quintas** segue o evento em reprodução. Explore outra tonalidade maior, ouça o acorde e compare classes de altura com o evento anterior. O cálculo minimiza a soma de distâncias em semitons, sem presumir uma mudança de tom a cada alteração.
