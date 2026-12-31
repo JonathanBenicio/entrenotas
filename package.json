@@ -23,6 +23,7 @@
     "@tensorflow/tfjs": "^3.21.0",
     "@tensorflow/tfjs-backend-wasm": "^3.21.0",
     "@tonejs/midi": "^2.0.28",
+    "dexie": "^4.4.7",
     "fft.js": "^4.0.4",
     "lucide-react": "^1.97.0",
     "pitchy": "^4.1.0",

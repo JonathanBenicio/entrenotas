@@ -1,4 +1,6 @@
-import {RuntimeStatus} from "./RuntimeStatus.jsx";
+import { BookOpen } from "lucide-react";
+import Library from "./Library.jsx";
+import { RuntimeStatus } from "./RuntimeStatus.jsx";
 import React, { useState as state, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -242,9 +244,9 @@ function App() {
     setView("Notas");
     setSong(s);
     pick(null);
-    setTime(0);
+    setTime(s.position || 0);
     show("");
-    if (s.audio) s.audio.currentTime = 0;
+    if (s.audio) s.audio.currentTime = s.position || 0;
   }
   useEffect(() => {
     if (!running) return;
@@ -315,18 +317,11 @@ function App() {
         setProgress({ stage, percent }),
       );
       if (controller.signal.aborted) return;
-      if (s.analysis) {
-        s.layers = { Original: s.audio };
-        const names = ["Graves", "Percussão", "Harmônicos"];
-        s.analysis.parts.forEach((part, i) => {
-          const track = new Audio();
-          track.preload = "metadata";
-          track.src = URL.createObjectURL(part);
-          s.layers[names[i]] = track;
-        });
+      if (s.audio) {
+        s.file = f;
+        s.recording = true;
       }
-      setLibrary((l) => [s, ...l]);
-      load(s);
+      addSong(s);
     } catch (err) {
       if (controller.signal.aborted) return;
       console.error(err);
@@ -335,6 +330,24 @@ function App() {
     } finally {
       if (job.current === controller) job.current = null;
     }
+  }
+  function addSong(s) {
+    if (s.analysis && s.audio) {
+      s.layers = { Original: s.audio };
+      const names = ["Graves", "Percussão", "Harmônicos"];
+      s.analysis.parts.forEach((part, i) => {
+        const track = new Audio();
+        track.preload = "metadata";
+        track.src = URL.createObjectURL(part);
+        s.layers[names[i]] = track;
+      });
+    }
+    const existing = library.find(
+      (item) => item === s || (s.id && item.id === s.id),
+    );
+    if (existing && existing !== s) removeSong(existing);
+    setLibrary((l) => [s, ...l.filter((item) => item !== existing)]);
+    load(s);
   }
   function removeSong(s) {
     if (song === s) load(studies[0]);
@@ -405,7 +418,13 @@ function App() {
         </div>
       </header>
       <main className="wrap">
-        {__LOCAL__ && <RuntimeStatus/>}
+        {__LOCAL__ && <RuntimeStatus />}
+        <div className="studyTools">
+          <button onClick={() => open("Minha biblioteca")}>
+            <BookOpen size={16} />
+            Minha biblioteca
+          </button>
+        </div>
         <section className="player">
           <img src="./cover.svg" alt="" />
           <div className="meta">
@@ -505,15 +524,19 @@ function App() {
         </section>
         {analysis && (
           <section className="trackSettings">
-            <div className="row">
-              <Headphones size={18} />
-              Ouvir{" "}
-              <Select
-                options={Object.keys(song.layers)}
-                value={layer}
-                change={changeLayer}
-              />
-            </div>
+            {song.layers ? (
+              <div className="row">
+                <Headphones size={18} />
+                Ouvir{" "}
+                <Select
+                  options={Object.keys(song.layers)}
+                  value={layer}
+                  change={changeLayer}
+                />
+              </div>
+            ) : (
+              <span>Sem áudio · Reprodução sintetizada</span>
+            )}
             <div className="row">
               Visualizar{" "}
               <Select
@@ -836,10 +859,20 @@ function App() {
                   Selecionar arquivo
                 </button>
                 <p>
-                  O processamento acontece neste navegador. Os arquivos ficam
-                  disponíveis até recarregar a página.
+                  O processamento acontece neste navegador. Use Minha biblioteca
+                  para salvar o estudo antes de recarregar a página.
                 </p>
               </>
+            )}
+            {modal === "Minha biblioteca" && (
+              <Library
+                song={song}
+                time={time}
+                seek={seek}
+                add={addSong}
+                remove={removeSong}
+                close={() => open("")}
+              />
             )}
             {modal === "Escolher música" &&
               library.map((s, i) => (

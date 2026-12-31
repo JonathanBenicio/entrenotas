@@ -1005,3 +1005,26 @@ progress {
     display: none;
   }
 }
+.studyTools {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--green);
+  font-size: 13px;
+}
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow-wrap: anywhere;
+}
+.library p {
+  margin: 0;
+}
+.library .item {
+  justify-content: flex-start;
+}
+.library [role="status"] {
+  color: var(--green);
+}

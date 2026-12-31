@@ -50,3 +50,9 @@ Use `npm run local` (ou `docker compose up --build`) e acesse http://127.0.0.1:5
 - Para testar a fila, envie `{"kind":"note-histogram","notes":[60,64,67]}` com POST para `/api/jobs`. Use GET ou DELETE em `/api/jobs/{id}` para consultar ou cancelar. Até duas tarefas executam em paralelo, oito podem estar ativas e ficam em memória os últimos 64 registros. Nenhum áudio é enviado automaticamente. Rode `docker compose exec api python -m unittest test_jobs`.
 - Os perfis `audio` e `omr` reservam serviços e volumes para os adaptadores Demucs e Audiveris das versões 6.0 e 6.1. Permanecem indisponíveis até carregar os respectivos modelos. O perfil `llm` usa Ollama e só sinaliza disponibilidade com modelo instalado. O professor integra esses modelos na 6.2.
 - Para iniciar um perfil, use por exemplo `docker compose --profile llm up --build`. Consulte o tamanho das imagens e do modelo escolhido antes de baixar. Ollama e modelos podem ocupar vários GB e exigir memória adicional. Nenhum peso é baixado automaticamente pelo EntreNotas local.
+
+## Minha biblioteca
+
+Use **Minha biblioteca** para marcar pontos e salvar a análise e a posição atuais neste navegador. A gravação e as camadas só são guardadas quando a caixa de áudio estiver selecionada. Um estudo sem áudio reproduz as notas com o sintetizador. Associe novamente o arquivo original, com a mesma duração, para ouvir a gravação. O backup JSON guarda as marcações e os eventos sem áudio. Os dados são separados por origem e podem ser removidos ao limpar o navegador.
+
+Com o site rodando, teste com `node library.test.mjs` e `MP="/caminho/do/arquivo.mp3" node library-audio.mjs`. Para selecionar outra URL, use a variável `URL`.
