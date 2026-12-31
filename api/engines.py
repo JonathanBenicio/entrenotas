@@ -13,9 +13,12 @@ from fastapi import APIRouter, HTTPException, Request, Response
 
 router = APIRouter()
 role = os.getenv("ENGINE")
+audiveris = os.getenv("AUDIVERIS", "/opt/audiveris/bin/Audiveris")
 limit = asyncio.Semaphore(1)
 
 def installed():
+    if role == "omr":
+        return os.access(audiveris, os.X_OK)
     return role == "audio" and importlib.util.find_spec("demucs") is not None
 
 def separate(folder, data):
@@ -41,10 +44,29 @@ def separate(folder, data):
             raise ValueError("tracks")
     return output.getvalue()
 
+def recognize(folder, data):
+    signatures = {b"%PDF-": "pdf", b"\x89PNG\r\n\x1a\n": "png", b"\xff\xd8\xff": "jpg"}
+    kind = next((ext for magic, ext in signatures.items() if data.startswith(magic)), None)
+    if not kind:
+        raise ValueError("format")
+    source = folder / ("scan." + kind)
+    source.write_bytes(data)
+    target = folder / "result"
+    subprocess.run([audiveris, "-batch", "-export", "-output", str(target), "--", str(source)],
+                   cwd=folder, check=True, timeout=600, stdout=subprocess.DEVNULL,
+                   env={**os.environ, "HOME": str(folder), "JAVA_TOOL_OPTIONS":
+                       os.environ.get("JAVA_TOOL_OPTIONS", "") + " -Duser.home=" + str(folder)})
+    files = list(target.rglob("*.mxl"))
+    if len(files) != 1 or files[0].stat().st_size > 8 * 1024**2:
+        raise ValueError("result")
+    return files[0].read_bytes()
+
 def process_file(data):
     with tempfile.TemporaryDirectory() as directory:
-        return separate(Path(directory), data)
+        fn = recognize if role == "omr" else separate
+        return fn(Path(directory), data)
 
+@router.post("/api/omr/process")
 @router.post("/api/audio/process")
 async def convert(request: Request):
     if not installed() or request.url.path != f"/api/{role}/process":

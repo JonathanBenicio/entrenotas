@@ -103,3 +103,9 @@ Para separar voz, bateria, baixo e outros no computador use `docker compose --pr
 Baixe as pistas em ZIP antes de sair do estudo. No celular, abra a mesma gravação e importe o ZIP na mesa. As pistas compartilham a origem em zero. Use o backup JSON da biblioteca para transportar as marcações. Para analisar só uma pista, extraia o MP3 correspondente e importe-o no player.
 
 Na avaliação com PyTorch 2.6 e ONNX opset 17, a conversão direta do HTDemucs parou na STFT complexa. O teste isolado do ONNX Runtime Web em WASM mediu apenas multiplicação de máscaras, sem inferência do modelo. Por isso o Pages mantém o método leve e aceita as pistas já processadas.
+
+## Digitalização local
+
+Em Linux x86-64, execute `docker compose --profile omr up --build`. A imagem instala Audiveris 5.11.0, com download de aproximadamente 78 MB e memória Java limitada a 2 GB. Em **Importar partitura**, abra **Digitalizar com Audiveris local**. Envie um PDF, PNG ou JPEG de partitura impressa. Confira as partes, os compassos e o MusicXML antes de associar. A validação estrutural não verifica a exatidão das notas. Use **Baixar MusicXML** para levar o resultado ao Pages. O motor aceita uma conversão por vez e um arquivo de saída de até 8 MB.
+
+Para desenvolvimento sem Docker, defina `ENGINE=omr` e `AUDIVERIS` com o caminho do executável e inicie o FastAPI na porta 8002. Use Vite local e execute `SCAN=/caminho/partitura.png LOCAL=http://127.0.0.1:5173 URL=http://127.0.0.1:4390/entrenotas/ node scan.test.mjs` com o build do Pages servido na segunda URL.

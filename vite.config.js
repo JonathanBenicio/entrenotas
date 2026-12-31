@@ -12,6 +12,9 @@ export default defineConfig(({ mode }) => {
       runtime === "local"
         ? {
             proxy: {
+              "/api/omr/process": {
+                target: process.env.OMR_TARGET || "http://127.0.0.1:8002",
+              },
               "/api/audio/process": {
                 target: process.env.AUDIO_TARGET || "http://127.0.0.1:8001",
               },

@@ -1,3 +1,4 @@
+import { Scan } from "./Scan";
 import React, { useRef, useState, useEffect } from "react";
 import { eventIndex } from "./music";
 const limit = 8 * 1024 * 1024;
@@ -76,6 +77,17 @@ export function SheetPicker({ song, close }) {
         accept=".xml,.musicxml,.mxl"
         onChange={(e) => pick(e.target.files[0])}
       />
+      {__LOCAL__ && (
+        <Scan
+          readSheet={readSheet}
+          validateSheet={validateSheet}
+          apply={(text) => {
+            song.sheet = text;
+            song.offset = 0;
+            close();
+          }}
+        />
+      )}
       {error && <span role="alert">{error}</span>}
       {song.sheet && (
         <button

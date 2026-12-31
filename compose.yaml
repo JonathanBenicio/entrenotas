@@ -23,7 +23,7 @@ services:
     volumes: ["audio-models:/models"]
   omr:
     profiles: [omr]
-    build: ./api
+    build: {context: ./api, dockerfile: Dockerfile.omr}
     environment: { ENGINE: omr }
     volumes: ["omr-models:/models"]
   llm:
