@@ -1,6 +1,6 @@
 # EntreNotas
 
-[Roadmap de evolução no GitHub Pages e no servidor local](ROADMAP.md)
+[Roadmap v2](roadmap-v2.md) · [Fluxo de desenvolvimento](fluxo-desenvolvimento.md) · [Modelos de trabalho](modelos.md) · [Plano original](ROADMAP.md)
 
 SPA em português para explorar notas, acordes e posições de instrumentos. React, Vite, Web Audio, Tonal, Pitchy e @tonejs/midi. Todo processamento acontece no navegador.
 

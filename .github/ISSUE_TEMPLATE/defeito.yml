@@ -1,0 +1,27 @@
+name: Relatar um defeito
+description: Comportamento inesperado em uma sessão de estudo
+title: "[Defeito] "
+body:
+  - type: markdown
+    attributes:
+      value: "Pesquise relatos anteriores. Use exemplos sintéticos. Não envie gravações pessoais, credenciais ou informações de conta."
+  - type: input
+    id: ambiente
+    attributes:
+      label: Dispositivo, navegador e versão
+      placeholder: "Exemplo — Android, Chrome, versão do EntreNotas"
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      description: Inclua a fonte de áudio e o estado das permissões, se relevantes.
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: O que aconteceu e o que deveria acontecer?
+    validations:
+      required: true
