@@ -1,3 +1,4 @@
+import { Teacher } from "./Teacher.jsx";
 import { Frets } from "./Frets.jsx";
 import { Circle } from "./Circle.jsx";
 import { chordNotes, transpose } from "./charts";
@@ -647,6 +648,14 @@ function App() {
             preview={(v) => (v ? preview(v) : pick(null))}
           />
         )}
+        <Teacher
+          key={song.title + "-lesson"}
+          tonic={key}
+          event={event}
+          previous={previous}
+          time={time}
+          sound={sound}
+        />
         <Circle
           key={song.title}
           tonic={key}

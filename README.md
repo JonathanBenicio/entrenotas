@@ -91,3 +91,5 @@ Na reprodução pausada, abra **Revisar evento** para ajustar o início e usar n
 **Círculo das quintas** segue o evento em reprodução. Explore outra tonalidade maior, ouça o acorde e compare classes de altura com o evento anterior. O cálculo minimiza a soma de distâncias em semitons, sem presumir uma mudança de tom a cada alteração.
 
 No **Mapa do violão**, alterne entre nomes e intervalos e compare uma escala, tríade ou tétrade com o contorno de uma forma maior CAGED. A sugestão de caminho compara até quatro digitações por acorde. A medida de deslocamento é uma aproximação e não modela cada dedo.
+
+O **Professor musical** usa regras locais para sete perguntas. Pause no trecho, escolha a nota em foco quando aplicável e ouça o evento e o exemplo. As respostas partem do tom maior de referência e das notas disponíveis. Confira a análise antes de interpretar a função de um acorde.

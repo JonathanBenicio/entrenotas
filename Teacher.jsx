@@ -1,0 +1,71 @@
+import React, { useState } from "react";
+import { lesson, questions } from "./teacher";
+import { names } from "./music";
+export function Teacher({ event, previous, tonic, sound, time }) {
+  const [q, ask] = useState(0),
+    [manual, set] = useState(null),
+    [open, show] = useState(false);
+  const note = manual ?? (event.notes[0] ?? tonic) % 12;
+  const answer = React.useMemo(
+    () => (open ? lesson(event, previous, tonic, note, q) : null),
+    [open, event, previous, tonic, note, q],
+  );
+  return (
+    <details
+      className="sync teacher"
+      onToggle={(e) => show(e.currentTarget.open)}
+    >
+      <summary>Professor musical</summary>
+      {answer && (
+        <>
+          <p>
+            Regras locais · {time.toFixed(2)} s · {names[tonic]} maior
+          </p>
+          <div className="chartOptions">
+            <label>
+              Pergunta{" "}
+              <select value={q} onChange={(e) => ask(+e.target.value)}>
+                {questions.map((s, i) => (
+                  <option key={s} value={i}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {(q === 0 || q === 2) && (
+              <label>
+                Nota em foco{" "}
+                <select
+                  value={manual ?? ""}
+                  onChange={(e) =>
+                    set(e.target.value === "" ? null : +e.target.value)
+                  }
+                >
+                  <option value="">Seguir evento</option>
+                  {names.map((n, i) => (
+                    <option key={n} value={i}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+          <p>
+            <strong>{questions[q]}</strong>
+          </p>
+          <p className="answer">{answer.text}</p>
+          <div className="chartOptions">
+            <button
+              disabled={!event.notes.length}
+              onClick={() => sound(event.notes)}
+            >
+              Ouvir evento
+            </button>
+            <button onClick={() => sound(answer.demo)}>Ouvir exemplo</button>
+          </div>
+        </>
+      )}
+    </details>
+  );
+}

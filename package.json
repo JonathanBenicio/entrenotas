@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test frets.test.mjs relations.test.mjs corrections.test.mjs alignment.test.mjs audio.test.mjs charts.test.mjs && node check.mjs",
+    "test": "node --test teacher.test.mjs frets.test.mjs relations.test.mjs corrections.test.mjs alignment.test.mjs audio.test.mjs charts.test.mjs && node check.mjs",
     "dev": "vite",
     "build": "vite build",
     "packhtml": "vite build --mode standalone && node pack.mjs",
