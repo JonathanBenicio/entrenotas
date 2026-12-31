@@ -1106,3 +1106,27 @@ progress {
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+.gpBars {
+  display: flex;
+  overflow: auto;
+  font: 600 14px/2 monospace;
+  color: var(--muted);
+}
+.gpBars button {
+  display: grid;
+  color: var(--green);
+  gap: 0;
+  min-width: 42px;
+}
+.gpBars button:hover {
+  background: #ffffff12;
+}
+.gpBars span {
+  background: linear-gradient(
+    transparent 49%,
+    #8884 49%,
+    #8884 52%,
+    transparent 52%
+  );
+  width: 100%;
+}

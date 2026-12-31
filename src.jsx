@@ -1,3 +1,4 @@
+import { GuitarPro, TabPicker } from "./GuitarPro.jsx";
 import { Sheet, SheetPicker } from "./Sheet.jsx";
 import { Chart, ChartEditor } from "./Chart.jsx";
 import { BookOpen } from "lucide-react";
@@ -422,6 +423,7 @@ function App() {
       <main className="wrap">
         {__LOCAL__ && <RuntimeStatus />}
         <div className="studyTools">
+          <button onClick={() => open("Guitar Pro")}>Guitar Pro</button>
           <button onClick={() => open("Importar partitura")}>
             Importar partitura
           </button>
@@ -564,6 +566,13 @@ function App() {
               A camada de áudio altera apenas o que você ouve.
             </small>
           </section>
+        )}
+        {song.tabs && (
+          <GuitarPro
+            key={song.tabs.map((t) => t.name + t.bars.length).join()}
+            tabs={song.tabs}
+            preview={preview}
+          />
         )}
         {song.sheet && (
           <Sheet
@@ -853,6 +862,9 @@ function App() {
               <h2>{modal}</h2>
               <Icon icon={X} title="Fechar" action={() => open("")} />
             </div>
+            {modal === "Guitar Pro" && (
+              <TabPicker song={song} close={() => open("")} />
+            )}
             {modal === "Importar partitura" && (
               <SheetPicker song={song} close={() => open("")} />
             )}

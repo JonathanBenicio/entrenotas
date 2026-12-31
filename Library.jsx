@@ -1,3 +1,4 @@
+import { validateTabs } from "./GuitarPro.jsx";
 import { validateSheet } from "./Sheet.jsx";
 import { readChart } from "./charts.js";
 import React, { useState, useEffect, useRef } from "react";
@@ -12,6 +13,7 @@ function record(song, time, marks) {
   const { title, events, duration, key, bpm, meter, wave } = song;
   return {
     version: 1,
+    tabs: song.tabs,
     sheet: song.sheet,
     offset: song.offset,
     chart: song.chart,
@@ -82,6 +84,7 @@ export function decode(data) {
   });
   return {
     id: id(),
+    tabs: validateTabs(data.tabs),
     sheet: data.sheet || undefined,
     offset: Number.isFinite(data.offset) ? data.offset : 0,
     chart: readChart(data.chart),

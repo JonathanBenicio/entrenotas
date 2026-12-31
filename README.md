@@ -64,3 +64,8 @@ Em **Editar cifra**, cole texto com acordes em linhas próprias ou entre colchet
 ## Partituras de referência
 
 **Importar partitura** associa um MusicXML partwise ou MXL de até 8 MB descompactado ao estudo. Selecione a parte, ajuste o zoom e indique em segundos onde começa a partitura na gravação. O cursor segue o andamento da referência, com 120 BPM na ausência de marcação. Ajustar rubato e diferenças locais exige sincronização adicional. Teste com `node score.test.mjs`.
+
+## Tablaturas de referência
+
+Abra **Guitar Pro** para ler GP3, GP4 e GP5 de até 5 MB com alphaTab. Escolha uma pista de cordas e navegue entre compassos. A leitura por coluna preserva a afinação da pista e as casas. O braço do player mostra uma posição equivalente na afinação padrão. A reprodução é de alturas, sem ornamentação ou banco de sons. O estudo salvo inclui os dados de tablatura.
+Para testar, use PyGuitarPro 0.11 em uma pasta temporária, execute `tests/make-gp.py` a partir dela e rode `GPDIR=/pasta/temporaria node gp.test.mjs` no projeto.
