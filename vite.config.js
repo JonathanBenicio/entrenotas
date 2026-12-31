@@ -25,6 +25,11 @@ export default defineConfig(({ mode }) => {
         "fft.js",
       ],
     },
-    build: { target: ["safari13", "chrome79", "firefox78"] },
+    build: {
+      rollupOptions: {
+        output: { inlineDynamicImports: mode === "standalone" },
+      },
+      target: ["safari13", "chrome79", "firefox78"],
+    },
   };
 });

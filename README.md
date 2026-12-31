@@ -60,3 +60,7 @@ Com o site rodando, teste com `node library.test.mjs` e `MP="/caminho/do/arquivo
 ## Cifras
 
 Em **Editar cifra**, cole texto com acordes em linhas próprias ou entre colchetes. Importe TXT ou ChordPro em UTF-8 com até 100 kB. O leitor reconhece título, artista e tom e mantém diretivas desconhecidas no texto. Um link HTTPS é apenas referência. Aplique a edição, toque em um acorde para ouvi-lo e salve o estudo na biblioteca. Valide o fluxo com `node chart-browser.mjs`.
+
+## Partituras de referência
+
+**Importar partitura** associa um MusicXML partwise ou MXL de até 8 MB descompactado ao estudo. Selecione a parte, ajuste o zoom e indique em segundos onde começa a partitura na gravação. O cursor segue o andamento da referência, com 120 BPM na ausência de marcação. Ajustar rubato e diferenças locais exige sincronização adicional. Teste com `node score.test.mjs`.

@@ -1,3 +1,4 @@
+import { Sheet, SheetPicker } from "./Sheet.jsx";
 import { Chart, ChartEditor } from "./Chart.jsx";
 import { BookOpen } from "lucide-react";
 import Library from "./Library.jsx";
@@ -421,6 +422,9 @@ function App() {
       <main className="wrap">
         {__LOCAL__ && <RuntimeStatus />}
         <div className="studyTools">
+          <button onClick={() => open("Importar partitura")}>
+            Importar partitura
+          </button>
           <button onClick={() => open("Editor de cifras")}>
             <Music2 size={16} />
             Editar cifra
@@ -560,6 +564,14 @@ function App() {
               A camada de áudio altera apenas o que você ouve.
             </small>
           </section>
+        )}
+        {song.sheet && (
+          <Sheet
+            key={song.title + song.sheet.length}
+            song={song}
+            time={time}
+            seek={seek}
+          />
         )}
         {song.chart && (
           <Chart
@@ -841,6 +853,9 @@ function App() {
               <h2>{modal}</h2>
               <Icon icon={X} title="Fechar" action={() => open("")} />
             </div>
+            {modal === "Importar partitura" && (
+              <SheetPicker song={song} close={() => open("")} />
+            )}
             {modal === "Editor de cifras" && (
               <ChartEditor song={song} close={() => open("")} />
             )}

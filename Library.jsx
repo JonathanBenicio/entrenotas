@@ -1,3 +1,4 @@
+import { validateSheet } from "./Sheet.jsx";
 import { readChart } from "./charts.js";
 import React, { useState, useEffect, useRef } from "react";
 import Dexie from "dexie";
@@ -11,6 +12,8 @@ function record(song, time, marks) {
   const { title, events, duration, key, bpm, meter, wave } = song;
   return {
     version: 1,
+    sheet: song.sheet,
+    offset: song.offset,
     chart: song.chart,
     title,
     events,
@@ -55,6 +58,7 @@ export function decode(data) {
     events.length > 200000
   )
     throw Error();
+  if (data.sheet) validateSheet(data.sheet);
   const clean = events.map(({ time, end, notes, strength }, i) => {
     if (
       !validTime(time, duration) ||
@@ -78,6 +82,8 @@ export function decode(data) {
   });
   return {
     id: id(),
+    sheet: data.sheet || undefined,
+    offset: Number.isFinite(data.offset) ? data.offset : 0,
     chart: readChart(data.chart),
     title: title.slice(0, 250),
     duration,

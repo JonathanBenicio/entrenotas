@@ -1089,3 +1089,20 @@ progress {
   padding: 8px;
   border-radius: 8px;
 }
+.sheet {
+  background: white;
+  color: black;
+  max-height: 65vh;
+  overflow: auto;
+  border-radius: 8px;
+}
+.sheet > div {
+  min-width: 640px;
+}
+.chartOptions input[type="number"] {
+  width: 6em;
+  padding: 8px;
+  background: #282932;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
