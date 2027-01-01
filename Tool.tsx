@@ -10,7 +10,17 @@ import {
   ArrowLeft,
 } from "lucide-react";
 
-export const ToolExamples = createContext(null);
+type ToolId = keyof typeof cards;
+export const ToolExamples = createContext<((id: ToolId) => void) | null>(null);
+
+interface ToolProps {
+  id: ToolId;
+  state?: React.ReactNode;
+  className?: string;
+  onToggle?: React.ReactEventHandler<HTMLDetailsElement>;
+  children?: React.ReactNode;
+}
+
 const cards = {
   review: [
     AudioLines,
@@ -48,24 +58,33 @@ const cards = {
     "Mude a terça e ouça Dó maior virar Dó menor.",
     "Explorar tríades",
   ],
-};
+} as const;
 
-export function Tool({ id, state, className = "", onToggle, children }) {
+export function Tool({
+  id,
+  state,
+  className = "",
+  onToggle,
+  children,
+}: ToolProps) {
   const [Icon, title, tip, action] = cards[id];
   const example = useContext(ToolExamples);
   if (!children)
     return (
-      <ActionCard id={id} action="Abrir exemplo WAV" run={() => example(id)} />
+      <ActionCard
+        id={id}
+        action="Abrir exemplo WAV"
+        run={() => example?.(id)}
+      />
     );
-  function toggle(e) {
+  function toggle(e: React.SyntheticEvent<HTMLDetailsElement>) {
     const panel = e.currentTarget;
     if (panel !== e.target) return;
     onToggle?.(e);
     if (panel.open || panel.contains(document.activeElement)) {
-      panel.querySelector("summary").focus({ preventScroll: true });
-      panel
-        .querySelector("summary")
-        .scrollIntoView({ block: panel.open ? "start" : "nearest" });
+      const summary = panel.querySelector("summary");
+      summary?.focus({ preventScroll: true });
+      summary?.scrollIntoView({ block: panel.open ? "start" : "nearest" });
     }
   }
   return (
@@ -89,7 +108,7 @@ export function Tool({ id, state, className = "", onToggle, children }) {
           <ArrowLeft size={18} /> Voltar às ferramentas
         </span>
       </summary>
-      <button className="link toolExample" onClick={() => example(id)}>
+      <button className="link toolExample" onClick={() => example?.(id)}>
         {id === "triads"
           ? "Praticar Dó maior e menor"
           : "Abrir exemplo da galeria"}
@@ -99,7 +118,15 @@ export function Tool({ id, state, className = "", onToggle, children }) {
   );
 }
 
-export function ActionCard({ id, action, run }) {
+export function ActionCard({
+  id,
+  action,
+  run,
+}: {
+  id: ToolId;
+  action: string;
+  run: () => void;
+}) {
   const [Icon, title, tip] = cards[id];
   return (
     <button className="toolCard" onClick={run}>

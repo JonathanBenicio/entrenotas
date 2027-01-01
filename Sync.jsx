@@ -1,4 +1,4 @@
-import { Alignment } from "./Alignment.jsx";
+import { Alignment } from "./Alignment.tsx";
 import React, { useMemo, useState } from "react";
 import { parseChart, transpose, chordNotes, voicings } from "./charts";
 

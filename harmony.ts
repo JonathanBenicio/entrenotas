@@ -1,8 +1,12 @@
+import type { TimedNoteEvent } from "./types/analysis.ts";
 import { triad } from "./music.js";
 
 // Pool short note frames so arpeggios can imply the same chord as a strum.
-export function chordTrack(events, duration) {
-  const output = [];
+export function chordTrack(
+  events: readonly TimedNoteEvent[],
+  duration: number,
+) {
+  const output: (TimedNoteEvent & { shape?: number[] })[] = [];
   let index = 0;
   for (let time = 0; time < duration; time += 0.5) {
     const end = Math.min(duration, time + 0.5),

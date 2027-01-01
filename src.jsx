@@ -1,5 +1,5 @@
 import { Tool, ToolExamples, ActionCard } from "./Tool";
-import { Triads } from "./Triads.jsx";
+import { Triads } from "./Triads.tsx";
 import {
   toolExample,
   Gallery,

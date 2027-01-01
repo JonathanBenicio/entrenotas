@@ -1,4 +1,4 @@
-import { analyze } from "./analyze.js";
+import { analyze } from "./analyze.ts";
 import { Midi } from "@tonejs/midi";
 import { PitchDetector } from "pitchy";
 import { estimateKey } from "./music";

@@ -1,3 +1,8 @@
+import type {
+  AnalysisRequest,
+  AnalysisMessage,
+  TimedNoteEvent,
+} from "./types/analysis.ts";
 import * as tf from "@tensorflow/tfjs";
 import { setWasmPaths } from "@tensorflow/tfjs-backend-wasm";
 import plain from "@tensorflow/tfjs-backend-wasm/dist/tfjs-backend-wasm.wasm?url&inline";
@@ -5,11 +10,12 @@ import simd from "@tensorflow/tfjs-backend-wasm/dist/tfjs-backend-wasm-simd.wasm
 import { BasicPitch } from "@spotify/basic-pitch";
 import graph from "@spotify/basic-pitch/model/model.json";
 import weights from "@spotify/basic-pitch/model/group1-shard1of1.bin?url&inline";
-import { RATE, separate, wav } from "./separation.js";
+import { RATE, separate, wav } from "./separation.ts";
 
-const report = (stage, fraction) =>
-  self.postMessage({ stage, percent: Math.floor(fraction * 100) });
-async function transcribe(samples, duration) {
+const send = (message: AnalysisMessage) => self.postMessage(message);
+const report = (stage: string, fraction: number) =>
+  send({ type: "progress", stage, percent: Math.floor(fraction * 100) });
+async function transcribe(samples: Float32Array, duration: number) {
   tf.env().set("WASM_HAS_MULTITHREAD_SUPPORT", false);
   setWasmPaths(
     {
@@ -34,7 +40,7 @@ async function transcribe(samples, duration) {
     pad = 15 * 256,
     stride = size - 2 * pad;
   const block = new Float32Array(size),
-    events = [];
+    events: TimedNoteEvent[] = [];
   for (let offset = 0; offset < samples.length; offset += stride) {
     report("Reconhecendo notas", 0.02 + (0.72 * offset) / samples.length);
     block.fill(0);
@@ -44,7 +50,10 @@ async function transcribe(samples, duration) {
     );
     const { values, count } = tf.tidy(() => {
       const input = tf.tensor3d(block, [1, size, 1]);
-      const frames = pitch.unwrapOutput(model.execute(input, "Identity_1"));
+      const output = model.execute(input, "Identity_1");
+      if (Array.isArray(output) || output.rank !== 3)
+        throw new Error("Saída inválida do Basic Pitch");
+      const frames = pitch.unwrapOutput(output as tf.Tensor3D);
       return { values: frames.dataSync().slice(), count: frames.shape[0] };
     });
     for (let j = 0; j < count; j += 10) {
@@ -57,7 +66,7 @@ async function transcribe(samples, duration) {
       if (start >= stop) break;
       let power = 0;
       for (let k = start; k < stop; k++) power += samples[k] ** 2;
-      const candidates = [];
+      const candidates: { midi: number; score: number }[] = [];
       if (power / (stop - start) > 1e-7) {
         for (let n = 0; n < 88; n++) {
           let score = 0;
@@ -87,14 +96,16 @@ async function transcribe(samples, duration) {
   events[events.length - 1].end = duration;
   return events;
 }
-self.onmessage = async ({ data: { samples, duration } }) => {
+self.onmessage = async ({
+  data: { samples, duration },
+}: MessageEvent<AnalysisRequest>) => {
   try {
     const events = await transcribe(samples, duration);
     const parts = separate(samples, (p) =>
       report("Separando camadas", 0.74 + 0.25 * p),
     );
-    self.postMessage({ events, parts: parts.map(wav) });
+    send({ type: "result", events, parts: parts.map(wav) });
   } catch (error) {
-    self.postMessage({ error: String(error) });
+    send({ type: "error", error: String(error) });
   }
 };

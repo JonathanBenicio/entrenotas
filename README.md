@@ -7,7 +7,7 @@ SPA em português para explorar notas, acordes e posições de instrumentos. Rea
 
 ## Desenvolvimento com TypeScript
 
-A migração é gradual. Os módulos de relações e tríades usam os [tipos musicais](types/music.ts). Execute `npm run typecheck` para conferir TS e TSX sem emitir arquivos. O Vite transpila o código e o `tsx` permite que os testes do Node importem módulos TypeScript. A verificação estrita ainda não cobre o JavaScript legado.
+A migração é gradual. Os módulos de relações e tríades usam os [tipos musicais](types/music.ts). A análise de áudio, a separação de camadas e a harmonia usam os [contratos da análise](types/analysis.ts). Os workers de análise e alinhamento têm mensagens tipadas. O explorador de tríades, os cards de ferramentas e o alinhamento de cifras usam TSX. Execute `npm run typecheck` para conferir TS e TSX sem emitir arquivos. O Vite transpila o código e o `tsx` permite que os testes do Node importem módulos TypeScript. A verificação estrita ainda não cobre o JavaScript legado.
 
 ## Uso
 
@@ -49,7 +49,7 @@ Escolha **Importar música** e selecione um arquivo do dispositivo. Mantenha a p
 
 Com o servidor de desenvolvimento em execução, rode `npm test` em outro terminal. O teste Playwright usa Chromium em `/usr/bin/chromium` por padrão. As variáveis CHROME e URL permitem substituir o executável e o endereço. Os testes usam um microfone simulado, uma tríade MIDI e uma senoide de 440 Hz.
 
-Os testes unitários rodam com `node --test audio.test.mjs`. Para validar a análise completa, use `MP="/caminho/arquivo.mp3" npm run test:audio` com uma gravação musical de pelo menos 30 segundos. Use `ENGINE=webkit` para o perfil de iPhone com Playwright WebKit instalado. Os perfis móveis simulam os navegadores.
+Os testes unitários rodam com `npx tsx --test audio.test.mjs`. Para validar a análise completa, use `MP="/caminho/arquivo.mp3" npm run test:audio` com uma gravação musical de pelo menos 30 segundos. Use `ENGINE=webkit` para o perfil de iPhone com Playwright WebKit instalado. Os perfis móveis simulam os navegadores.
 
 ## Limites
 

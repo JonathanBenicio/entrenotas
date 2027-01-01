@@ -3,8 +3,10 @@ import { Volume2, AudioLines } from "lucide-react";
 import { Tool } from "./Tool";
 import { names, sol, triadTypes } from "./music";
 import { identifyTriad, formation } from "./triads.ts";
+import type { NoteEvent, Triad } from "./types/music.ts";
+
 const roles = ["Fundamental", "Terça", "Quinta"];
-const distances = {
+const distances: Record<number, string> = {
   3: "Menor",
   4: "Maior",
   6: "Diminuta",
@@ -15,11 +17,24 @@ const points = names.map((_, i) => [
   50 + 41 * Math.sin((i * Math.PI) / 6),
   50 - 41 * Math.cos((i * Math.PI) / 6),
 ]);
-const major = { root: 0, quality: "" };
+const major: Triad = { root: 0, quality: "" };
+const qualities = Object.entries(triadTypes) as [
+  Triad["quality"],
+  (typeof triadTypes)[Triad["quality"]],
+][];
 
-export function Triads({ event, hear, guided, resume }) {
-  const [choice, setChoice] = useState(guided ? major : null);
-  const [before, compare] = useState(null);
+type TriadNotes = ReturnType<typeof formation>;
+
+interface TriadsProps {
+  event: NoteEvent;
+  hear: (notes: number[], spread?: number) => void;
+  guided: boolean;
+  resume: () => void;
+}
+
+export function Triads({ event, hear, guided, resume }: TriadsProps) {
+  const [choice, setChoice] = useState<Triad | null>(guided ? major : null);
+  const [before, compare] = useState<TriadNotes | null>(null);
   const [step, advance] = useState(guided ? 1 : 0);
   const [hint, explain] = useState("");
   const detected = React.useMemo(() => identifyTriad(event), [event]);
@@ -29,7 +44,7 @@ export function Triads({ event, hear, guided, resume }) {
   const practicing = step === 1 || step === 2;
   const label = notes[0].note + quality;
   const midi = notes.map((n) => n.midi);
-  function change(next) {
+  function change(next: Triad) {
     compare(notes);
     setChoice(next);
     hear(
@@ -37,7 +52,7 @@ export function Triads({ event, hear, guided, resume }) {
       0,
     );
   }
-  function pick(pc) {
+  function pick(pc: number) {
     if (!practicing) {
       advance(0);
       change({ root: pc, quality });
@@ -142,7 +157,7 @@ export function Triads({ event, hear, guided, resume }) {
         </div>
         <div className="triadInfo">
           <div className="triadActions">
-            {Object.entries(triadTypes).map(([q, type]) => (
+            {qualities.map(([q, type]) => (
               <button
                 key={q}
                 disabled={practicing}

@@ -1,35 +1,65 @@
 import React, { useState, useEffect, useRef } from "react";
 import { chordNotes, transpose } from "./charts";
-import { preserve } from "./alignment";
+import {
+  preserve,
+  type AlignmentRequest,
+  type AlignmentResponse,
+  type Marks,
+} from "./alignment.ts";
+interface AlignmentProps {
+  song: Pick<AlignmentRequest, "duration" | "events"> & {
+    chart: { shift: number; follow?: boolean };
+  };
+  sync: {
+    marks: Marks;
+    symbols: string[];
+    edit: (change: { times: Marks; follow?: boolean }) => void;
+  };
+  seek: (seconds: number) => void;
+  reset: () => void;
+}
+type Suggestion =
+  | { busy: true; times?: never; error?: never }
+  | (AlignmentResponse & { busy?: false });
 
-export function Alignment({ song, sync, seek, reset }) {
+export function Alignment({ song, sync, seek, reset }: AlignmentProps) {
   const { marks, symbols, edit } = sync;
-  const [result, setResult] = useState(null),
-    [undo, setUndo] = useState(null);
-  const worker = useRef(null);
-  useEffect(() => () => worker.current?.terminate(), []);
+  const [result, setResult] = useState<Suggestion | null>(null),
+    [undo, setUndo] = useState<{
+      before: Marks;
+      after: number[];
+      follow?: boolean;
+    } | null>(null);
+  const worker = useRef<Worker | null>(null);
+  function stop() {
+    worker.current?.terminate();
+    worker.current = null;
+  }
+  useEffect(() => stop, []);
   function suggest() {
     setResult({ busy: true });
     try {
-      const w = new Worker(new URL("./alignment.worker.js", import.meta.url), {
+      const w = new Worker(new URL("./alignment.worker.ts", import.meta.url), {
         type: "module",
       });
       worker.current = w;
-      w.onmessage = ({ data }) => {
+      w.onmessage = ({ data }: MessageEvent<AlignmentResponse>) => {
+        if (worker.current !== w) return;
         setResult(data);
-        w.terminate();
+        stop();
       };
       w.onerror = () => {
+        if (worker.current !== w) return;
         setResult({ error: "Falha ao alinhar." });
-        w.terminate();
+        stop();
       };
       w.postMessage({
         duration: song.duration,
         events: song.events,
         chords: symbols.map((s) => chordNotes(transpose(s, song.chart.shift))),
-      });
+      } satisfies AlignmentRequest);
     } catch {
-      worker.current?.terminate();
+      stop();
       setResult({ error: "Não foi possível iniciar o alinhamento." });
     }
   }
@@ -43,7 +73,7 @@ export function Alignment({ song, sync, seek, reset }) {
       {result?.busy && (
         <button
           onClick={() => {
-            worker.current.terminate();
+            stop();
             setResult(null);
           }}
         >
@@ -65,7 +95,7 @@ export function Alignment({ song, sync, seek, reset }) {
               <button key={i} onClick={() => seek(t)}>
                 {i + 1}. {symbols[i]} · {t.toFixed(2)} s{" "}
                 {Number.isFinite(marks[i]) &&
-                  "· Δ " + Math.round((t - marks[i]) * 1000) + " ms"}
+                  "· Δ " + Math.round((t - (marks[i] ?? t)) * 1000) + " ms"}
               </button>
             ))}
           </div>
@@ -80,6 +110,7 @@ export function Alignment({ song, sync, seek, reset }) {
               !merged || times.every((_, i) => Number.isFinite(marks[i]))
             }
             onClick={() => {
+              if (!merged) return;
               setUndo({
                 before: marks,
                 after: merged,

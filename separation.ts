@@ -3,7 +3,10 @@ export const RATE = 22050;
 
 // Phase-preserving soft masks, Hann windows with 75% overlap.
 // Stable spectral peaks go to the harmonic layer, short broadband attacks to percussion.
-export function separate(samples, progress) {
+export function separate(
+  samples: Float32Array,
+  progress: (fraction: number) => void,
+) {
   const N = 2048,
     hop = N / 4,
     bins = N / 2 + 1,
@@ -18,7 +21,7 @@ export function separate(samples, progress) {
     { length: 3 },
     () => new Float32Array(samples.length),
   );
-  const frames = [],
+  const frames: { start: number; spec: Float32Array; mag: Float32Array }[] = [],
     avg = new Float64Array(bins),
     prefix = new Float64Array(bins + 1);
   const masked = new Float32Array(2 * N);
@@ -60,7 +63,7 @@ export function separate(samples, progress) {
       )
         layers[part][center.start + i] += (output[i * 2] * win[i]) / 1.5;
     }
-    const old = frames.shift();
+    const old = frames.shift()!;
     for (let i = 0; i < bins; i++) avg[i] -= old.mag[i];
     if (start % (hop * 128) === 0) progress(start / samples.length);
   }
@@ -68,10 +71,10 @@ export function separate(samples, progress) {
     layers[2][i] = samples[i] - layers[0][i] - layers[1][i];
   return layers;
 }
-export function wav(data) {
+export function wav(data: Float32Array) {
   const buffer = new ArrayBuffer(44 + data.length * 2),
     view = new DataView(buffer);
-  function write(offset, text) {
+  function write(offset: number, text: string) {
     for (let i = 0; i < text.length; i++)
       view.setUint8(offset + i, text.charCodeAt(i));
   }

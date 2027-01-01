@@ -1,11 +1,23 @@
+import type { TimedNoteEvent } from "./types/analysis.ts";
+import type { Notes } from "./types/music.ts";
+
+export interface AlignmentRequest {
+  events: readonly TimedNoteEvent[];
+  duration: number;
+  chords: Notes[];
+}
+export type AlignmentResponse =
+  { times: number[]; error?: never } | { error: string; times?: never };
+export type Marks = (number | null)[];
+
 // DTW assimétrico. Cada quadro permanece no acorde ou avança um símbolo.
-export function align({ events, duration, chords }) {
+export function align({ events, duration, chords }: AlignmentRequest) {
   const n = chords.length,
     frames = Math.min(12000, Math.ceil(duration * 10));
   if (!n || n > 512 || n > frames || !Number.isFinite(frames))
     throw Error("Use até 512 acordes e pelo menos 0,1 s por acorde.");
   const step = duration / frames;
-  const mask = (notes) => notes.reduce((m, k) => m | (1 << (k % 12)), 0);
+  const mask = (notes: Notes) => notes.reduce((m, k) => m | (1 << (k % 12)), 0);
   const target = chords.map(mask);
   const audio = new Uint16Array(frames);
   for (const { time, end, notes } of events) {
@@ -35,15 +47,15 @@ export function align({ events, duration, chords }) {
       cost[j] = cost[advance ? j - 1 : j] + 1 - similarity + 0.15 * drift;
     }
   }
-  const times = Array(n).fill(0);
+  const times = Array<number>(n).fill(0);
   for (let i = frames - 1, j = n - 1; i > 0 && j; i--) {
     if (path[i * n + j]) times[j--] = Number((i * step).toFixed(3));
   }
   return times;
 }
-export function preserve(times, marks) {
+export function preserve(times: number[], marks: Marks) {
   const merged = times.map((t, i) =>
-    Number.isFinite(marks[i]) ? marks[i] : t,
+    Number.isFinite(marks[i]) ? (marks[i] ?? t) : t,
   );
   return merged.every((t, i) => !i || t > merged[i - 1]) ? merged : null;
 }

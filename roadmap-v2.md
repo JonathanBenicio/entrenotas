@@ -59,7 +59,7 @@ A fase começa na branch `version-2/P0`. As demais fases seguem o padrão `versi
 - [ ] Iniciar [getDisplayMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia) por ação do usuário em contexto seguro. Orientar a escolher uma aba e marcar o compartilhamento de áudio. O navegador exige vídeo na solicitação. Descartar a imagem sem exibir, gravar ou transmitir.
 - [ ] Conferir se existe uma faixa de áudio. Tratar cancelamento, permissão negada, captura sem áudio e navegador incompatível. Oferecer importação local como alternativa.
 - [ ] Encaminhar amostras via Web Audio e AudioWorklet para uma fila limitada no worker. Evitar reproduzir o áudio capturado em duplicidade. Exibir captura ativa e oferecer **Parar**.
-- [ ] Adaptar [analyze.js](analyze.js) e [analysis.worker.js](analysis.worker.js) para janelas incrementais mono a 22.050 Hz. Consolidar eventos sobrepostos, medir atraso e descartar janelas antigas sob sobrecarga. Avaliar Basic Pitch em tempo real antes de prometer polifonia em todos os aparelhos.
+- [ ] Adaptar [analyze.ts](analyze.ts) e [analysis.worker.ts](analysis.worker.ts) para janelas incrementais mono a 22.050 Hz. Consolidar eventos sobrepostos, medir atraso e descartar janelas antigas sob sobrecarga. Avaliar Basic Pitch em tempo real antes de prometer polifonia em todos os aparelhos.
 - [ ] Priorizar notas e acordes com indicação de incerteza. Estimar BPM e tonalidade quando houver contexto suficiente. Não preencher silêncios com palpites.
 
 **Aceite** — Usar uma aba de teste com áudio próprio. Registrar navegador, sistema, latência mediana e p95, perdas e memória após dez minutos. Testar silêncio, recusa e ausência de áudio. Parar pelo aplicativo e pelo navegador deve encerrar todas as faixas, desconectar os nós e liberar o worker. Conferir que nenhuma amostra saiu do dispositivo.
@@ -68,7 +68,7 @@ A fase começa na branch `version-2/P0`. As demais fases seguem o padrão `versi
 
 - [ ] Criar um modelo versionado com origem, duração, mapa de andamento, tonalidade e eventos com ID estável, início e duração em segundos, tipo, valor e confiança quando aplicável.
 - [ ] Converter MIDI, análise de arquivo e captura para o mesmo formato. Preservar compassos e pulsos quando fornecidos. Separar estimativas originais de correções manuais.
-- [ ] Centralizar o relógio em `engines/timeline.js` e a entrada contínua em `engines/realtime.js`. Reaproveitar [harmony.js](harmony.js), [music.js](music.js) e [sound.js](sound.js).
+- [ ] Centralizar o relógio em `engines/timeline.js` e a entrada contínua em `engines/realtime.js`. Reaproveitar [harmony.ts](harmony.ts), [music.js](music.js) e [sound.js](sound.js).
 
 **Aceite** — Ao buscar, pausar e repetir um trecho, fluxo de notas, acorde atual, próximo acorde e instrumento devem concordar. Uma correção deve aparecer em todas as visualizações e poder ser desfeita.
 
@@ -101,7 +101,7 @@ A fase começa na branch `version-2/P0`. As demais fases seguem o padrão `versi
 
 ## P4 — Recursos avançados
 
-- [ ] **Separação** — Preservar as camadas aproximadas de [separation.js](separation.js). Estender o cancelamento da espera no navegador ao processamento do Demucs no servidor local. Confirmar interrupção, limpeza de temporários e disponibilidade para o próximo trabalho.
+- [ ] **Separação** — Preservar as camadas aproximadas de [separation.ts](separation.ts). Estender o cancelamento da espera no navegador ao processamento do Demucs no servidor local. Confirmar interrupção, limpeza de temporários e disponibilidade para o próximo trabalho.
 - [ ] **Professor musical** — Usar as regras existentes para propor exercícios a partir das dificuldades registradas. Testar o retorno às regras quando Ollama ou OpenRouter estiver indisponível. Manter prévia e consentimento para envio externo.
 - [ ] **Colaboração** — Definir direitos de leitura e edição, histórico de versões e revogação antes de ativar Supabase Realtime. Compartilhar apenas estudos autorizados.
 

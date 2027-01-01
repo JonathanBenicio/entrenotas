@@ -10,7 +10,7 @@
     "build": "vite build && node pwa.mjs dist",
     "packhtml": "vite build --mode standalone && node pack.mjs",
     "pages": "vite build --mode pages --base=/entrenotas/ --outDir docs && node -e \"require('fs').writeFileSync('docs/.nojekyll','')\" && node pwa.mjs docs",
-    "test:audio": "node test-audio.mjs",
+    "test:audio": "tsx test-audio.mjs",
     "local": "docker compose up --build",
     "test:pwa": "node pwa.test.mjs"
   },
