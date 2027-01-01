@@ -1,9 +1,17 @@
 import React, { useEffect, useState } from "react";
+interface InstallPrompt extends Event {
+  prompt(): Promise<unknown>;
+}
+
+function canPrompt(event: Event): event is InstallPrompt {
+  return "prompt" in event && typeof event.prompt === "function";
+}
+
 const scope = new URL(import.meta.env.BASE_URL, document.baseURI).href;
 export function Offline() {
   const [state, report] = useState("Preparando arquivos para uso offline…");
   const [ready, confirm] = useState(false);
-  const [install, save] = useState(null);
+  const [install, save] = useState<InstallPrompt | null>(null);
   useEffect(() => {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) {
       report(
@@ -11,7 +19,8 @@ export function Offline() {
       );
       return;
     }
-    const capture = (e) => {
+    const capture = (e: Event) => {
+      if (!canPrompt(e)) return;
       e.preventDefault();
       save(e);
     };
@@ -58,8 +67,12 @@ export function Offline() {
         {install && (
           <button
             onClick={async () => {
-              await install.prompt();
               save(null);
+              try {
+                await install.prompt();
+              } catch {
+                report("Use o menu do navegador para instalar o EntreNotas.");
+              }
             }}
           >
             Instalar EntreNotas

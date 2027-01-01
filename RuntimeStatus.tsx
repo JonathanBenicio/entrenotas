@@ -1,32 +1,35 @@
 import React, { useEffect, useState } from "react";
 
 export function RuntimeStatus() {
-  const [features, setFeatures] = useState(null);
+  const [features, setFeatures] = useState<string[] | null>(null);
   useEffect(() => {
-    let active = true,
-      request;
+    let request: AbortController | undefined;
     async function check() {
-      request = new AbortController();
-      const timeout = setTimeout(() => request.abort(), 4000);
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      const timeout = setTimeout(() => controller.abort(), 4000);
       try {
         const response = await fetch("/api/capabilities", {
-          signal: request.signal,
+          signal: controller.signal,
           cache: "no-store",
         });
         if (!response.ok) throw Error();
-        const { features } = await response.json();
+        const { features }: { features?: unknown } = await response.json();
         if (
           !features ||
           Array.isArray(features) ||
           typeof features !== "object"
         )
           throw Error();
-        if (active)
+        if (request === controller)
           setFeatures(
-            Object.keys(features).filter((k) => features[k] === true),
+            Object.entries(features)
+              .filter(([, enabled]) => enabled === true)
+              .map(([name]) => name),
           );
       } catch {
-        if (active) setFeatures(null);
+        if (request === controller) setFeatures(null);
       } finally {
         clearTimeout(timeout);
       }
@@ -34,9 +37,9 @@ export function RuntimeStatus() {
     check();
     const timer = setInterval(check, 10000);
     return () => {
-      active = false;
       clearInterval(timer);
       request?.abort();
+      request = undefined;
     };
   }, []);
   return (

@@ -1,5 +1,5 @@
 import { corrected } from "./corrections";
-import Search from "./Search.jsx";
+import Search from "./Search.tsx";
 import { validateTabs } from "./GuitarPro.jsx";
 import { validateSheet } from "./Sheet.jsx";
 import { readChart } from "./charts.js";
@@ -271,7 +271,7 @@ export default function Library({
         onChange={(e) => setArtist(e.target.value)}
       />
       {__LOCAL__ && (
-        <Search {...{ song, title, setTitle, artist, setArtist }} />
+        <Search {...{ song, title, setTitle, setArtist }} />
       )}
       <p>
         Posição atual · {time.toFixed(1)} s{" "}

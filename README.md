@@ -7,7 +7,7 @@ SPA em português para explorar notas, acordes e posições de instrumentos. Rea
 
 ## Desenvolvimento com TypeScript
 
-A migração é gradual. Os módulos de relações e tríades usam os [tipos musicais](types/music.ts). A análise de áudio, a separação de camadas e a harmonia usam os [contratos da análise](types/analysis.ts). Os workers de análise e alinhamento têm mensagens tipadas. O explorador de tríades, os cards de ferramentas, o alinhamento de cifras, o círculo de quintas, o braço do violão e o professor usam TSX. Execute `npm run typecheck` para conferir TS e TSX sem emitir arquivos. O Vite transpila o código e o `tsx` permite que os testes do Node importem módulos TypeScript. A verificação estrita ainda não cobre o JavaScript legado.
+A migração é gradual. Os módulos de relações e tríades usam os [tipos musicais](types/music.ts). A análise de áudio, a separação de camadas e a harmonia usam os [contratos da análise](types/analysis.ts). Os workers de análise e alinhamento têm mensagens tipadas. O explorador de tríades, os cards de ferramentas, o alinhamento de cifras, o círculo de quintas, o braço do violão e o professor usam TSX. A busca de metadados, o estado do servidor local e a instalação offline também usam TSX. Execute `npm run typecheck` para conferir TS e TSX sem emitir arquivos. O Vite transpila o código e o `tsx` permite que os testes do Node importem módulos TypeScript. A verificação estrita ainda não cobre o JavaScript legado.
 
 ## Uso
 

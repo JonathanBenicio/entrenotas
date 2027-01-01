@@ -7,7 +7,7 @@ import {
   sampleSong,
   formatExample,
 } from "./Gallery";
-import { Offline } from "./Offline.jsx";
+import { Offline } from "./Offline.tsx";
 import Mixer from "./Mixer.jsx";
 import { Teacher } from "./Teacher.tsx";
 import { Frets } from "./Frets.tsx";
@@ -21,7 +21,7 @@ import { Sheet, SheetPicker } from "./Sheet.jsx";
 import { Chart, ChartEditor } from "./Chart.jsx";
 import { BookOpen } from "lucide-react";
 import Library from "./Library.jsx";
-import { RuntimeStatus } from "./RuntimeStatus.jsx";
+import { RuntimeStatus } from "./RuntimeStatus.tsx";
 import React, { useState as state, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
