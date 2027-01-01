@@ -1,0 +1,6 @@
+# Limita a saída de cada ferramenta mantida no contexto.
+tool_output_token_limit = 3000
+
+[agents]
+max_concurrent_threads_per_session = 2
+max_depth = 1

@@ -82,3 +82,42 @@ Para os demais plugins, não foi confirmada uma franquia gratuita individual. Ac
 | 4 | Reabrir o estudo em outro dispositivo com Supabase | Correção preservada, áudio ausente da nuvem e acesso de outra conta bloqueado por RLS. |
 
 O suporte a Spotify ou YouTube depende das permissões da plataforma e do conteúdo. O teste de captura usa uma aba controlada pela equipe. O navegador de teste em check.mjs usa dispositivos e permissões simulados, portanto o teste manual de consentimento é indispensável.
+
+## Agentes do Codex e consumo de contexto
+
+O [Codex](https://developers.openai.com/codex/subagents/) carrega perfis de projeto em ambientes compatíveis que confiam no repositório. O modelo da sessão principal é preservado. Os perfis especificam modelos para a delegação autorizada. Use execução direta quando a integração custar mais que a divisão.
+
+| Perfil em .codex/agents | Modelo | Escopo |
+| --- | --- | --- |
+| [entrenotas-frontend](.codex/agents/entrenotas-frontend.toml) | gpt-6.1-terra | Implementa interfaces React e migra componentes para TSX. |
+| [entrenotas-audio](.codex/agents/entrenotas-audio.toml) | gpt-6.3-astra | Analisa Web Audio, captura autorizada, DSP, workers e desempenho. |
+| [entrenotas-music](.codex/agents/entrenotas-music.toml) | gpt-6.1-terra | Trata harmonia, MIDI, cifras, partituras, instrumentos e pedagogia. |
+| [entrenotas-database](.codex/agents/entrenotas-database.toml) | gpt-6.1-terra | Examina Supabase, SQL, Auth, RLS, Storage e sincronização. |
+| [entrenotas-infra](.codex/agents/entrenotas-infra.toml) | gpt-6.1-terra | Analisa Vite, PWA, Pages, Cloudflare, Docker, CI e custos. |
+| [entrenotas-security](.codex/agents/entrenotas-security.toml) | gpt-6.3-astra | Revisa segurança, privacidade, permissões e tratamento de conteúdo. |
+| [entrenotas-test](.codex/agents/entrenotas-test.toml) | gpt-6-luna | Executa regressões delimitadas e testa casos simples. |
+| [entrenotas-review](.codex/agents/entrenotas-review.toml) | gpt-6.1-terra | Revisa diffs, compatibilidade e regressões em modo de leitura. |
+| [entrenotas-product](.codex/agents/entrenotas-product.toml) | gpt-6-luna | Sintetiza pesquisa, requisitos e propostas para documentação e Notion. |
+
+A [configuração](.codex/config.toml) limita a duas frentes simultâneas e 3.000 tokens de saída por ferramenta no contexto. Ao encontrar truncamento, recupere o trecho específico antes de concluir. A profundidade máxima de um nível se aplica ao backend V1. Mantenha a mesma regra por instrução nos demais. Para criar um perfil, adapte o [modelo TOML](templates/codex-agent-template.toml) fora de qualquer sessão de produção e valide o novo nome e modelo.
+
+O arquivo [.ai-memory.toml](.ai-memory.toml) seleciona o projeto entrenotas no workspace default. O serviço precisa estar instalado ou conectado separadamente. Confirme o destino antes de ler ou gravar. Sem conexão, retome com Git, Notion e Linear. Evite registrar tokens, chaves, áudio e transcrições completas.
+
+Para avaliar consumo, compare tarefas equivalentes com o mesmo modelo e versão do cliente. Some entrada, saída e uso dos agentes, distinguindo tokens em cache. Registre também duração, testes e retrabalho. Use `codex debug prompt-input` para conferir a descoberta local dos perfis em versões compatíveis. O tamanho do texto inicial é apenas um indicador. Compare os tokens efetivos de sessões concluídas antes de estimar economia.
+
+## Plugins por assunto
+
+- **Planejamento e manutenção** — Consulte Linear para a fila EntreNotas e GitHub para issues, branches e PRs relacionados. Quando solicitado o registro, procure duplicatas antes de criar ou atualizar. Use o template EntreNotas de Descoberta, Entrega ou Defeito. Os formulários do GitHub acolhem relatos externos. Vincule o relato a uma tarefa existente em vez de copiar a fila. Guarde ideias em avaliação no Notion. A entrada no Linear exige aprovação explícita do trabalho.
+- **Dados, acesso ou custo** — Use Supabase em modo de leitura para identificar projeto e esquema. Confira as orientações de Postgres, RLS e visibilidade na API. Para alternativas de banco, avalie Neon apenas diante de uma limitação concreta ou pedido de comparação. Não duplique os dados.
+- **Ambiente, erros e validação** — Use Cloud Environment e terminal para reproduzir o problema. Use Browser para jornadas interativas e Video Understanding para gravações fornecidas para esse fim. Execute os testes pertinentes. Se a tarefa incluir trabalho remoto, use Codex Tasks. Use Goals para metas persistentes solicitadas e multiagente somente com autorização específica para delegar.
+- **Exploração visual** — Além das regras abaixo, use Visualize para mapas e comparações interativas. Se for necessário testar um protótipo funcional isolado, use Lovable com dados fictícios e saldo gratuito confirmado. Prefira uma única ferramenta de prototipação por etapa.
+- **Hospedagem** — Priorize GitHub Pages. Para avaliar prévias de PR consulte Netlify, para demonstrações independentes consulte Sites e para comparar hospedagem do frontend consulte Vercel. Compare Railway e Render ao avaliar uma API remota. Use os recursos de leitura primeiro. A avaliação não cria projetos, builds pagos ou publicações.
+- **Documentação e pesquisa** — Use Markdown no repositório. Para material existente no Drive, Notion ou ChatGPT Space, consulte o serviço de origem. Use Document Control em sessões conectadas e a habilidade de Docs, Sheets, Slides, documentos, PDF, planilhas ou apresentações conforme o formato solicitado. Não replique fontes entre serviços.
+- **Divulgação e mídia** — Para uma campanha use Creative Production. Para animação ou vídeo use Open Design/OpenMotion. Para uma imagem utilize geração de imagens. Para música siga a regra Sound abaixo. Para entrevistas e agenda use Calendar, Contacts ou Gmail apenas na tarefa de comunicação correspondente.
+- **Recorrência e acesso** — Use Automações para revisões agendadas, pesquisando as existentes antes de cadastrar. Use Plugin Management para lacunas de integração ou permissões. Integrações de uso pessoal sem relação com o desenvolvimento ficam fora do fluxo.
+
+- **Product Design** — Para avaliar um fluxo, use product-design:audit. Para explorar soluções, use product-design:ideate. Sem o plugin, examine a interface em desktop e celular, incluindo navegação por teclado, foco visível, contraste e áreas de toque.
+- **Brilliant Design** — Ao propor um novo layout ou interação, use o plugin para prototipar antes de implementar. Se indisponível, use a exploração visual do Product Design ou um protótipo local. Compare as propostas pela facilidade de concluir a tarefa.
+- **Context7** — Para dúvidas de API, identifique a versão no package-lock.json e consulte a documentação correspondente. Como alternativa, use a documentação oficial e os tipos instalados.
+- **GitHub** — Ao trabalhar com issues, branches ou pull requests, confira o estado remoto em JonathanBenicio/entrenotas. Pesquise duplicatas antes de criar issues. Se necessário, use gh ou Git conforme o acesso disponível. Só publique, envie alterações ou crie itens remotos quando autorizado. Confirme o resultado antes de registrar números e links no roadmap.
+- **Sound (audiogen)** — Para criar material musical original, use audiogen:generate-audio. Se indisponível, use a síntese local para exemplos originais. Para exercícios de intervalos e tríades que exigem alturas exatas, mantenha o fluxo Web Audio de sound.js. Nunca envie gravações pessoais a plugins sem autorização.

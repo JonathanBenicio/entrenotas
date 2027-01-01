@@ -1,0 +1,9 @@
+# Copie para .codex/agents/entrenotas-<especialidade>.toml e personalize.
+name = "entrenotas-especialidade"
+description = "Indique a tarefa específica e quando delegar."
+# Omita model para herdar o modelo disponível na sessão.
+developer_instructions = """
+Trabalhe no escopo delegado. Consulte apenas as fontes pertinentes.
+Respeite AGENTS.md e preserve gravações e credenciais no ambiente autorizado.
+Informe arquivos alterados, evidências, riscos e pendências ao agente principal.
+"""

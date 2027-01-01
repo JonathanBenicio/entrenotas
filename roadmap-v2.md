@@ -52,6 +52,17 @@ A fase começa na branch `version-2/P0`. As demais fases seguem o padrão `versi
 
 **Primeira entrega** — P0.1 a P0.4 liberam o início de P1 após verificação de tipos, testes e build. As demais conversões podem avançar por módulo junto com as funcionalidades. Dados recebidos de arquivos ou serviços ainda exigem validação em execução.
 
+### P0.8 a P0.13 — Contexto e agentes
+
+| Etapa | Verificação |
+| --- | --- |
+| P0.8 | [Configuração do Codex](.codex/config.toml) para projetos confiáveis. Conferir limites no cliente instalado. |
+| P0.9 | [Nove perfis](.codex/agents) e [modelo reutilizável](templates/codex-agent-template.toml). Confirmar disponibilidade do modelo antes de delegar. |
+| P0.10 | [Identificação do ai-memory](.ai-memory.toml) configurada. Leitura e escrita dependem de conexão ao serviço. |
+| P0.11 | [Instruções do projeto](AGENTS.md) com consulta por assunto. |
+| P0.12 | [Seleção de agentes e plugins](fluxo-desenvolvimento.md#agentes-do-codex-e-consumo-de-contexto) conforme a tarefa e as permissões da sessão. |
+| P0.13 | Comparar uso agregado em sessões equivalentes. A redução do arquivo de instruções já pode ser medida no Git. A economia de tokens em execução segue em avaliação. |
+
 ## P1 — Captura ao vivo e primeira biblioteca sincronizada
 
 ### 1. Ouvir aba e analisar em tempo real
