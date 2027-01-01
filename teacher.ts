@@ -1,6 +1,7 @@
+import type { Notes, NoteEvent } from "./types/music";
 import { names, scale, describe, triad } from "./music.js";
 import { movement, pcs, pitchNames, degree } from "./relations.ts";
-import { shortest, formatShape } from "./frets.js";
+import { shortest, formatShape } from "./frets.ts";
 export const questions = [
   "Por que essa nota combina com o acorde?",
   "Qual é a função desse acorde?",
@@ -24,14 +25,20 @@ const intervals = [
   "sétima menor",
   "sétima maior",
 ];
-export function lesson(event, previous, key, note, q) {
+export function lesson(
+  event: NoteEvent,
+  previous: Notes,
+  key: number,
+  note: number,
+  q: number,
+) {
   const { notes, label } = event;
   const { root, symbol, role } = describe(notes, key, label);
   const pitches = pcs(notes),
     major = scale.map((n) => (n + key) % 12);
   const outside = pitches.filter((n) => !major.includes(n));
   const example = notes.length ? notes : [60 + key];
-  const reply = (text, demo = example) => ({ text, demo });
+  const reply = (text: string, demo: Notes = example) => ({ text, demo });
   if (!notes.length)
     return reply(
       "Há uma pausa. Avance até uma nota ou ouça a tônica de referência.",
@@ -77,7 +84,7 @@ export function lesson(event, previous, key, note, q) {
             ".",
           [60 + note],
         );
-      const target = major.find((n) => (n - note + 12) % 12 === 1);
+      const target = (note + 1) % 12;
       return reply(
         names[note] +
           " está fora de " +
@@ -144,7 +151,7 @@ export function lesson(event, previous, key, note, q) {
             major.map((n, i) => 60 + key + scale[i]),
           );
     case 6: {
-      const from = describe(previous, key).symbol;
+      const from = describe(previous, key, undefined).symbol;
       const path =
         pcs(previous).length >= 3 &&
         pitches.length >= 3 &&

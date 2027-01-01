@@ -1,7 +1,8 @@
+import type { HarmonyProps } from "./types/music";
 import { Tool } from "./Tool";
 import { AI } from "./AI";
 import React, { useState } from "react";
-import { lesson, questions } from "./teacher";
+import { lesson, questions } from "./teacher.ts";
 import { names } from "./music";
 export function Teacher({
   event,
@@ -10,9 +11,9 @@ export function Teacher({
   sound,
   time,
   initialQuestion = 0,
-}) {
+}: HarmonyProps & { time: number; initialQuestion?: number }) {
   const [q, ask] = useState(initialQuestion),
-    [manual, set] = useState(null),
+    [manual, set] = useState<number | null>(null),
     [open, show] = useState(false);
   const note = manual ?? (event.notes[0] ?? tonic) % 12;
   const answer = React.useMemo(

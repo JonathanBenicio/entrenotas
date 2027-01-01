@@ -1,3 +1,4 @@
+import type { InstrumentProps } from "./types/music";
 import { Tool } from "./Tool";
 import React, { useState } from "react";
 import { names, tuning } from "./music";
@@ -8,7 +9,7 @@ import {
   position,
   shortest,
   formatShape,
-} from "./frets";
+} from "./frets.ts";
 const labels = [
   "1",
   "♭2",
@@ -23,10 +24,10 @@ const labels = [
   "♭7",
   "7",
 ];
-export function Frets({ tonic, sound }) {
+export function Frets({ tonic, sound }: InstrumentProps) {
   const [root, change] = useState(tonic),
-    [form, shape] = useState("C"),
-    [type, select] = useState("Maior"),
+    [form, shape] = useState<keyof typeof forms>("C"),
+    [type, select] = useState<keyof typeof patterns>("Maior"),
     [intervals, toggle] = useState(false),
     [target, go] = useState("G");
   const grip = caged(root, form);
@@ -53,7 +54,10 @@ export function Frets({ tonic, sound }) {
         </label>
         <label>
           Escala ou acorde{" "}
-          <select value={type} onChange={(e) => select(e.target.value)}>
+          <select
+            value={type}
+            onChange={(e) => select(e.target.value as keyof typeof patterns)}
+          >
             {Object.keys(patterns).map((p) => (
               <option key={p}>{p}</option>
             ))}
@@ -61,7 +65,10 @@ export function Frets({ tonic, sound }) {
         </label>
         <label>
           Forma maior{" "}
-          <select value={form} onChange={(e) => shape(e.target.value)}>
+          <select
+            value={form}
+            onChange={(e) => shape(e.target.value as keyof typeof forms)}
+          >
             {Object.keys(forms).map((n) => (
               <option key={n}>{n}</option>
             ))}

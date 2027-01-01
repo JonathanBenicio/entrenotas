@@ -1,9 +1,10 @@
+import type { HarmonyProps } from "./types/music";
 import { Tool } from "./Tool";
 import React, { useState } from "react";
 import { names, scale, triad, describe } from "./music";
 import { circle, degree, movement, pitchNames, pcs } from "./relations";
-export function Circle({ tonic, event, previous, sound }) {
-  const [chosen, choose] = useState(null);
+export function Circle({ tonic, event, previous, sound }: HarmonyProps) {
+  const [chosen, choose] = useState<number | null>(null);
   const key = chosen ?? tonic;
   const info = describe(event.notes, key, event.label);
   const root = event.notes.length ? info.root : null;

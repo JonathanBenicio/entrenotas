@@ -19,3 +19,13 @@ export interface VoiceMovement {
   to: number;
   delta: number;
 }
+
+export interface InstrumentProps {
+  tonic: number;
+  sound: (notes: Notes, length?: number) => void;
+}
+
+export interface HarmonyProps extends InstrumentProps {
+  event: NoteEvent;
+  previous: Notes;
+}

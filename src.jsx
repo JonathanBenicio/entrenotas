@@ -9,9 +9,9 @@ import {
 } from "./Gallery";
 import { Offline } from "./Offline.jsx";
 import Mixer from "./Mixer.jsx";
-import { Teacher } from "./Teacher.jsx";
-import { Frets } from "./Frets.jsx";
-import { Circle } from "./Circle.jsx";
+import { Teacher } from "./Teacher.tsx";
+import { Frets } from "./Frets.tsx";
+import { Circle } from "./Circle.tsx";
 import { chordNotes, transpose } from "./charts";
 import { Correction } from "./Correction.jsx";
 import { corrected } from "./corrections";
