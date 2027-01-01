@@ -20,6 +20,10 @@ Ao retomar, consulte ai-memory quando conectado usando o projeto de `.ai-memory.
 
 Use Linear para trabalho aprovado, GitHub para issues técnicas, código, PRs e CI/CD e Markdown para planos. Atualize ai-memory quando disponível e autorizado. Informe falhas de persistência. Consulte o [fluxo de conhecimento](fluxo-desenvolvimento.md#conhecimento-e-continuidade) para detalhes.
 
+## Conferência automática de entrega
+
+Para trabalho aprovado, confira a [rotina de entrega](fluxo-desenvolvimento.md#conferência-de-entrega) antes de iniciar e antes de responder. Localize ou crie a tarefa pertinente no Linear, registre o início, inclua o identificador no commit e confira PR, CI do SHA atual, roadmap e conhecimento. Atualize o estado conforme a evidência. Use Done somente após confirmar o merge do escopo completo. Relate falhas de sincronização.
+
 ## Aplicação e validação
 
 Em um redesenho de Ferramentas, avalie se o título, o exemplo e a área clicável de cada card deixam a ação clara. No explorador de tríades, confira se o guia, o diagrama, os instrumentos e o áudio representam a mesma fundamental, terça e quinta. Ofereça alternativas por teclado e indique as funções das notas também por texto.

@@ -54,14 +54,21 @@ A fase começa na branch `version-2/P0`. As demais fases seguem o padrão `versi
 
 ### P0.8 a P0.13 — Contexto e agentes
 
-| Etapa | Verificação |
-| --- | --- |
-| P0.8 | [Configuração do Codex](.codex/config.toml) para projetos confiáveis. Conferir limites no cliente instalado. |
-| P0.9 | [Nove perfis](.codex/agents) e [modelo reutilizável](templates/codex-agent-template.toml). Confirmar disponibilidade do modelo antes de delegar. |
-| P0.10 | [Identificação do ai-memory](.ai-memory.toml) configurada. Leitura e escrita dependem de conexão ao serviço. |
-| P0.11 | [Instruções do projeto](AGENTS.md) com consulta por assunto. |
-| P0.12 | [Seleção de agentes e plugins](fluxo-desenvolvimento.md#agentes-do-codex-e-consumo-de-contexto) conforme a tarefa e as permissões da sessão. |
-| P0.13 | Comparar uso agregado em sessões equivalentes. A redução do arquivo de instruções já pode ser medida no Git. A economia de tokens em execução segue em avaliação. |
+| Etapa | Linear | Verificação |
+| --- | --- | --- |
+| P0.8 | JON-34 | [Configuração do Codex](.codex/config.toml) para projetos confiáveis. Conferir limites no cliente instalado. |
+| P0.9 | JON-35 | [Nove perfis](.codex/agents) e [modelo reutilizável](templates/codex-agent-template.toml). Confirmar disponibilidade do modelo antes de delegar. |
+| P0.10 | JON-36 | [Identificação do ai-memory](.ai-memory.toml) configurada. Leitura e escrita dependem de conexão ao serviço. |
+| P0.11 | JON-37 | [Instruções do projeto](AGENTS.md) com consulta por assunto. |
+| P0.12 | JON-38 | [Seleção de agentes e plugins](fluxo-desenvolvimento.md#agentes-do-codex-e-consumo-de-contexto) conforme a tarefa e as permissões da sessão. |
+| P0.13 | JON-39 | Comparar uso agregado em sessões equivalentes. A redução do arquivo de instruções já pode ser medida no Git. A economia de tokens em execução segue em avaliação. |
+
+### Documentação e processo da P0
+
+- JON-40 — [Avaliação estratégica da v2](AVALIACAO-TEMPORARIA-V2.md), com o retrato das 28 tarefas originais e 18 cenários financeiros.
+- JON-41 — [Integração do Notion e acompanhamento das entregas](fluxo-desenvolvimento.md#conferência-de-entrega).
+
+O [PR #28](https://github.com/JonathanBenicio/entrenotas/pull/28) reúne a base TypeScript, os workers, os primeiros componentes TSX e a configuração dos agentes. P0.6 e P0.10 têm trabalho pendente. P0.7 e P0.13 aguardam execução. Consultar o Linear para o estado atual.
 
 ## P1 — Captura ao vivo e primeira biblioteca sincronizada
 
@@ -122,4 +129,4 @@ A fase começa na branch `version-2/P0`. As demais fases seguem o padrão `versi
 
 Após P0.4, começar com a prova de captura em uma aba própria e um estudo de teste no formato comum. Usar esse mesmo estudo para validar a biblioteca enquanto a análise incremental evolui. Concluir P1 com o teste entre dispositivos. Registrar a matriz de compatibilidade antes de anunciar suporte a navegadores ou plataformas específicas.
 
-O projeto EntreNotas no Linear organiza as 28 tarefas do plano em cinco marcos. Lovable pode apoiar protótipos sob demanda. Neon, Netlify, Vercel, Railway e Render ficam como alternativas caso surja uma limitação concreta da arquitetura escolhida.
+O projeto EntreNotas no Linear organiza 36 tarefas (28 originais, seis de contexto e agentes e duas de documentação e processo) em cinco marcos. Lovable pode apoiar protótipos sob demanda. Neon, Netlify, Vercel, Railway e Render ficam como alternativas caso surja uma limitação concreta da arquitetura escolhida.

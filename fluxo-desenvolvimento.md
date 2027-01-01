@@ -34,8 +34,18 @@ O Codex aplica este fluxo ao trabalhar com as instruções do EntreNotas e as co
    ```
 
    Os testes de navegador usam localhost na porta 5173 e Chromium. Configurar CHROME se o executável estiver em outro caminho. O teste móvel emula um aparelho. Validar microfone, permissões e captura em dispositivos reais. Para os dois MP3 privados, seguir o [plano de testes locais](plano-testes.md).
-6. **Revisar e entregar.** Incluir no PR o que mudou, como reproduzir, resultados, limites e como reverter. Para mudanças visuais, anexar evidências sem dados pessoais. Após autorização de publicação, gerar a distribuição com `npm run pages`, revisar `docs/` e conferir o site em `/entrenotas/`. Fechar a tarefa após validar.
+6. **Revisar e entregar.** Incluir no PR o que mudou, como reproduzir, resultados, limites e como reverter. Para mudanças visuais, anexar evidências sem dados pessoais. Após autorização de publicação, gerar a distribuição com `npm run pages`, revisar `docs/` e conferir o site em `/entrenotas/`. Conferir a entrega conforme a rotina abaixo.
 7. **Validar PRs automaticamente.** O [workflow](.github/workflows/validacao.yml) valida PRs que alterem algo além de Markdown e docs/. Também permite disparo manual após inclusão na branch padrão. Cancela execuções superadas, usa permissões de leitura e não publica. O GitHub precisa receber o arquivo e permitir Actions para o fluxo executar.
+
+## Conferência de entrega
+
+O agente principal executa esta rotina nas sessões autorizadas de implementação, revisão e retomada. A conferência depende das conexões disponíveis na sessão.
+
+1. **Antes de implementar**, confira o projeto EntreNotas, o marco, o assunto e os vínculos no Linear. Reutilize o registro ou crie a tarefa aprovada com objetivo, aceite e dependências. Passe para In Progress ao iniciar.
+2. **Ao publicar a branch**, inclua os IDs JON pertinentes na mensagem do commit e na descrição do PR. Registre no Linear os links do commit, PR e verificações. Preserve o conteúdo anterior e atualize a mesma seção de evidências. No Git público, use IDs e links públicos.
+3. **Ao validar**, compare o SHA remoto com o PR e a execução da CI. Registre testes locais e identifique os casos emulados. Para mudanças ignoradas pela CI, registre as verificações locais e a execução anterior com o respectivo SHA. Mantenha entregas parciais em In Progress e passe o escopo pronto para revisão a In Review.
+4. **Ao retomar ou concluir**, confira o merge na base prevista e o aceite de cada tarefa antes de marcar Done. Um PR fechado sem merge exige revisão do destino do trabalho. Confira os IDs no roadmap e atualize os registros pertinentes do Notion e do ai-memory conforme o fluxo de conhecimento.
+5. **Antes da resposta final**, releia as alterações remotas, confirme estados e vínculos e informe links e pendências. Em falha de conexão ou resposta incerta, consulte o destino antes de repetir a operação para evitar duplicações.
 
 ## Onde usar cada integração
 
