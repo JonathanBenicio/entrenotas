@@ -13,7 +13,9 @@ const mxl = (content) =>
       "a.xml": strToU8(content),
     }),
   );
-const b = await chromium.launch({ executablePath: "/usr/bin/chromium" });
+const b = await chromium.launch({
+  executablePath: process.env.CHROME || "/usr/bin/chromium",
+});
 const p = await b.newPage({ viewport: { width: 390, height: 844 } });
 const errors = [];
 p.on("pageerror", (e) => {
@@ -32,11 +34,52 @@ const upload = async (name, buffer) => {
     .setInputFiles({ name, buffer, mimeType: "application/octet-stream" });
 };
 try {
+  if (process.env.TEST_LOCAL === "1") {
+    await p.route("**/api/capabilities", (route) =>
+      route.fulfill({ json: { features: { omr: true } } }),
+    );
+  }
   await p.goto(process.env.URL || "http://localhost:5173");
   await click("Partitura");
-  await upload("big.mxl", mxl("a".repeat(9 * 1024 * 1024)));
-  await p.getByRole("alert").waitFor();
-  await click("Fechar");
+  const missingScore = zipSync({
+    "META-INF/container.xml": strToU8(
+      '<container><rootfiles><rootfile full-path="missing.xml"/></rootfiles></container>',
+    ),
+  });
+  for (const [name, buffer] of [
+    ["big.mxl", mxl("a".repeat(9 * 1024 * 1024))],
+    ["no-manifest.mxl", Buffer.from(zipSync({ "a.xml": strToU8(xml) }))],
+    ["no-score.mxl", Buffer.from(missingScore)],
+  ]) {
+    await upload(name, buffer);
+    await p.getByRole("alert").waitFor();
+    await click("Fechar");
+  }
+  if (process.env.TEST_LOCAL === "1") {
+    await p.route("**/api/omr/process", (route) =>
+      route.fulfill({
+        body: mxl(xml),
+        contentType: "application/octet-stream",
+      }),
+    );
+    await click("Importar partitura");
+    await p.getByText("Digitalizar com Audiveris local").click();
+    await p.getByLabel("Digitalizar partitura").setInputFiles({
+      name: "scan.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("mock"),
+    });
+    const field = p.getByLabel("Revisar MusicXML");
+    const apply = p.getByRole("button", { name: "Associar após revisão" });
+    assert.equal(await field.inputValue(), xml);
+    await field.fill("<broken>");
+    assert.ok(await apply.isDisabled());
+    await field.fill(xml);
+    await apply.click();
+    await p.locator(".sheet svg").first().waitFor();
+    await click("Importar partitura");
+    await click("Remover partitura");
+  }
   for (const [name, buffer] of [
     ["test.musicxml", Buffer.from(xml)],
     ["test.mxl", mxl(xml)],
@@ -44,15 +87,27 @@ try {
     await p.locator(".wave input").fill("11.45");
     await upload(name, buffer);
     await p.locator(".sheet svg").first().waitFor();
-    await p.locator("section:has(.sheet) .chartOptions select").first().selectOption("P2");
-    await p.locator("section:has(.sheet) .chartOptions select").last().selectOption("1.25");
+    await p
+      .locator("section:has(.sheet) .chartOptions select")
+      .first()
+      .selectOption("P2");
+    await p
+      .locator("section:has(.sheet) .chartOptions select")
+      .last()
+      .selectOption("1.25");
     await p.locator(".sheet svg").first().waitFor();
     await p.locator("section:has(.sheet) .chartOptions input").fill("11.45");
     await p.getByText(/Compasso 1 ·/).waitFor();
     await click("Próximo compasso");
     await p.getByText(/Compasso 2 ·/).waitFor();
-    assert.match(await p.locator("section:has(.sheet) .chartOptions span").innerText(), /90 BPM/);
-    console.log(name, await p.locator("section:has(.sheet) .chartOptions span").innerText());
+    assert.match(
+      await p.locator("section:has(.sheet) .chartOptions span").innerText(),
+      /90 BPM/,
+    );
+    console.log(
+      name,
+      await p.locator("section:has(.sheet) .chartOptions span").innerText(),
+    );
     await click("Próximo compasso");
     await p.getByText(/Compasso 1 ·/).waitFor();
     await click("Importar partitura");

@@ -8,3 +8,5 @@ declare module "*?url&inline" {
 interface Window {
   webkitOfflineAudioContext?: typeof OfflineAudioContext;
 }
+
+declare const __LOCAL__: boolean;

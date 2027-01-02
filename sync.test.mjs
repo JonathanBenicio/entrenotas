@@ -15,7 +15,7 @@ try {
   const chords = ["C", "Dm", "Em", "F", "G", "Am", "G", "C"];
   await p.getByLabel("Texto da cifra").fill(chords.join(" "));
   await click("Aplicar ao estudo");
-  await p.getByText("Sincronizar cifra",{exact:true}).click();
+  await p.getByText("Sincronizar cifra", { exact: true }).click();
   const slider = p.locator(".wave input");
   const seek = (t) => slider.fill(String(t));
   const verify = async (i) => {
@@ -25,16 +25,26 @@ try {
     );
     assert.equal(await p.locator(".chord strong").textContent(), chords[i]);
   };
+  const options = p.getByLabel("Acorde a marcar");
+  await options.selectOption("2");
+  await seek(4);
+  await click("Marcar agora");
+  await options.selectOption("1");
+  await seek(5);
+  await click("Marcar agora");
+  await p.getByText(/Mantenha as marcações/).waitFor();
+  await options.selectOption("2");
+  await click("Limpar marca");
+  await options.selectOption("0");
   await seek(0.05);
   await click("Marcar agora");
   await click("Sugerir tempos (DTW)");
   await p.getByText(/Δ -50 ms/).waitFor();
   await click("Preencher lacunas");
-  const options = p.getByLabel("Acorde a marcar");
   assert.ok(!(await options.textContent()).includes("sem marca"));
   assert.ok((await options.textContent()).includes("0.05 s"));
   await click("Desfazer alinhamento");
-  assert.equal((await options.textContent()).split("sem marca").length,8);
+  assert.equal((await options.textContent()).split("sem marca").length, 8);
   await options.selectOption("0");
   for (let i = 0; i < 8; i++) {
     await seek(i * 2);

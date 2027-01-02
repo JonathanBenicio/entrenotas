@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { ArrowRight, Download, RotateCcw, Undo2 } from "lucide-react";
 import { material } from "./examples/material";
-import { readTabs } from "./GuitarPro";
-import { readSheet, validateSheet } from "./Sheet";
-import { readChart } from "./charts";
+import { readTabs } from "./GuitarPro.tsx";
+import { readSheet, validateSheet } from "./Sheet.tsx";
+import { readChart } from "./charts.ts";
 import { exercise } from "./music";
 import { readFile } from "./sound";
 

@@ -1,8 +1,35 @@
 import { Chord, Note } from "tonal";
-export function readChart(value) {
-  if (!value || typeof value.text !== "string" || value.text.length > 100000)
-    return;
-  const link = typeof value.link === "string" ? value.link.trim() : "";
+import type { Marks } from "./alignment.ts";
+
+export interface ChartData {
+  text: string;
+  original: string;
+  link: string;
+  shift: number;
+  capo: number;
+  times: Marks;
+  follow: boolean;
+}
+
+interface Voicing {
+  key: string;
+  shape: number[];
+  notes: number[];
+}
+
+export function readChart(value: unknown): ChartData | undefined {
+  if (!value || typeof value !== "object") return;
+  const {
+    text,
+    original,
+    link: url,
+    shift,
+    capo,
+    times,
+    follow,
+  } = value as Partial<Record<keyof ChartData, unknown>>;
+  if (typeof text !== "string" || text.length > 100000) return;
+  const link = typeof url === "string" ? url.trim() : "";
   if (link) {
     try {
       if (new URL(link).protocol !== "https:") return;
@@ -11,32 +38,34 @@ export function readChart(value) {
     }
   }
   return {
-    text: value.text,
-    follow: value.follow === true,
-    times: Array.isArray(value.times)
-      ? value.times
+    text,
+    follow: follow === true,
+    times: Array.isArray(times)
+      ? times
           .slice(0, 25000)
           .map((t) => (Number.isFinite(t) && t >= 0 ? t : null))
       : [],
     shift:
-      Number.isInteger(value.shift) && Math.abs(value.shift) <= 11
-        ? value.shift
+      typeof shift === "number" &&
+      Number.isInteger(shift) &&
+      Math.abs(shift) <= 11
+        ? shift
         : 0,
     capo:
-      Number.isInteger(value.capo) && value.capo >= 0 && value.capo <= 9
-        ? value.capo
+      typeof capo === "number" &&
+      Number.isInteger(capo) &&
+      capo >= 0 &&
+      capo <= 9
+        ? capo
         : 0,
-    original:
-      typeof value.original === "string"
-        ? value.original.slice(0, 100000)
-        : value.text,
+    original: typeof original === "string" ? original.slice(0, 100000) : text,
     link,
   };
 }
-export function parseChart(text) {
-  const metadata = {},
-    symbols = [],
-    unknown = [];
+export function parseChart(text: string) {
+  const metadata: Partial<Record<string, string>> = {},
+    symbols: string[] = [],
+    unknown: string[] = [];
   const lines = text.split(/\r?\n/).map((line) => {
     const directive = line.match(
       /^\s*\{(title|artist|key|t):\s*([^}]+)\}\s*$/i,
@@ -47,7 +76,7 @@ export function parseChart(text) {
     }
     const inline = line.includes("[");
     const tokens = line.split(inline ? /(\[[^\]]+\])/g : /([\s|]+)/);
-    const isChord = (s) =>
+    const isChord = (s: string) =>
       s.length <= 30 && /^[A-G]/.test(s) && !Chord.get(s).empty;
     if (!inline && tokens.some((t) => t && !/^[\s|]+$/.test(t) && !isChord(t)))
       return [line];
@@ -63,7 +92,7 @@ export function parseChart(text) {
   });
   return { metadata, lines, symbols, unknown };
 }
-export function chordNotes(name) {
+export function chordNotes(name: string) {
   let prev = 47;
   return Chord.get(name).notes.map((n) => {
     const pc = Note.chroma(n);
@@ -73,7 +102,7 @@ export function chordNotes(name) {
 }
 import { names, tuning } from "./music.js";
 
-export function transpose(name, steps) {
+export function transpose(name: string, steps: number) {
   if (steps % 12 === 0) return name;
   return name.replace(/^([A-G][#b]?)|\/([A-G][#b]?)$/g, (_, root, bass) => {
     const pc = Note.chroma(root || bass);
@@ -82,13 +111,13 @@ export function transpose(name, steps) {
 }
 
 // Return physical fret numbers. The lowest sounding note must match the requested bass.
-export function voicings(symbol, capo) {
+export function voicings(symbol: string, capo: number) {
   const pitches = Chord.get(symbol).notes.map((n) => Note.chroma(n));
   if (!pitches.length || pitches.length > 6) return [];
-  const options = [];
+  const options: Voicing[] = [];
   for (let base = capo; base <= 10; base++) {
-    const frets = Array(6).fill(-1);
-    function choose(i, used, last) {
+    const frets = Array<number>(6).fill(-1);
+    function choose(i: number, used: Set<number>, last: number) {
       if (used.size === pitches.length) {
         const key = frets.join(",");
         if (!options.some((o) => o.key === key))

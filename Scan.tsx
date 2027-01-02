@@ -1,11 +1,17 @@
 import React, { useRef, useState, useEffect } from "react";
-export function Scan({ readSheet, validateSheet, apply }) {
-  const [text, setText] = useState(null),
+interface ScanProps {
+  readSheet: (file: File) => Promise<string>;
+  validateSheet: (text: string) => readonly { id: string; name: string }[];
+  apply: (text: string) => void;
+}
+
+export function Scan({ readSheet, validateSheet, apply }: ScanProps) {
+  const [text, setText] = useState<string | null>(null),
     [msg, report] = useState(""),
     [busy, start] = useState(false);
-  const request = useRef();
+  const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
-  async function scan(file) {
+  async function scan(file?: File) {
     if (!file) return;
     if (file.size > 32 * 1024 ** 2) {
       report("Limite de 32 MB.");
@@ -36,7 +42,7 @@ export function Scan({ readSheet, validateSheet, apply }) {
       start(false);
     }
   }
-  function review() {
+  function review(text: string) {
     try {
       const parts = validateSheet(text);
       const measures = new DOMParser()
@@ -47,7 +53,7 @@ export function Scan({ readSheet, validateSheet, apply }) {
       return null;
     }
   }
-  const info = React.useMemo(() => (text ? review() : null), [text]);
+  const info = React.useMemo(() => (text ? review(text) : null), [text]);
   return (
     <details className="sync">
       <summary>Digitalizar com Audiveris local</summary>
@@ -61,7 +67,7 @@ export function Scan({ readSheet, validateSheet, apply }) {
         accept=".pdf,.png,.jpg,.jpeg"
         disabled={busy}
         onChange={(e) => {
-          scan(e.target.files[0]);
+          scan(e.target.files?.[0]);
           e.target.value = "";
         }}
       />
@@ -78,7 +84,7 @@ export function Scan({ readSheet, validateSheet, apply }) {
           </p>
           <textarea
             aria-label="Revisar MusicXML"
-            rows="10"
+            rows={10}
             className="studyInput"
             value={text}
             onChange={(e) => setText(e.target.value)}

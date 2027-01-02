@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { forms, caged, shortest, position, travel } from "./frets.ts";
-import { voicings } from "./charts.js";
+import { voicings } from "./charts.ts";
 test("60 formas CAGED contêm apenas a tríade maior, com as três notas", () => {
   for (let r = 0; r < 12; r++)
     for (const f in forms) {

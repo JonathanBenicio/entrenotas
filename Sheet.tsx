@@ -1,15 +1,23 @@
 import { Scan } from "./Scan";
 import React, { useRef, useState, useEffect } from "react";
 import { eventIndex } from "./music";
+import type { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
+import type { PlaybackProps } from "./Sync";
+
+interface SheetData {
+  sheet?: string;
+  offset?: number;
+}
+
 const limit = 8 * 1024 * 1024;
-function xml(text) {
+function xml(text: unknown) {
   if (typeof text !== "string" || text.length > limit || /<!ENTITY/i.test(text))
     throw Error();
   const doc = new DOMParser().parseFromString(text, "application/xml");
   if (doc.querySelector("parsererror,image,script,iframe,link")) throw Error();
   return doc;
 }
-export function validateSheet(text) {
+export function validateSheet(text: unknown) {
   const doc = xml(text);
   if (
     doc.documentElement.localName !== "score-partwise" ||
@@ -22,20 +30,21 @@ export function validateSheet(text) {
     name: p.querySelector("part-name")?.textContent || p.id,
   }));
 }
-export async function readSheet(file) {
+export async function readSheet(file: File) {
   if (file.size > limit) throw Error();
   if (!/\.mxl$/i.test(file.name)) return file.text();
   const { Unzip, UnzipInflate } = await import("fflate");
-  const entries = new Map();
+  const entries = new Map<string, Blob>();
   let size = 0,
     count = 0;
   const unzip = new Unzip((entry) => {
     if (++count > 128) throw Error();
-    let chunks = [];
+    const chunks: BlobPart[] = [];
     entry.ondata = (err, data, last) => {
+      if (err) throw err;
       size += data.length;
-      if (err || size > limit) throw Error();
-      chunks.push(data);
+      if (size > limit) throw Error();
+      chunks.push(new Uint8Array(data));
       if (last) entries.set(entry.name, new Blob(chunks));
     };
     entry.start();
@@ -44,14 +53,24 @@ export async function readSheet(file) {
   const raw = new Uint8Array(await file.arrayBuffer());
   for (let i = 0; i < raw.length; i += 1024)
     unzip.push(raw.subarray(i, i + 1024), i + 1024 >= raw.length);
-  const root = xml(await entries.get("META-INF/container.xml").text())
+  const manifest = entries.get("META-INF/container.xml");
+  if (!manifest) throw Error("Manifesto MXL ausente.");
+  const root = xml(await manifest.text())
     .querySelector("rootfile")
     ?.getAttribute("full-path");
-  return entries.get(root).text();
+  const score = root && entries.get(root);
+  if (!score) throw Error("Partitura ausente no MXL.");
+  return score.text();
 }
-export function SheetPicker({ song, close }) {
+export function SheetPicker({
+  song,
+  close,
+}: {
+  song: SheetData & { title: string };
+  close: () => void;
+}) {
   const [error, setError] = useState("");
-  async function pick(file) {
+  async function pick(file?: File) {
     if (!file) return;
     try {
       const text = await readSheet(file);
@@ -75,7 +94,7 @@ export function SheetPicker({ song, close }) {
         aria-label="Selecionar partitura"
         type="file"
         accept=".xml,.musicxml,.mxl"
-        onChange={(e) => pick(e.target.files[0])}
+        onChange={(e) => pick(e.target.files?.[0])}
       />
       {__LOCAL__ && (
         <Scan
@@ -103,7 +122,7 @@ export function SheetPicker({ song, close }) {
     </div>
   );
 }
-function timeline(cursor) {
+function timeline(cursor: OpenSheetMusicDisplay["cursor"]) {
   const it = cursor.iterator;
   const entries = [];
   let seconds = 0,
@@ -121,18 +140,29 @@ function timeline(cursor) {
   cursor.reset();
   return entries;
 }
-export function Sheet({ song, time, seek }) {
-  const container = useRef();
+interface SheetView {
+  osmd: OpenSheetMusicDisplay;
+  entries: ReturnType<typeof timeline>;
+  index: number;
+}
+
+export function Sheet({
+  song,
+  time,
+  seek,
+}: PlaybackProps & { song: SheetData & { sheet: string; duration: number } }) {
+  const container = useRef<HTMLDivElement>(null);
   const [part, choose] = useState(""),
     [zoom, setZoom] = useState(1),
     [offset, setOffset] = useState(song.offset || 0);
-  const [view, setView] = useState(null),
+  const [view, setView] = useState<SheetView | null>(null),
     [error, report] = useState("");
   const parts = React.useMemo(() => validateSheet(song.sheet), [song.sheet]);
   useEffect(() => {
     let active = true,
-      osmd;
+      osmd: OpenSheetMusicDisplay | undefined;
     const div = document.createElement("div");
+    if (!container.current) return;
     container.current.replaceChildren(div);
     setView(null);
     report("");
@@ -235,7 +265,7 @@ export function Sheet({ song, time, seek }) {
             }}
           />
         </label>
-        {entry && (
+        {view && entry && (
           <>
             <span>
               Compasso {entry.measure} · {entry.tempo} BPM

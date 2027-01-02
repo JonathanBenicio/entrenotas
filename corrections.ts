@@ -1,8 +1,18 @@
 import { Chord, Note } from "tonal";
-import { chordNotes } from "./charts.js";
+import { chordNotes } from "./charts.ts";
 import { names } from "./music.js";
 
-export function corrected(source, changes, duration) {
+import type { TimedNoteEvent } from "./types/analysis.ts";
+import type { Notes } from "./types/music.ts";
+
+export type Changes = Record<number, { value: string; time: number }>;
+export type ReviewedEvent = TimedNoteEvent & { manual?: boolean };
+
+export function corrected(
+  source: ReviewedEvent[],
+  changes: Changes | undefined,
+  duration: number,
+) {
   if (!changes || !Object.keys(changes).length) return source;
   const out = source.slice();
   for (const [id, patch] of Object.entries(changes)) {
@@ -36,7 +46,10 @@ export function corrected(source, changes, duration) {
           ? chordNotes(label)
           : value.split(/\s+/).map((n) => Note.midi(n));
     if (
-      notes.some((n) => !Number.isInteger(n) || n < 0 || n > 127) ||
+      !notes.every(
+        (n): n is number =>
+          n !== null && Number.isInteger(n) && n >= 0 && n <= 127,
+      ) ||
       (!notes.length && value !== "-")
     )
       throw Error("Use uma cifra, notas com oitava ou – para pausa.");
@@ -50,7 +63,7 @@ export function corrected(source, changes, duration) {
   }
   return out;
 }
-export function hypotheses(notes) {
+export function hypotheses(notes: Notes) {
   const pc = new Set(notes.map((n) => n % 12));
   if (!pc.size) return [];
   return names

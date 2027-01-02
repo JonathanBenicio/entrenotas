@@ -7,7 +7,7 @@ SPA em português para explorar notas, acordes e posições de instrumentos. Rea
 
 ## Desenvolvimento com TypeScript
 
-A migração é gradual. Os módulos de relações e tríades usam os [tipos musicais](types/music.ts). A análise de áudio, a separação de camadas e a harmonia usam os [contratos da análise](types/analysis.ts). Os workers de análise e alinhamento têm mensagens tipadas. O explorador de tríades, os cards de ferramentas, o alinhamento de cifras, o círculo de quintas, o braço do violão e o professor usam TSX. A busca de metadados, o estado do servidor local e a instalação offline também usam TSX. Execute `npm run typecheck` para conferir TS e TSX sem emitir arquivos. O Vite transpila o código e o `tsx` permite que os testes do Node importem módulos TypeScript. A verificação estrita ainda não cobre o JavaScript legado.
+A migração é gradual. Os módulos de relações e tríades usam os [tipos musicais](types/music.ts). A análise de áudio, a separação de camadas e a harmonia usam os [contratos da análise](types/analysis.ts). Os workers de análise e alinhamento têm mensagens tipadas. O explorador de tríades, os cards de ferramentas, o alinhamento de cifras, o círculo de quintas, o braço do violão e o professor usam TSX. A revisão de eventos, o editor e a sincronização de cifras, as partituras, as tablaturas Guitar Pro, a digitalização, a busca de metadados, o estado do servidor local e a instalação offline também usam TSX. Execute `npm run typecheck` para conferir TS e TSX sem emitir arquivos. O Vite transpila o código e o `tsx` permite que os testes do Node importem módulos TypeScript. A verificação estrita ainda não cobre o JavaScript legado.
 
 ## Uso
 
@@ -89,7 +89,7 @@ Em **Editar cifra**, cole texto com acordes em linhas próprias ou entre colchet
 
 ## Partituras de referência
 
-**Importar partitura** associa um MusicXML partwise ou MXL de até 8 MB descompactado ao estudo. Selecione a parte, ajuste o zoom e indique em segundos onde começa a partitura na gravação. O cursor segue o andamento da referência, com 120 BPM na ausência de marcação. Ajustar rubato e diferenças locais exige sincronização adicional. Teste com `node score.test.mjs`.
+**Importar partitura** associa um MusicXML partwise ou MXL de até 8 MB descompactado ao estudo. Selecione a parte, ajuste o zoom e indique em segundos onde começa a partitura na gravação. O cursor segue o andamento da referência, com 120 BPM na ausência de marcação. Ajustar rubato e diferenças locais exige sincronização adicional. Teste com `node score.test.mjs`. Para validar a revisão com uma resposta simulada do Audiveris, inicie `VITE_RUNTIME=local npm run dev -- --port 5174 --strictPort` e execute `TEST_LOCAL=1 URL=http://localhost:5174 node score.test.mjs`.
 
 ## Tablaturas de referência
 

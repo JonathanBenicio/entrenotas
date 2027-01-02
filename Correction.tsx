@@ -1,7 +1,16 @@
 import { Tool } from "./Tool";
 import React, { useState } from "react";
 import { Note } from "tonal";
-import { hypotheses } from "./corrections";
+import { hypotheses, type Changes, type ReviewedEvent } from "./corrections";
+interface CorrectionProps {
+  current: ReviewedEvent;
+  source: readonly ReviewedEvent[];
+  changes?: Changes;
+  index: number;
+  apply: (changes: Changes, time: number) => void;
+  detected: boolean;
+}
+
 export function Correction({
   current,
   source,
@@ -9,7 +18,7 @@ export function Correction({
   index,
   apply,
   detected,
-}) {
+}: CorrectionProps) {
   const [error, setError] = useState("");
   const [value, setValue] = useState(
     changes?.[index]?.value ??
@@ -19,7 +28,7 @@ export function Correction({
   );
   const [start, setStart] = useState(String(current.time));
   const original = source[index];
-  function save(remove) {
+  function save(remove: boolean) {
     try {
       const next = { ...changes };
       if (remove) delete next[index];
@@ -27,7 +36,9 @@ export function Correction({
       apply(next, remove ? original.time : Number(start));
       setError("");
     } catch (e) {
-      setError(e.message);
+      setError(
+        e instanceof Error ? e.message : "Não foi possível aplicar a correção.",
+      );
     }
   }
   return (

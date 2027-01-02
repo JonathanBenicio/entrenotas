@@ -1,15 +1,28 @@
-import { Sync } from "./Sync.jsx";
-import { transpose, voicings } from "./charts";
+import { Sync, type SyncProps } from "./Sync.tsx";
+import type { NoteEvent } from "./types/music";
 import React, { useState, useMemo, useRef } from "react";
-import { parseChart, readChart, chordNotes } from "./charts";
-export function ChartEditor({ song, close }) {
+import {
+  parseChart,
+  readChart,
+  chordNotes,
+  transpose,
+  voicings,
+  type ChartData,
+} from "./charts";
+export function ChartEditor({
+  song,
+  close,
+}: {
+  song: { chart?: ChartData };
+  close: () => void;
+}) {
   const [text, set] = useState(song.chart?.text || ""),
     [original, remember] = useState(song.chart?.original),
     [link, url] = useState(song.chart?.link || ""),
     [error, report] = useState("");
-  const file = useRef();
+  const file = useRef<HTMLInputElement>(null);
   const parsed = useMemo(() => parseChart(text), [text]);
-  async function importText(f) {
+  async function importText(f?: File) {
     if (!f) return;
     try {
       if (f.size > 100000) throw Error();
@@ -40,9 +53,9 @@ export function ChartEditor({ song, close }) {
         ref={file}
         type="file"
         accept=".txt,.cho,.chopro,.chordpro,.crd"
-        onChange={(e) => importText(e.target.files[0])}
+        onChange={(e) => importText(e.target.files?.[0])}
       />
-      <button className="link" onClick={() => file.current.click()}>
+      <button className="link" onClick={() => file.current?.click()}>
         Abrir TXT ou ChordPro
       </button>
       <textarea
@@ -82,12 +95,16 @@ export function ChartEditor({ song, close }) {
     </div>
   );
 }
-export function Chart({ song, preview, sync, time, seek }) {
+interface ChartProps extends Omit<SyncProps, "reset"> {
+  preview: (event: (NoteEvent & { shape?: number[] }) | null) => void;
+}
+
+export function Chart({ song, preview, sync, time, seek }: ChartProps) {
   const chart = song.chart;
   const [prefs, change] = useState({ shift: chart.shift, capo: chart.capo });
-  const [active, setActive] = useState(null);
+  const [active, setActive] = useState<string | null>(null);
   const { shift, capo } = prefs;
-  function adjust(patch) {
+  function adjust(patch: Partial<typeof prefs>) {
     const next = { ...prefs, ...patch };
     Object.assign(chart, next);
     change(next);
@@ -98,7 +115,7 @@ export function Chart({ song, preview, sync, time, seek }) {
     () => (active ? voicings(active, capo) : []),
     [active, capo],
   );
-  function select(name) {
+  function select(name: string) {
     const label = transpose(name, shift);
     setActive(label);
     preview({

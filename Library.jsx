@@ -1,8 +1,8 @@
 import { corrected } from "./corrections";
 import Search from "./Search.tsx";
-import { validateTabs } from "./GuitarPro.jsx";
-import { validateSheet } from "./Sheet.jsx";
-import { readChart } from "./charts.js";
+import { validateTabs } from "./GuitarPro.tsx";
+import { validateSheet } from "./Sheet.tsx";
+import { readChart } from "./charts.ts";
 import React, { useState, useEffect, useRef } from "react";
 import Dexie from "dexie";
 import { chordTrack } from "./harmony";

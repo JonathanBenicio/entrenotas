@@ -1,42 +1,88 @@
 import React, { useState } from "react";
 import { names } from "./music";
-export function validateTabs(tabs) {
-  if (!tabs) return;
-  const valid = (val) => Number.isInteger(val) && val >= 0 && val <= 127;
+import type { NoteEvent } from "./types/music";
+
+interface TabNote {
+  fret: number;
+  pitch: number;
+}
+
+type Column = (TabNote | null)[];
+
+interface TabTrack {
+  name: string;
+  capo: number;
+  tuning: number[];
+  bars: Column[][];
+}
+
+function valid(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= 127
+  );
+}
+
+function isCell(note: unknown): note is TabNote | null {
+  return (
+    note === null ||
+    (typeof note === "object" &&
+      "fret" in note &&
+      valid(note.fret) &&
+      "pitch" in note &&
+      valid(note.pitch))
+  );
+}
+
+function isTrack(track: unknown): track is TabTrack {
+  if (
+    !track ||
+    typeof track !== "object" ||
+    !("name" in track) ||
+    typeof track.name !== "string" ||
+    !("capo" in track) ||
+    !valid(track.capo) ||
+    !("tuning" in track) ||
+    !Array.isArray(track.tuning) ||
+    !("bars" in track) ||
+    !Array.isArray(track.bars)
+  )
+    return false;
+  const { tuning, bars } = track;
+  return (
+    tuning.length > 0 &&
+    tuning.length <= 16 &&
+    tuning.every(valid) &&
+    bars.length > 0 &&
+    bars.length <= 5000 &&
+    bars.every(
+      (bar: unknown) =>
+        Array.isArray(bar) &&
+        bar.length <= 512 &&
+        bar.every(
+          (col: unknown) =>
+            Array.isArray(col) &&
+            col.length === tuning.length &&
+            col.every(isCell),
+        ),
+    )
+  );
+}
+
+export function validateTabs(tabs: unknown): TabTrack[] | undefined {
+  if (tabs == null) return;
   if (
     !Array.isArray(tabs) ||
     !tabs.length ||
     tabs.length > 128 ||
-    !tabs.every(
-      (t) =>
-        typeof t.name === "string" &&
-        valid(t.capo) &&
-        Array.isArray(t.tuning) &&
-        t.tuning.length &&
-        t.tuning.length <= 16 &&
-        t.tuning.every(valid) &&
-        Array.isArray(t.bars) &&
-        t.bars.length &&
-        t.bars.length <= 5000 &&
-        t.bars.every(
-          (b) =>
-            Array.isArray(b) &&
-            b.length <= 512 &&
-            b.every(
-              (col) =>
-                Array.isArray(col) &&
-                col.length === t.tuning.length &&
-                col.every(
-                  (n) => n === null || (valid(n.fret) && valid(n.pitch)),
-                ),
-            ),
-        ),
-    )
+    !tabs.every(isTrack)
   )
     throw Error();
   return tabs;
 }
-export async function readTabs(file) {
+export async function readTabs(file: File) {
   if (file.size > 5 * 1024 * 1024) throw Error();
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (
@@ -54,18 +100,18 @@ export async function readTabs(file) {
       .map((staff) => {
         const tuning = staff.tuning;
         const bars = staff.bars.map((bar) => {
-          const times = new Map();
+          const times = new Map<number, Column>();
           for (const voice of bar.voices)
             for (const beat of voice.beats) {
               const tick = beat.displayStart;
-              if (!times.has(tick))
-                times.set(
-                  tick,
-                  tuning.map(() => null),
-                );
+              let column = times.get(tick);
+              if (!column) {
+                column = tuning.map(() => null);
+                times.set(tick, column);
+              }
               for (const n of beat.notes)
-                if (n.string > 0)
-                  times.get(tick)[tuning.length - n.string] = {
+                if (n.string > 0 && n.string <= tuning.length)
+                  column[tuning.length - n.string] = {
                     fret: n.fret,
                     pitch: n.realValue,
                   };
@@ -84,9 +130,15 @@ export async function readTabs(file) {
   );
   return validateTabs(tracks);
 }
-export function TabPicker({ song, close }) {
+export function TabPicker({
+  song,
+  close,
+}: {
+  song: { tabs?: TabTrack[] };
+  close: () => void;
+}) {
   const [status, set] = useState("");
-  async function upload(file) {
+  async function upload(file?: File) {
     if (!file) return;
     try {
       set("Lendo tablatura…");
@@ -105,7 +157,7 @@ export function TabPicker({ song, close }) {
       <input
         type="file"
         accept=".gp3,.gp4,.gp5"
-        onChange={(e) => upload(e.target.files[0])}
+        onChange={(e) => upload(e.target.files?.[0])}
       />
       {status && <p role="status">{status}</p>}
       {song.tabs && (
@@ -122,7 +174,13 @@ export function TabPicker({ song, close }) {
     </div>
   );
 }
-export function GuitarPro({ tabs, preview }) {
+export function GuitarPro({
+  tabs,
+  preview,
+}: {
+  tabs: TabTrack[];
+  preview: (event: NoteEvent) => void;
+}) {
   const [track, select] = useState(0),
     [bar, go] = useState(0);
   const { name, tuning, capo, bars } = tabs[track];
@@ -174,7 +232,7 @@ export function GuitarPro({ tabs, preview }) {
             onClick={() =>
               preview({
                 notes: col
-                  .filter(Boolean)
+                  .filter((n) => n !== null)
                   .map((n) => n.pitch)
                   .reverse(),
               })

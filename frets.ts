@@ -1,5 +1,5 @@
 import { tuning, names, scale } from "./music.js";
-import { voicings } from "./charts.js";
+import { voicings } from "./charts.ts";
 export const patterns = {
   Maior: scale,
   "Menor natural": [0, 2, 3, 5, 7, 8, 10],
