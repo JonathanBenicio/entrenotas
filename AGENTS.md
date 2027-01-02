@@ -1,38 +1,31 @@
 # EntreNotas
 
-Responda em português do Brasil. Consulte README.md e ROADMAP.md para entender o fluxo atual. Preserve o processamento local das gravações e a compatibilidade com React, Vite e GitHub Pages em /entrenotas/.
+Responda em português do Brasil. Preserve áudio local, uso visitante, React, Vite e a rota Pages `/entrenotas/`. A 7.3 usa IndexedDB. A nova biblioteca Supabase começa vazia, sem migração nem escrita dupla.
 
-## Como interpretar cada pedido
+## Contexto sob demanda
 
-Consulte também [roadmap-v2.md](roadmap-v2.md) para as prioridades atuais e [fluxo-desenvolvimento.md](fluxo-desenvolvimento.md) para o processo. Para decisões atualizadas, o v2 prevalece sobre o plano original. A 7.3 usa IndexedDB. A biblioteca futura no Supabase começa vazia, sem migração de estudos antigos. Consulte [roadmap-dados.md](roadmap-dados.md) para telemetria e consentimento. A experiência visitante continua local.
+Comece pelo pedido, estado do Git e trechos afetados. Localize seções com `rg`. Consulte README.md para uso e comandos, roadmap-v2.md para prioridades, ROADMAP.md para histórico e roadmap-dados.md para consentimento e telemetria. O plano v2 prevalece sobre o histórico. Use a seção pertinente de [modelos.md](modelos.md) conforme a intenção. Preserve o escopo de avaliações, revisões e protótipos.
 
-Reconheça a intenção pelo pedido em linguagem natural e selecione o modelo em [modelos.md](modelos.md). Preencha com o contexto disponível. Não exija palavras-chave, @menções ou preenchimento manual. Pedidos de descoberta, planejamento, revisão e protótipo terminam na entrega pedida. Só altere o aplicativo quando a tarefa incluir implementação.
+## Agentes e plugins
 
-A seleção abaixo orienta sessões do Codex neste repositório. Ao identificar um gatilho, use a capacidade pertinente disponível dentro do escopo autorizado. Consulte a habilidade correspondente antes de usar o plugin. Evite chamadas redundantes. Se uma integração estiver ausente, escolha a alternativa local e registre o impacto. Não declare uma operação concluída sem confirmação.
+Selecione automaticamente os recursos pertinentes sem exigir menções. Leia a habilidade aplicável antes de usar cada plugin. Consulte [orientações por assunto](fluxo-desenvolvimento.md#plugins-por-assunto) quando necessário. Para UI, use Product Design em auditorias e Brilliant antes de novos layouts. Para áudio original use Sound quando disponível. Mantenha exercícios de alturas exatas na síntese local.
 
-- **Planejamento e manutenção** — Consulte Linear para a fila EntreNotas e GitHub para issues, branches e PRs relacionados. Quando solicitado o registro, procure duplicatas antes de criar ou atualizar. Use o template EntreNotas de Descoberta, Entrega ou Defeito. Os formulários do GitHub acolhem relatos externos. Vincule o relato a uma tarefa existente em vez de copiar a fila. Mantenha ideias sem execução no Backlog.
-- **Dados, acesso ou custo** — Use Supabase em modo de leitura para identificar projeto e esquema. Confira as orientações de Postgres, RLS e visibilidade na API. Para alternativas de banco, avalie Neon apenas diante de uma limitação concreta ou pedido de comparação. Não duplique os dados.
-- **Ambiente, erros e validação** — Use Cloud Environment e terminal para reproduzir o problema. Use Browser para jornadas interativas e Video Understanding para gravações fornecidas para esse fim. Execute os testes pertinentes. Se a tarefa incluir trabalho remoto, use Codex Tasks. Use Goals para metas persistentes solicitadas e multiagente somente com autorização específica para delegar.
-- **Exploração visual** — Além das regras abaixo, use Visualize para mapas e comparações interativas. Se for necessário testar um protótipo funcional isolado, use Lovable com dados fictícios e saldo gratuito confirmado. Prefira uma única ferramenta de prototipação por etapa.
-- **Hospedagem** — Priorize GitHub Pages. Para avaliar prévias de PR consulte Netlify, para demonstrações independentes consulte Sites e para comparar hospedagem do frontend consulte Vercel. Compare Railway e Render ao avaliar uma API remota. Use os recursos de leitura primeiro. A avaliação não cria projetos, builds pagos ou publicações.
-- **Documentação e pesquisa** — Use Markdown no repositório. Para material existente no Drive, Notion ou ChatGPT Space, consulte o serviço de origem. Use Document Control em sessões conectadas e a habilidade de Docs, Sheets, Slides, documentos, PDF, planilhas ou apresentações conforme o formato solicitado. Não replique fontes entre serviços.
-- **Divulgação e mídia** — Para uma campanha use Creative Production. Para animação ou vídeo use Open Design/OpenMotion. Para uma imagem utilize geração de imagens. Para música siga a regra Sound abaixo. Para entrevistas e agenda use Calendar, Contacts ou Gmail apenas na tarefa de comunicação correspondente.
-- **Recorrência e acesso** — Use Automações para revisões agendadas, pesquisando as existentes antes de cadastrar. Use Plugin Management para lacunas de integração ou permissões. Integrações de uso pessoal sem relação com o desenvolvimento ficam fora do fluxo.
+Resolva pedidos simples diretamente. Quando a delegação estiver autorizada e houver frentes independentes, selecione os perfis em `.codex/agents/` pela descrição. Use até dois ao mesmo tempo, sem delegação recursiva. Passe objetivo, arquivos exclusivos, restrições e aceite. Prefira contexto mínimo. Se o perfil ou modelo faltar, execute localmente com o modelo disponível. O agente principal integra, valida e centraliza registros externos e commits.
 
-Respeite a autorização dada no pedido. Não contrate planos, consuma créditos pagos, publique, altere permissões, envie mensagens, envie arquivos pessoais ou execute migrações sem autorização correspondente. Para saldo desconhecido, use alternativa local antes de iniciar geração potencialmente cobrada. Nunca exponha segredos. Em tarefas públicas, mantenha dados privados de painéis e links internos fora do conteúdo.
+Respeite a autorização do pedido para publicar, gastar créditos, migrar dados, delegar, alterar permissões e enviar mensagens ou arquivos. Preserve credenciais, dados pessoais, gravações e links internos fora do Git público. Com saldo desconhecido, prefira alternativa local.
 
-## Seleção automática de plugins
+## Continuidade
 
-A cada tarefa, confira as ferramentas disponíveis e use as integrações pertinentes sem esperar uma menção do usuário. Leia as instruções da habilidade escolhida antes de usá-la. Se faltar uma integração, siga a alternativa indicada e informe qualquer limitação que afete o resultado.
+Ao retomar, consulte ai-memory quando conectado usando o projeto de `.ai-memory.toml` e confirme os fatos nas fontes originais. Antes de concluir conversas relevantes, atualize automaticamente a base “Ideias, discussões, pesquisas e decisões” na página EntreNotas do Notion do Jonathan, salvo pedido em contrário. Confirme o repositório e a conexão. Se o destino for ambíguo, suspenda a escrita e informe a pendência. Pesquise por chave, assunto e vínculos. Preserve histórico e justificativas, registre apenas sínteses seguras e confira a gravação.
 
-- **Product Design** — Para avaliar um fluxo, use product-design:audit. Para explorar soluções, use product-design:ideate. Sem o plugin, examine a interface em desktop e celular, incluindo navegação por teclado, foco visível, contraste e áreas de toque.
-- **Brilliant Design** — Ao propor um novo layout ou interação, use o plugin para prototipar antes de implementar. Se indisponível, use a exploração visual do Product Design ou um protótipo local. Compare as propostas pela facilidade de concluir a tarefa.
-- **Context7** — Para dúvidas de API, identifique a versão no package-lock.json e consulte a documentação correspondente. Como alternativa, use a documentação oficial e os tipos instalados.
-- **GitHub** — Ao trabalhar com issues, branches ou pull requests, confira o estado remoto em JonathanBenicio/entrenotas. Pesquise duplicatas antes de criar issues. Se necessário, use gh ou Git conforme o acesso disponível. Só publique, envie alterações ou crie itens remotos quando autorizado. Confirme o resultado antes de registrar números e links no roadmap.
-- **Sound (audiogen)** — Para criar material musical original, use audiogen:generate-audio. Se indisponível, use a síntese local para exemplos originais. Para exercícios de intervalos e tríades que exigem alturas exatas, mantenha o fluxo Web Audio de sound.js. Nunca envie gravações pessoais a plugins sem autorização.
+Use Linear para trabalho aprovado, GitHub para issues técnicas, código, PRs e CI/CD e Markdown para planos. Atualize ai-memory quando disponível e autorizado. Informe falhas de persistência. Consulte o [fluxo de conhecimento](fluxo-desenvolvimento.md#conhecimento-e-continuidade) para detalhes.
+
+## Conferência automática de entrega
+
+Para trabalho aprovado, confira a [rotina de entrega](fluxo-desenvolvimento.md#conferência-de-entrega) antes de iniciar e antes de responder. Localize ou crie a tarefa pertinente no Linear, registre o início, inclua o identificador no commit e confira PR, CI do SHA atual, roadmap e conhecimento. Atualize o estado conforme a evidência. Use Done somente após confirmar o merge do escopo completo. Relate falhas de sincronização.
 
 ## Aplicação e validação
 
 Em um redesenho de Ferramentas, avalie se o título, o exemplo e a área clicável de cada card deixam a ação clara. No explorador de tríades, confira se o guia, o diagrama, os instrumentos e o áudio representam a mesma fundamental, terça e quinta. Ofereça alternativas por teclado e indique as funções das notas também por texto.
 
-Para mudanças na aplicação, use Node.js 22 ou superior. Instale com `npm ci` quando necessário. Inicie `npm run dev -- --strictPort` na porta 5173 e execute `npm test` em outro terminal. Para mudanças de interface, rode também `node mobile.mjs`. Valide a distribuição com `npm run build`. Reserve `npm run pages` para atualizações intencionais de docs/. Para mudanças apenas na documentação, revise o texto e os comandos citados.
+Para mudanças na aplicação, use Node.js 22 ou superior. Instale com `npm ci` quando necessário. Use TypeScript estrito para novos módulos e execute `npm run typecheck` antes dos testes. Inicie `npm run dev -- --strictPort` na porta 5173 e execute `npm test` em outro terminal. Para mudanças de interface, rode também `node mobile.mjs`. Valide a distribuição com `npm run build`. Reserve `npm run pages` para atualizações intencionais de docs/. Para mudanças apenas na documentação, revise o texto e os comandos citados.

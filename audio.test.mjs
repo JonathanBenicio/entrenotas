@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chordTrack } from "./harmony.js";
-import { separate, RATE } from "./separation.js";
+import { chordTrack } from "./harmony.ts";
+import { separate, RATE } from "./separation.ts";
 test("Estima tríades e respeita pausas e notas isoladas", () => {
   const rows = [[60, 64, 67], [57, 60, 64], [], [69]].map((notes, i) => ({
     time: i,

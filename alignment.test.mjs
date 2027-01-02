@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { align, preserve } from "./alignment.js";
+import { align, preserve } from "./alignment.ts";
 test("DTW acompanha durações variáveis sem substituir marcas", () => {
   const chords = [[60], [62], [64]];
   const times = align({

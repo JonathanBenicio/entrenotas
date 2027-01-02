@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { circle, degree, movement } from "./relations.js";
+import { circle, degree, movement } from "./relations.ts";
 test("Círculo, notas comuns e distância de voz mínima", () => {
   assert.equal(new Set(circle).size, 12);
   assert.equal(degree(7, 0), "V");

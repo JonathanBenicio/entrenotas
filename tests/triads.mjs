@@ -1,6 +1,6 @@
 // Isolated test tones for recognition, with two seconds of silence per sample.
 import { names } from "../music.js";
-import { chordTrack } from "../harmony.js";
+import { chordTrack } from "../harmony.ts";
 const rate = 22050,
   block = 5;
 const examples = ["", "m", "dim"].flatMap((kind) =>

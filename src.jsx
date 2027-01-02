@@ -1,5 +1,5 @@
 import { Tool, ToolExamples, ActionCard } from "./Tool";
-import { Triads } from "./Triads.jsx";
+import { Triads } from "./Triads.tsx";
 import {
   toolExample,
   Gallery,
@@ -7,21 +7,21 @@ import {
   sampleSong,
   formatExample,
 } from "./Gallery";
-import { Offline } from "./Offline.jsx";
+import { Offline } from "./Offline.tsx";
 import Mixer from "./Mixer.jsx";
-import { Teacher } from "./Teacher.jsx";
-import { Frets } from "./Frets.jsx";
-import { Circle } from "./Circle.jsx";
+import { Teacher } from "./Teacher.tsx";
+import { Frets } from "./Frets.tsx";
+import { Circle } from "./Circle.tsx";
 import { chordNotes, transpose } from "./charts";
-import { Correction } from "./Correction.jsx";
+import { Correction } from "./Correction.tsx";
 import { corrected } from "./corrections";
-import { useSync, Range } from "./Sync.jsx";
-import { GuitarPro, TabPicker } from "./GuitarPro.jsx";
-import { Sheet, SheetPicker } from "./Sheet.jsx";
-import { Chart, ChartEditor } from "./Chart.jsx";
+import { useSync, Range } from "./Sync.tsx";
+import { GuitarPro, TabPicker } from "./GuitarPro.tsx";
+import { Sheet, SheetPicker } from "./Sheet.tsx";
+import { Chart, ChartEditor } from "./Chart.tsx";
 import { BookOpen } from "lucide-react";
 import Library from "./Library.jsx";
-import { RuntimeStatus } from "./RuntimeStatus.jsx";
+import { RuntimeStatus } from "./RuntimeStatus.tsx";
 import React, { useState as state, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {

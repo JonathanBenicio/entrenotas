@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Note } from "tonal";
 import { triad, tuning, names } from "./music.js";
-import { formation, identifyTriad } from "./triads.js";
+import { formation, identifyTriad } from "./triads.ts";
 
 for (const [quality, expected] of Object.entries({
   "": [0, 4, 7],

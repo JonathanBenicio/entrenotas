@@ -1,8 +1,8 @@
 import { corrected } from "./corrections";
-import Search from "./Search.jsx";
-import { validateTabs } from "./GuitarPro.jsx";
-import { validateSheet } from "./Sheet.jsx";
-import { readChart } from "./charts.js";
+import Search from "./Search.tsx";
+import { validateTabs } from "./GuitarPro.tsx";
+import { validateSheet } from "./Sheet.tsx";
+import { readChart } from "./charts.ts";
 import React, { useState, useEffect, useRef } from "react";
 import Dexie from "dexie";
 import { chordTrack } from "./harmony";
@@ -271,7 +271,7 @@ export default function Library({
         onChange={(e) => setArtist(e.target.value)}
       />
       {__LOCAL__ && (
-        <Search {...{ song, title, setTitle, artist, setArtist }} />
+        <Search {...{ song, title, setTitle, setArtist }} />
       )}
       <p>
         Posição atual · {time.toFixed(1)} s{" "}
